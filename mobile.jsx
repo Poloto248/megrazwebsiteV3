@@ -204,7 +204,11 @@ const VarBMobile = () => {
           <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', marginTop: 44, paddingBottom: 8 }}>
             <div style={{ position: 'relative', filter: 'drop-shadow(0 30px 44px rgba(11,16,32,.22))' }}>
               <PhoneFrame width={phoneW} height={phoneH}>
-                <RealAppHome />
+                {hero.imageMobile ? (
+                  <img src={hero.imageMobile} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                ) : (
+                  <RealAppHome />
+                )}
               </PhoneFrame>
               <div style={{
                 position: 'absolute', top: 60, insetInlineStart: -16,

@@ -81,9 +81,23 @@ const ArticlePage = () => {
       {/* body */}
       <article style={{ maxWidth: 760, margin: '0 auto', padding: isMobile ? '32px 20px 0' : '52px 32px 0' }}>
         {post.body && Array.isArray(post.body) ? (
-          post.body.map((b, i) => (<ArticleBlock key={i} block={b} isMobile={isMobile} />))
+          post.body.map((b, i) => {
+            if (b.t === 'html') {
+              return (
+                <div
+                  key={i}
+                  className="ql-editor-content"
+                  dangerouslySetInnerHTML={{ __html: b.v }}
+                />
+              );
+            }
+            return <ArticleBlock key={i} block={b} isMobile={isMobile} />;
+          })
         ) : (
-          <p style={{ fontSize: isMobile ? 16.5 : 18, lineHeight: 1.95, color: BRAND.ink2, margin: '0 0 22px' }}>{post.body || ''}</p>
+          <div
+            className="ql-editor-content"
+            dangerouslySetInnerHTML={{ __html: post.body || '' }}
+          />
         )}
 
         {/* tags */}

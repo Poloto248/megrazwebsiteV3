@@ -473,7 +473,9 @@ app.get('/api/data', async (req, res) => {
         subtitle: settings.hero_subtitle,
         ctaPrimary: settings.hero_cta_primary,
         ctaSecondary: settings.hero_cta_secondary,
-        showHero: settings.hero_show_hero
+        showHero: settings.hero_show_hero,
+        imageDesktop: settings.hero_image_desktop || '',
+        imageMobile: settings.hero_image_mobile || ''
       },
       page_about: {
         heroTitle: settings.about_hero_title,
@@ -500,6 +502,7 @@ app.get('/api/data', async (req, res) => {
       sections: settings.sections,
       download_settings: settings.download_settings,
       footer_settings: settings.footer_settings || {},
+      printer_guide: settings.printer_guide || {},
       features,
       tools,
       tools_section: {
@@ -543,14 +546,17 @@ app.post('/api/pages/home', async (req, res) => {
       SET hero_eyebrow = $1, hero_title = $2, hero_subtitle = $3,
           hero_cta_primary = $4, hero_cta_secondary = $5,
           sections = $6, seo_title = $7, seo_description = $8, seo_keywords = $9,
-          tools_title = $10, tools_subtitle = $11
+          tools_title = $10, tools_subtitle = $11,
+          hero_image_desktop = $12, hero_image_mobile = $13
       WHERE id = 1
     `, [
       hero.eyebrow, hero.title, hero.subtitle,
       hero.ctaPrimary, hero.ctaSecondary,
       JSON.stringify(sections), seo?.title, seo?.description, seo?.keywords,
       tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.',
-      tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.'
+      tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.',
+      hero.imageDesktop || '',
+      hero.imageMobile || ''
     ]);
 
     // 2. Sync features if provided
@@ -623,6 +629,24 @@ app.post('/api/pages/about', async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error("Error updating about page config:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Save Printer Guide settings
+app.post('/api/pages/printer-guide', async (req, res) => {
+  const { eyebrow, title, subtitle, steps } = req.body;
+  const db = getDB();
+  try {
+    const config = { eyebrow, title, subtitle, steps };
+    await db.query(`
+      UPDATE settings
+      SET printer_guide = $1
+      WHERE id = 1
+    `, [JSON.stringify(config)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error updating printer guide settings:", err);
     res.status(500).json({ error: err.message });
   }
 });

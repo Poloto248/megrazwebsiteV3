@@ -62,12 +62,13 @@ const ContactPage = () => {
                 const form = e.target;
                 const name = form.elements[0].value;
                 const phone = form.elements[1].value;
-                const subject = form.elements[2].value;
-                const preview = form.elements[3].value;
+                const email = form.elements[2].value;
+                const subject = form.elements[3].value;
+                const preview = form.elements[4].value;
                 fetch('/api/messages', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ name, phone, subject, preview })
+                  body: JSON.stringify({ name, email, phone, subject, preview })
                 })
                 .then(res => res.json())
                 .then(() => setSent(true))
@@ -81,14 +82,17 @@ const ContactPage = () => {
                   <div><label style={label}>نام و نام خانوادگی</label><input required style={field} placeholder="مثلاً نوید رضایی" /></div>
                   <div><label style={label}>شماره تماس</label><input required style={{ ...field, direction: 'ltr', textAlign: 'right' }} placeholder="۰۹۱۲ ..." /></div>
                 </div>
-                <div style={{ marginBottom: 16 }}><label style={label}>موضوع</label>
-                  <select style={field}>
-                    <option>مشاوره و خرید</option>
-                    <option>درخواست وب‌سایت اختصاصی</option>
-                    <option>پشتیبانی فنی</option>
-                    <option>همکاری و نمایندگی</option>
-                    <option>سایر</option>
-                  </select>
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginBottom: 16 }}>
+                  <div><label style={label}>پست الکترونیک (ایمیل)</label><input type="email" required style={{ ...field, direction: 'ltr', textAlign: 'right' }} placeholder="name@domain.com" /></div>
+                  <div><label style={label}>موضوع</label>
+                    <select style={field}>
+                      <option>مشاوره و خرید</option>
+                      <option>درخواست وب‌سایت اختصاصی</option>
+                      <option>پشتیبانی فنی</option>
+                      <option>همکاری و نمایندگی</option>
+                      <option>سایر</option>
+                    </select>
+                  </div>
                 </div>
                 <div style={{ marginBottom: 22 }}><label style={label}>پیام شما</label><textarea required rows={isMobile ? 4 : 5} style={{ ...field, resize: 'vertical' }} placeholder="پیام‌تان را بنویسید..." /></div>
                 <button type="submit" style={{ width: '100%', background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 13, padding: '15px 0', fontSize: 15.5, fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer' }}>ارسال پیام</button>

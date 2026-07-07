@@ -1,6 +1,8 @@
 // admin-shell.jsx — sidebar + topbar + responsive layout
 // Sidebar grouping mirrors the routes table in the host HTML.
 
+const faNum = (n) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
 const NAV = [
   { group: 'اصلی', items: [
     { key: 'dashboard', icon: 'grid', label: 'داشبورد' },
@@ -9,6 +11,7 @@ const NAV = [
     { key: 'page-home',    icon: 'home', label: 'صفحه اصلی' },
     { key: 'page-about',   icon: 'doc',  label: 'درباره ما' },
     { key: 'page-contact', icon: 'phone',label: 'تماس با ما' },
+    { key: 'page-printer-guide', icon: 'list', label: 'راهنمای پرینتر' },
     { key: 'page-footer',  icon: 'list', label: 'تنظیمات فوتر' },
     { key: 'customers',    icon: 'users',label: 'مشتریان ما' },
   ]},
@@ -104,6 +107,10 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
             {g.items.map((it) => {
               const isActive = route === it.key
                 || (it.key === 'blog-posts' && route === 'blog-editor');
+              let badgeCount = it.badgeCount;
+              if (it.key === 'messages') {
+                badgeCount = window.SEED?.messages?.filter(m => m.unread).length || 0;
+              }
               return (
                 <button
                   key={it.key}
@@ -144,11 +151,11 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
                     <AI n={it.icon} size={17} />
                   </span>
                   {!collapsed && <span style={{ flex: 1, color: 'inherit' }}>{it.label}</span>}
-                  {!collapsed && it.badgeCount && (
+                  {!collapsed && badgeCount > 0 && (
                     <span style={{
                       background: A.red, color:'#fff', fontSize: 10.5, fontWeight: 800,
                       padding: '2px 7px', borderRadius: 999, minWidth: 18, textAlign:'center',
-                    }}>{it.badgeCount}</span>
+                    }}>{faNum(badgeCount)}</span>
                   )}
                 </button>
               );
@@ -182,8 +189,9 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
 };
 
 // ---- Topbar ------------------------------------------------------------
-const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet }) => {
+const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet, go }) => {
   const [search, setSearch] = React.useState('');
+  const unreadMessagesCount = window.SEED?.messages?.filter(m => m.unread).length || 0;
   return (
     <header style={{
       height: 64, flexShrink: 0,
@@ -236,16 +244,25 @@ const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet }) => {
       )}
 
       {/* Quick actions */}
-      <button title="مشاهده وبسایت" style={iconBtn()}>
+      <a href="/" target="_blank" rel="noopener noreferrer" title="مشاهده وبسایت" style={iconBtn()}>
         <AI n="ext" size={18} />
-      </button>
-      <button title="پیام‌ها و اعلان‌ها" style={{ ...iconBtn(), position:'relative' }}>
+      </a>
+      <button 
+        onClick={() => go && go('messages')}
+        title={unreadMessagesCount > 0 ? `شما ${faNum(unreadMessagesCount)} پیام خوانده‌نشده دارید` : 'پیام جدیدی ندارید'} 
+        style={{ ...iconBtn(), position:'relative' }}
+      >
         <AI n="bell" size={18} />
-        <span style={{
-          position:'absolute', top: 6, insetInlineEnd: 6,
-          width: 8, height: 8, borderRadius:'50%', background: A.red,
-          border: '2px solid #fff',
-        }} />
+        {unreadMessagesCount > 0 && (
+          <span style={{
+            position:'absolute', top: -3, insetInlineEnd: -3,
+            background: A.red, color:'#fff', fontSize: 10, fontWeight: 800,
+            width: 16, height: 16, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
+            border: '2px solid #fff',
+          }}>
+            {faNum(unreadMessagesCount)}
+          </span>
+        )}
       </button>
 
       {/* User */}
@@ -276,6 +293,14 @@ const AdminShell = ({ route, routeTitle, routeCrumb, go, children }) => {
   // Sidebar state: full, collapsed (mini-rail), or hidden (mobile)
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [deskCollapsed, setDeskCollapsed] = React.useState(false);
+
+  const [, setSeedTick] = React.useState(0);
+  React.useEffect(() => {
+    const handleUpdate = () => setSeedTick(t => t + 1);
+    window.addEventListener('seed-updated', handleUpdate);
+    return () => window.removeEventListener('seed-updated', handleUpdate);
+  }, []);
+
   // Auto-collapse on tablets the first time we hit that width
   React.useEffect(() => {
     if (isTablet) setDeskCollapsed(true);
@@ -317,6 +342,7 @@ const AdminShell = ({ route, routeTitle, routeCrumb, go, children }) => {
         <Topbar
           title={routeTitle} crumb={routeCrumb}
           onToggleNav={onToggle} isMobile={isMobile} isTablet={isTablet}
+          go={go}
         />
         <div style={{
           padding: isMobile ? 16 : isTablet ? 20 : 28,

@@ -79,8 +79,12 @@ async function initDB() {
         tools_title VARCHAR(255) DEFAULT '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.',
         tools_subtitle TEXT DEFAULT 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.',
         CONSTRAINT settings_single_row CHECK (id = 1)
-      )
     `);
+
+    // Ensure hero image columns exist on settings table
+    await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS hero_image_desktop TEXT');
+    await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS hero_image_mobile TEXT');
+
 
     // Create features table
     await pool.query(`
@@ -285,6 +289,7 @@ async function initDB() {
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS contact_channels JSONB");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS footer_settings JSONB");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS contact_sales_email VARCHAR(255) DEFAULT 'sales@megraz.com'");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS printer_guide JSONB");
 
     // Ensure toolsGrid is present in settings JSONB sections
     try {
@@ -295,6 +300,58 @@ async function initDB() {
       `);
     } catch (e) {
       console.error('Error updating sections settings JSONB:', e.message);
+    }
+
+    // Ensure printer_guide is initialized in settings
+    try {
+      const pgCheck = await pool.query("SELECT printer_guide FROM settings WHERE id = 1");
+      if (pgCheck.rows[0] && !pgCheck.rows[0].printer_guide) {
+        console.log("Initializing default printer guide settings...");
+        const defaultPrinterGuide = {
+          eyebrow: "راهنمای نصب",
+          title: "نصب و اجرای رابط پرینتر حرارتی",
+          subtitle: "رابط پرینتر برای اتصال به پرینترهای حرارتی فیش، به یک پیش‌نیاز و اجرای همیشگی با دسترسی مدیر نیاز دارد. این ۴ مرحله را یک‌بار انجام دهید.",
+          steps: [
+            {
+              title: "نصب پیش‌نیاز",
+              description: "",
+              alertText: "رابط پرینتر و نسخه‌ی ویندوز مگراز روی «Microsoft .NET Desktop Runtime ۶» اجرا می‌شوند. اگر هنگام باز کردن برنامه با خطا مواجه شدید، این راهنما را ببینید.",
+              alertLinkText: "این راهنما",
+              alertLinkUrl: "/prereq-guide",
+              btnText: "دانلود پیش‌نیاز (.NET Desktop Runtime ۶)",
+              btnLink: "#"
+            },
+            {
+              title: "دانلود رابط پرینتر",
+              description: "پس از نصب پیش‌نیاز، فایل رابط پرینتر را دانلود و اجرا کنید.",
+              btnText: "دانلود رابط پرینتر — نسخه ۱٫۸٫۳",
+              btnLink: "#"
+            },
+            {
+              title: "اجرا با دسترسی مدیر",
+              description: "رابط پرینتر برای دسترسی به درگاه پرینتر حرارتی حتماً باید با «دسترسی مدیر» (Run as administrator) اجرا شود؛ در غیر این‌صورت چاپ فیش انجام نمی‌شود.",
+              list: [
+                "روی فایل اجرایی رابط پرینتر راست‌کلیک کنید.",
+                "گزینه‌ی «Run as administrator» را انتخاب کنید."
+              ]
+            },
+            {
+              title: "تنظیم اجرای همیشگی با دسترسی مدیر",
+              description: "برای این‌که مجبور نباشید هر بار این کار را تکرار کنید، می‌توانید اجرای همیشگی با دسترسی مدیر را یک‌بار برای همیشه تنظیم کنید:",
+              list: [
+                "روی فایل اجرایی رابط پرینتر راست‌کلیک کرده و «Properties» را باز کنید.",
+                "به تب «Compatibility» بروید.",
+                "گزینه‌ی «Run this program as administrator» را فعال کنید.",
+                "روی «Apply» و سپس «OK» بزنید."
+              ],
+              noteText: "پس از این تنظیم، رابط پرینتر همیشه به‌صورت خودکار با دسترسی مدیر اجرا می‌شود و دیگر نیازی به راست‌کلیک در هر بار اجرا نیست."
+            }
+          ]
+        };
+        await pool.query("UPDATE settings SET printer_guide = $1 WHERE id = 1", [JSON.stringify(defaultPrinterGuide)]);
+      }
+    } catch (e) {
+      console.error('Error initializing printer_guide JSONB:', e.message);
     }
 
     await pool.query("ALTER TABLE media ADD COLUMN IF NOT EXISTS dim VARCHAR(50)");

@@ -463,12 +463,31 @@ const AdminTickets = () => {
 // ---------------------------------------------------------------------
 const AdminMessages = () => {
   const { isMobile, isTablet } = window.useAdminViewport();
-  const [active, setActive] = React.useState(SEED.messages[0].id);
-  const cur = SEED.messages.find(m => m.id === active);
+  const messages = window.SEED?.messages || [];
+  const [active, setActive] = React.useState(messages[0]?.id);
+  const cur = messages.find(m => m.id === active);
   const [reply, setReply] = React.useState('');
 
   // On mobile we show either list OR detail; on desktop both side-by-side.
   const [showDetailMobile, setShowDetailMobile] = React.useState(false);
+
+  React.useEffect(() => {
+    if (cur && cur.unread) {
+      fetch(`/api/messages/${cur.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unread: false })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cur.unread = false;
+          window.dispatchEvent(new Event('seed-updated'));
+        }
+      })
+      .catch(err => console.error("Error marking message as read:", err));
+    }
+  }, [active, cur]);
 
   return (
     <Card padding={0} style={{ height: isMobile ? 'auto' : 'calc(100vh - 140px)', display:'flex', flexDirection:'column' }}>
@@ -483,7 +502,7 @@ const AdminMessages = () => {
               <Input placeholder="جستجو در پیام‌ها…" />
             </div>
             <div style={{ overflowY: 'auto', flex: 1 }}>
-              {SEED.messages.map(m => {
+              {messages.map(m => {
                 const isActive = m.id === active;
                 return (
                   <button key={m.id} onClick={() => { setActive(m.id); setShowDetailMobile(true); }} style={{

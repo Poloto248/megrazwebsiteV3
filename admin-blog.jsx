@@ -126,11 +126,28 @@ const AdminBlogPosts = ({ go }) => {
                 <Pill tone={statusTone(p.status)}>{p.status}</Pill>
                 <Pill tone="gray">{p.cat}</Pill>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: A.ink, letterSpacing:'-0.01em', lineHeight: 1.6, marginBottom: 8 }}>{p.title}</div>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap: 10, fontSize: 11.5, color: A.muted, marginBottom: 10 }}>
-                <span>{p.author}</span>
-                <span>{p.date}</span>
-                <span className="num">{p.views.toLocaleString('fa-IR')} بازدید</span>
+              <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'flex-start' }}>
+                {(() => {
+                  const coverUrl = p.featured_image ? (p.featured_image.startsWith('/') || p.featured_image.startsWith('http') ? p.featured_image : `/uploads/${p.featured_image}`) : '';
+                  return (
+                    <div style={{
+                      width: 70, height: 52, borderRadius: 8,
+                      background: coverUrl ? `url(${coverUrl}) center/cover no-repeat` : `repeating-linear-gradient(135deg, #F1F4FB 0 8px, #E6ECF6 8px 9px)`,
+                      flexShrink: 0,
+                      border: coverUrl ? `1px solid ${A.line2}` : 'none',
+                    }} />
+                  );
+                })()}
+                <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: A.ink, letterSpacing:'-0.01em', lineHeight: 1.6, marginBottom: 6 }}>{p.title}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: A.muted, flexWrap: 'wrap' }}>
+                    <span>{p.author}</span>
+                    <span>•</span>
+                    <span>{p.date}</span>
+                    <span>•</span>
+                    <span className="num">{p.views.toLocaleString('fa-IR')} بازدید</span>
+                  </div>
+                </div>
               </div>
               <div style={{ display:'flex', gap: 8 }}>
                 <Btn size="sm" kind="outline" icon="pen" onClick={() => go('blog-editor', { id: p.id })}>ویرایش</Btn>
@@ -169,11 +186,17 @@ const AdminBlogPosts = ({ go }) => {
                     </td>
                     <td style={tdStyle}>
                       <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
-                        <div style={{
-                          width: 44, height: 34, borderRadius: 8,
-                          background: `repeating-linear-gradient(135deg, #F1F4FB 0 8px, #E6ECF6 8px 9px)`,
-                          flexShrink: 0,
-                        }} />
+                        {(() => {
+                          const coverUrl = p.featured_image ? (p.featured_image.startsWith('/') || p.featured_image.startsWith('http') ? p.featured_image : `/uploads/${p.featured_image}`) : '';
+                          return (
+                            <div style={{
+                              width: 44, height: 34, borderRadius: 8,
+                              background: coverUrl ? `url(${coverUrl}) center/cover no-repeat` : `repeating-linear-gradient(135deg, #F1F4FB 0 8px, #E6ECF6 8px 9px)`,
+                              flexShrink: 0,
+                              border: coverUrl ? `1px solid ${A.line2}` : 'none',
+                            }} />
+                          );
+                        })()}
                         <button onClick={() => go('blog-editor', { id: p.id })} style={{
                           background:'transparent', border:'none', cursor:'pointer', textAlign:'start', padding: 0, fontFamily:'inherit',
                           fontSize: 13.5, fontWeight: 700, color: A.ink, letterSpacing:'-0.01em', lineHeight: 1.5,
@@ -375,48 +398,189 @@ const MediaPickerModal = ({ onClose, onSelect }) => {
 // ---------------------------------------------------------------------
 // BLOG POST EDITOR
 // ---------------------------------------------------------------------
+// Destructure global variables for Shamsi DatePicker
+const { DatePicker } = window.ReactMultiDatePicker || {};
+const { TimePicker } = window || {};
+const { DateObject, persian, persian_fa } = window || {};
+
+// Helper to parse existing Persian date string to a DateObject
+const parsePersianDate = (dateStr) => {
+  if (!dateStr) return new DateObject({ calendar: persian, locale: persian_fa });
+  try {
+    if (typeof DateObject === 'undefined') return dateStr;
+    
+    // If it's in format "YYYY/MM/DD, HH:mm"
+    if (dateStr.includes('/')) {
+      const parsed = new DateObject({
+        date: dateStr,
+        calendar: persian,
+        locale: persian_fa,
+        format: "YYYY/MM/DD, HH:mm"
+      });
+      if (parsed.isValid) return parsed;
+      
+      const parsed2 = new DateObject({
+        date: dateStr,
+        calendar: persian,
+        locale: persian_fa,
+        format: "YYYY/MM/DD"
+      });
+      if (parsed2.isValid) return parsed2;
+    }
+
+    // Try parsing "D MMMM YYYY، ساعت HH:mm"
+    const parsedWordWithTime = new DateObject({
+      date: dateStr,
+      calendar: persian,
+      locale: persian_fa,
+      format: "D MMMM YYYY، ساعت HH:mm"
+    });
+    if (parsedWordWithTime.isValid) return parsedWordWithTime;
+
+    // Try parsing "D MMMM YYYY"
+    const parsedWord = new DateObject({
+      date: dateStr,
+      calendar: persian,
+      locale: persian_fa,
+      format: "D MMMM YYYY"
+    });
+    if (parsedWord.isValid) return parsedWord;
+
+  } catch (e) {
+    console.error("Error parsing Persian date:", e);
+  }
+  return new DateObject({ calendar: persian, locale: persian_fa });
+};
+
+// Custom Today Button Plugin for react-multi-date-picker
+const TodayButton = ({ onChange }) => {
+  return (
+    <div style={{ padding: "8px 12px", borderTop: "1px solid #EEF0F6", display: "flex", justifyContent: "center" }}>
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof DateObject !== 'undefined') {
+            onChange(new DateObject({ calendar: persian, locale: persian_fa }));
+          }
+        }}
+        style={{
+          background: "#EEF2FE",
+          color: "#3D6FF5",
+          border: "none",
+          borderRadius: "8px",
+          padding: "6px 14px",
+          fontSize: "12.5px",
+          fontWeight: 700,
+          cursor: "pointer",
+          fontFamily: "inherit",
+          width: "100%",
+          textAlign: "center"
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "#E5ECFE"}
+        onMouseLeave={e => e.currentTarget.style.background = "#EEF2FE"}
+      >
+        انتخاب امروز و ساعت فعلی
+      </button>
+    </div>
+  );
+};
+
+const blocksToHtml = (blocks) => {
+  if (!blocks) return '';
+  if (typeof blocks === 'string') return blocks;
+  if (!Array.isArray(blocks)) return '';
+  return blocks.map(b => {
+    if (b.t === 'html') return b.v;
+    if (b.t === 'p') return `<p>${b.v}</p>`;
+    if (b.t === 'h2') return `<h2>${b.v}</h2>`;
+    if (b.t === 'quote') return `<blockquote>${b.v}</blockquote>`;
+    if (b.t === 'ul') {
+      const listItems = Array.isArray(b.v) ? b.v : [b.v];
+      return `<ul>${listItems.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    }
+    return b.v || '';
+  }).join('');
+};
+
+const QuillEditor = ({ value, onChange, onImageUploadClick }) => {
+  const containerRef = React.useRef(null);
+  const quillRef = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!containerRef.current) return;
+    if (quillRef.current) return;
+
+    const quill = new Quill(containerRef.current, {
+      theme: 'snow',
+      modules: {
+        toolbar: {
+          container: [
+            [{ 'header': [2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            ['blockquote', 'code-block'],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'direction': 'rtl' }],
+            [{ 'align': [] }],
+            ['link', 'image', 'video'],
+            ['clean']
+          ],
+          handlers: {
+            image: function() {
+              if (onImageUploadClick) {
+                onImageUploadClick(this.quill);
+              } else {
+                const range = this.quill.getSelection();
+                const url = prompt('آدرس تصویر را وارد کنید:');
+                if (url) {
+                  this.quill.insertEmbed(range ? range.index : 0, 'image', url);
+                }
+              }
+            }
+          }
+        }
+      },
+      placeholder: 'متن مقاله را بنویسید...'
+    });
+
+    quillRef.current = quill;
+
+    if (value) {
+      quill.root.innerHTML = value;
+    }
+
+    quill.format('direction', 'rtl');
+    quill.format('align', 'right');
+
+    quill.on('text-change', () => {
+      onChange(quill.root.innerHTML);
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (quillRef.current && value !== quillRef.current.root.innerHTML) {
+      const range = quillRef.current.getSelection();
+      quillRef.current.root.innerHTML = value || '';
+      if (range) {
+        quillRef.current.setSelection(range);
+      }
+    }
+  }, [value]);
+
+  return (
+    <div className="ql-editor-wrapper" style={{ direction: 'ltr', textAlign: 'left' }}>
+      <div ref={containerRef} style={{ minHeight: 380, maxHeight: 650, overflowY: 'auto' }} />
+    </div>
+  );
+};
+
 const AdminBlogEditor = ({ go, arg }) => {
   const { isMobile, isTablet } = window.useAdminViewport();
   const existing = arg && arg.id ? SEED.posts.find(p => p.id === arg.id) : null;
 
-  const blocksToText = (blocks) => {
-    if (!blocks) return '';
-    if (typeof blocks === 'string') return blocks;
-    if (!Array.isArray(blocks)) return '';
-    return blocks.map(b => {
-      if (b.t === 'p') return b.v;
-      if (b.t === 'h2') return `## ${b.v}`;
-      if (b.t === 'quote') return `> ${b.v}`;
-      if (b.t === 'ul') return b.v.map(item => `- ${item}`).join('\n');
-      return b.v || '';
-    }).join('\n\n');
-  };
-
-  const textToBlocks = (text) => {
-    if (!text) return [];
-    const paragraphs = text.split(/\n\s*\n/);
-    const blocks = [];
-    for (let p of paragraphs) {
-      p = p.trim();
-      if (!p) continue;
-      if (p.startsWith('## ')) {
-        blocks.push({ t: 'h2', v: p.replace(/^##\s+/, '') });
-      } else if (p.startsWith('> ')) {
-        blocks.push({ t: 'quote', v: p.replace(/^>\s+/, '') });
-      } else if (p.startsWith('- ')) {
-        const items = p.split('\n').map(line => line.replace(/^-\s+/, '').trim()).filter(Boolean);
-        blocks.push({ t: 'ul', v: items });
-      } else {
-        blocks.push({ t: 'p', v: p });
-      }
-    }
-    return blocks;
-  };
-
   const [title, setTitle] = React.useState(existing ? existing.title : '');
   const [slug, setSlug] = React.useState(existing ? existing.slug : '');
   const [excerpt, setExcerpt] = React.useState(existing ? existing.excerpt : '');
-  const [body, setBody] = React.useState(existing ? blocksToText(existing.body || existing.content) : '');
+  const [body, setBody] = React.useState(existing ? blocksToHtml(existing.body || existing.content) : '');
   const [category, setCategory] = React.useState(existing ? existing.cat || existing.category : 'مدیریت کارگاه');
   const [status, setStatus] = React.useState(existing ? existing.status : 'پیش‌نویس');
 
@@ -428,10 +592,39 @@ const AdminBlogEditor = ({ go, arg }) => {
   const [tagInput, setTagInput] = React.useState('');
   
   const [showMediaPicker, setShowMediaPicker] = React.useState(false);
+  const [quillInstance, setQuillInstance] = React.useState(null);
   const directFileInputRef = React.useRef(null);
 
+  const handleEditorImageClick = (quill) => {
+    setQuillInstance(quill);
+    setShowMediaPicker(true);
+  };
+
+  const handleSelectMedia = (name) => {
+    if (quillInstance) {
+      const range = quillInstance.getSelection();
+      const imageUrl = `/uploads/${name}`;
+      quillInstance.insertEmbed(range ? range.index : 0, 'image', imageUrl);
+      setQuillInstance(null);
+    } else {
+      setFeaturedImage(name);
+    }
+  };
+
+  const handleCloseMediaPicker = () => {
+    setShowMediaPicker(false);
+    setQuillInstance(null);
+  };
+
   const [author, setAuthor] = React.useState(existing ? existing.author : 'تیم مگراز');
-  const [date, setDate] = React.useState(existing ? existing.date || existing.date_text : '۱۲ خرداد ۱۴۰۴');
+  const [date, setDate] = React.useState(() => {
+    if (typeof DateObject === 'undefined') {
+      return existing ? existing.date || existing.date_text : '۱۲ خرداد ۱۴۰۴';
+    }
+    return existing
+      ? parsePersianDate(existing.date || existing.date_text)
+      : new DateObject({ calendar: persian, locale: persian_fa });
+  });
   const [readTime, setReadTime] = React.useState(existing ? existing.read || existing.read_time : '۵');
 
   const handleAddTag = (e) => {
@@ -495,7 +688,7 @@ const AdminBlogEditor = ({ go, arg }) => {
       title,
       slug: finalSlug,
       excerpt,
-      body: textToBlocks(body),
+      body: [{ t: 'html', v: body }],
       cat: category,
       category,
       status: statusValue || status,
@@ -505,8 +698,8 @@ const AdminBlogEditor = ({ go, arg }) => {
       seo_description: seoDescription,
       seo_keywords: seoKeywords,
       author,
-      date_text: date,
-      date,
+      date_text: typeof date === 'object' && date && typeof date.format === 'function' ? date.format("D MMMM YYYY، ساعت HH:mm") : date,
+      date: typeof date === 'object' && date && typeof date.format === 'function' ? date.format("D MMMM YYYY، ساعت HH:mm") : date,
       read_time: readTime.includes('دقیقه') ? readTime : `${readTime} دقیقه`,
       read: readTime.includes('دقیقه') ? readTime : `${readTime} دقیقه`,
       color: existing ? existing.color : '#DCE9FF',
@@ -555,44 +748,12 @@ const AdminBlogEditor = ({ go, arg }) => {
             <Textarea value={excerpt} onChange={setExcerpt} rows={3} />
           </Field>
 
-          {/* Markdown-ish toolbar */}
           <Field label="متن مقاله">
-            <div style={{
-              border: `1px solid ${A.line}`, borderRadius: 12, background: '#fff',
-            }}>
-              <div style={{
-                display:'flex', alignItems:'center', gap: 4, padding: '8px 10px',
-                borderBottom: `1px solid ${A.line2}`,
-                flexWrap: 'wrap',
-              }}>
-                {[
-                  { i: 'page', t: 'پاراگراف' },
-                  { i: 'list', t: 'فهرست' },
-                  { i: 'link', t: 'پیوند' },
-                  { i: 'image',t: 'تصویر' },
-                  { i: 'chat', t: 'نقل قول' },
-                  { i: 'doc',  t: 'تیتر H2' },
-                ].map((b) => (
-                  <button key={b.t} title={b.t} style={editorTool()} type="button">
-                    <AI n={b.i} size={16} />
-                  </button>
-                ))}
-                <span style={{ flex: 1 }} />
-                <span style={{ fontSize: 11, color: A.muted }}>Markdown</span>
-              </div>
-              <textarea
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                rows={isMobile ? 12 : 18}
-                placeholder="در اینجا متن مقاله را بنویسید (از ## برای تیترها، > برای نقل قول و - برای لیست استفاده کنید)…"
-                style={{
-                  width:'100%', padding: '16px 18px', border:'none', outline:'none',
-                  fontFamily:'"Estedad","Vazirmatn",system-ui,sans-serif',
-                  fontSize: 14.5, lineHeight: 1.9, color: A.ink2,
-                  resize:'vertical', background:'transparent',
-                }}
-              />
-            </div>
+            <QuillEditor
+              value={body}
+              onChange={setBody}
+              onImageUploadClick={handleEditorImageClick}
+            />
           </Field>
         </Card>
 
@@ -633,7 +794,22 @@ const AdminBlogEditor = ({ go, arg }) => {
             <Select value={author} onChange={setAuthor} options={['تیم مگراز', 'سحر کریمی', 'علی محمدی', 'مریم احمدی']} />
           </Field>
           <Field label="تاریخ انتشار">
-            <Input value={date} onChange={setDate} />
+            {DatePicker ? (
+              <DatePicker
+                calendar={persian}
+                locale={persian_fa}
+                value={date}
+                onChange={setDate}
+                format="D MMMM YYYY، ساعت HH:mm"
+                plugins={[
+                  TimePicker ? <TimePicker position="bottom" /> : null,
+                  <TodayButton />
+                ].filter(Boolean)}
+                inputClass="admin-datepicker-input"
+              />
+            ) : (
+              <Input value={date} onChange={setDate} />
+            )}
           </Field>
           <Field label="زمان مطالعه (دقیقه)">
             <Input value={readTime} onChange={setReadTime} />
@@ -695,7 +871,7 @@ const AdminBlogEditor = ({ go, arg }) => {
       </div>
 
       {showMediaPicker && (
-        <MediaPickerModal onClose={() => setShowMediaPicker(false)} onSelect={(name) => setFeaturedImage(name)} />
+        <MediaPickerModal onClose={handleCloseMediaPicker} onSelect={handleSelectMedia} />
       )}
     </div>
   );

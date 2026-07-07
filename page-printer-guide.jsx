@@ -30,68 +30,120 @@ const PrinterGuidePage = () => {
   const isMobile = useIsMobileSite();
   const wrap = { maxWidth: 760, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
 
+  const data = (window.SEED && window.SEED.printer_guide && window.SEED.printer_guide.steps && window.SEED.printer_guide.steps.length > 0) ? window.SEED.printer_guide : {
+    eyebrow: "راهنمای نصب",
+    title: "نصب و اجرای رابط پرینتر حرارتی",
+    subtitle: "رابط پرینتر برای اتصال به پرینترهای حرارتی فیش، به یک پیش‌نیاز و اجرای همیشگی با دسترسی مدیر نیاز دارد. این ۴ مرحله را یک‌بار انجام دهید.",
+    steps: [
+      {
+        title: "نصب پیش‌نیاز",
+        description: "",
+        alertText: "رابط پرینتر و نسخه‌ی ویندوز مگراز روی «Microsoft .NET Desktop Runtime ۶» اجرا می‌شوند. اگر هنگام باز کردن برنامه با خطا مواجه شدید، این راهنما را ببینید.",
+        alertLinkText: "این راهنما",
+        alertLinkUrl: `${PREREQ_GUIDE_HREF}`,
+        btnText: "دانلود پیش‌نیاز (.NET Desktop Runtime ۶)",
+        btnLink: "#"
+      },
+      {
+        title: "دانلود رابط پرینتر",
+        description: "پس از نصب پیش‌نیاز، فایل رابط پرینتر را دانلود و اجرا کنید.",
+        btnText: "دانلود رابط پرینتر — نسخه ۱٫۸٫۳",
+        btnLink: "#"
+      },
+      {
+        title: "اجرا با دسترسی مدیر",
+        description: "رابط پرینتر برای دسترسی به درگاه پرینتر حرارتی حتماً باید با «دسترسی مدیر» (Run as administrator) اجرا شود؛ در غیر این‌صورت چاپ فیش انجام نمی‌شود.",
+        list: [
+          "روی فایل اجرایی رابط پرینتر راست‌کلیک کنید.",
+          "گزینه‌ی «Run as administrator» را انتخاب کنید."
+        ]
+      },
+      {
+        title: "تنظیم اجرای همیشگی با دسترسی مدیر",
+        description: "برای این‌که مجبور نباشید هر بار این کار را تکرار کنید، می‌توانید اجرای همیشگی با دسترسی مدیر را یک‌بار برای همیشه تنظیم کنید:",
+        list: [
+          "روی فایل اجرایی رابط پرینتر راست‌کلیک کرده و «Properties» را باز کنید.",
+          "به تب «Compatibility» بروید.",
+          "گزینه‌ی «Run this program as administrator» را فعال کنید.",
+          "روی «Apply» و سپس «OK» بزنید."
+        ],
+        noteText: "پس از این تنظیم، رابط پرینتر همیشه به‌صورت خودکار با دسترسی مدیر اجرا می‌شود و دیگر نیازی به راست‌کلیک در هر بار اجرا نیست."
+      }
+    ]
+  };
+
   return (
     <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: 'rtl', color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
       <SiteHeader active="support" />
 
       <PageHero
         isMobile={isMobile}
-        eyebrow="راهنمای نصب"
-        title="نصب و اجرای رابط پرینتر حرارتی"
-        subtitle="رابط پرینتر برای اتصال به پرینترهای حرارتی فیش، به یک پیش‌نیاز و اجرای همیشگی با دسترسی مدیر نیاز دارد. این ۴ مرحله را یک‌بار انجام دهید."
+        eyebrow={data.eyebrow}
+        title={data.title}
+        subtitle={data.subtitle}
       />
 
       <section style={{ ...wrap, paddingTop: isMobile ? 8 : 16, paddingBottom: isMobile ? 48 : 80 }}>
+        {(data.steps || []).map((step, idx) => (
+          <GuideStep key={idx} n={fa(idx + 1)} title={step.title} isMobile={isMobile}>
+            {step.description && (
+              <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: '0 0 16px' }}>
+                {step.description}
+              </p>
+            )}
+            
+            {step.alertText && (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: '#FFF8ED', border: '1px solid #F3DDA8', borderRadius: 14, padding: '16px 18px', marginBottom: 16 }}>
+                <Icon name="alert" size={19} color="#B87B14" />
+                <p style={{ margin: 0, fontSize: 14, color: '#8A5A0E', lineHeight: 1.8 }}>
+                  {step.alertLinkText && step.alertText.includes(step.alertLinkText) ? (
+                    step.alertText.split(step.alertLinkText).map((chunk, cIdx, arr) => (
+                      <React.Fragment key={cIdx}>
+                        {chunk}
+                        {cIdx < arr.length - 1 && (
+                          <a href={step.alertLinkUrl || '#'} style={{ color: '#8A5A0E', fontWeight: 700, textDecoration: 'underline' }}>
+                            {step.alertLinkText}
+                          </a>
+                        )}
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    step.alertText
+                  )}
+                </p>
+              </div>
+            )}
 
-        <GuideStep n={fa(1)} title="نصب پیش‌نیاز" isMobile={isMobile}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: '#FFF8ED', border: '1px solid #F3DDA8', borderRadius: 14, padding: '16px 18px', marginBottom: 16 }}>
-            <Icon name="alert" size={19} color="#B87B14" />
-            <p style={{ margin: 0, fontSize: 14, color: '#8A5A0E', lineHeight: 1.8 }}>
-              رابط پرینتر و نسخه‌ی ویندوز مگراز روی «Microsoft .NET Desktop Runtime ۶» اجرا می‌شوند. اگر هنگام باز کردن برنامه با خطا مواجه شدید، <a href={`${PREREQ_GUIDE_HREF}`} style={{ color: '#8A5A0E', fontWeight: 700, textDecoration: 'underline' }}>این راهنما</a> را ببینید.
-            </p>
-          </div>
-          <a href="#" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fff', color: BRAND.ink, border: `1.5px solid ${BRAND.line}`, borderRadius: 12, padding: '12px 20px', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-            <Icon name="download" size={16} color={BRAND.ink} /> دانلود پیش‌نیاز (.NET Desktop Runtime ۶)
-          </a>
-        </GuideStep>
+            {step.btnText && (
+              <a href={step.btnLink || '#'} style={{ 
+                display: 'inline-flex', alignItems: 'center', gap: 8, 
+                background: idx % 2 === 1 ? BRAND.blue : '#fff', 
+                color: idx % 2 === 1 ? '#fff' : BRAND.ink, 
+                border: idx % 2 === 1 ? 'none' : `1.5px solid ${BRAND.line}`, 
+                borderRadius: 12, padding: idx % 2 === 1 ? '12px 22px' : '12px 20px', 
+                fontSize: 14, fontWeight: 700, textDecoration: 'none',
+                boxShadow: idx % 2 === 1 ? `0 8px 20px -8px ${BRAND.blue}80` : 'none',
+                marginBottom: 16
+              }}>
+                <Icon name="download" size={16} color={idx % 2 === 1 ? '#fff' : BRAND.ink} /> 
+                {step.btnText}
+              </a>
+            )}
 
-        <GuideStep n={fa(2)} title="دانلود رابط پرینتر" isMobile={isMobile}>
-          <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: '0 0 16px' }}>
-            پس از نصب پیش‌نیاز، فایل رابط پرینتر را دانلود و اجرا کنید.
-          </p>
-          <a href="#" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: BRAND.blue, color: '#fff', borderRadius: 12, padding: '12px 22px', fontSize: 14, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 20px -8px ${BRAND.blue}80` }}>
-            <Icon name="download" size={16} color="#fff" /> دانلود رابط پرینتر — نسخه ۱٫۸٫۳
-          </a>
-        </GuideStep>
+            {step.list && step.list.length > 0 && (
+              <GuideOrderedList items={step.list} />
+            )}
 
-        <GuideStep n={fa(3)} title="اجرا با دسترسی مدیر" isMobile={isMobile}>
-          <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: '0 0 14px' }}>
-            رابط پرینتر برای دسترسی به درگاه پرینتر حرارتی حتماً باید با «دسترسی مدیر» (Run as administrator) اجرا شود؛ در غیر این‌صورت چاپ فیش انجام نمی‌شود.
-          </p>
-          <GuideOrderedList items={[
-            'روی فایل اجرایی رابط پرینتر راست‌کلیک کنید.',
-            'گزینه‌ی «Run as administrator» را انتخاب کنید.',
-          ]} />
-        </GuideStep>
-
-        <GuideStep n={fa(4)} title="تنظیم اجرای همیشگی با دسترسی مدیر" isMobile={isMobile}>
-          <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: '0 0 14px' }}>
-            برای این‌که مجبور نباشید هر بار این کار را تکرار کنید، می‌توانید اجرای همیشگی با دسترسی مدیر را یک‌بار برای همیشه تنظیم کنید:
-          </p>
-          <GuideOrderedList items={[
-            'روی فایل اجرایی رابط پرینتر راست‌کلیک کرده و «Properties» را باز کنید.',
-            'به تب «Compatibility» بروید.',
-            'گزینه‌ی «Run this program as administrator» را فعال کنید.',
-            'روی «Apply» و سپس «OK» بزنید.',
-          ]} />
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: BRAND.blueTint, borderRadius: 14, padding: '16px 18px', marginTop: 16 }}>
-            <Icon name="shield" size={19} color={BRAND.blue} />
-            <p style={{ margin: 0, fontSize: 13.5, color: BRAND.ink2, lineHeight: 1.8 }}>
-              پس از این تنظیم، رابط پرینتر همیشه به‌صورت خودکار با دسترسی مدیر اجرا می‌شود و دیگر نیازی به راست‌کلیک در هر بار اجرا نیست.
-            </p>
-          </div>
-        </GuideStep>
-
+            {step.noteText && (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: BRAND.blueTint, borderRadius: 14, padding: '16px 18px', marginTop: 16 }}>
+                <Icon name="shield" size={19} color={BRAND.blue} />
+                <p style={{ margin: 0, fontSize: 13.5, color: BRAND.ink2, lineHeight: 1.8 }}>
+                  {step.noteText}
+                </p>
+              </div>
+            )}
+          </GuideStep>
+        ))}
       </section>
 
       <SiteFooter />

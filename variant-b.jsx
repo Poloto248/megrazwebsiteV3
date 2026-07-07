@@ -175,7 +175,11 @@ const VarB = () => {
                 zIndex: 1,
               }}>
                 <DesktopFrame width={560} height={360} url="khayati-majd.megraz.shop">
-                  <BrandedStore />
+                  {hero.imageDesktop ? (
+                    <img src={hero.imageDesktop} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  ) : (
+                    <BrandedStore />
+                  )}
                 </DesktopFrame>
                 <div style={{
                   position: 'absolute', top: 30, insetInlineEnd: -14,
@@ -198,7 +202,11 @@ const VarB = () => {
                 zIndex: 3,
               }}>
                 <PhoneFrame width={216} height={446}>
-                  <RealAppHome />
+                  {hero.imageMobile ? (
+                    <img src={hero.imageMobile} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  ) : (
+                    <RealAppHome />
+                  )}
                 </PhoneFrame>
                 {/* live online-order toast */}
                 <div style={{

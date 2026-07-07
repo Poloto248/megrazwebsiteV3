@@ -21,6 +21,42 @@ const AdminPageHome = () => {
   const { isMobile, isTablet } = window.useAdminViewport();
   const [tab, setTab] = React.useState('hero');
   const [hero, setHero] = React.useState(SEED.hero);
+
+  const desktopInputRef = React.useRef(null);
+  const mobileInputRef = React.useRef(null);
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [pickerTarget, setPickerTarget] = React.useState(null); // 'imageDesktop' or 'imageMobile'
+
+  const uploadHeroImage = (file, target) => {
+    if (!file) return;
+    const xhr = new XMLHttpRequest();
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        try {
+          const response = JSON.parse(xhr.responseText);
+          if (response.success) {
+            setHero(prev => ({
+              ...prev,
+              [target]: response.url
+            }));
+            alert('آپلود تصویر هیرو با موفقیت انجام شد ✅');
+          } else {
+            alert('خطا در آپلود تصویر هیرو');
+          }
+        } catch (err) {
+          alert('خطا در خواندن پاسخ سرور');
+        }
+      } else {
+        alert('خطا در آپلود فایل. کد: ' + xhr.status);
+      }
+    };
+    xhr.onerror = () => {
+      alert('خطا در ارتباط با سرور.');
+    };
+    xhr.open('POST', '/api/upload-file', true);
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+    xhr.send(file);
+  };
   const [features, setFeatures] = React.useState(SEED.features || []);
   const [sections, setSections] = React.useState(SEED.sections || {
     hero: true, features: true, toolsGrid: true, screenshots: true, testimonials: true, pricing: true, downloads: true, blogTeaser: true, footer: true,
@@ -218,16 +254,99 @@ const AdminPageHome = () => {
                 <Input value={hero.ctaSecondary} onChange={(v) => setHero({ ...hero, ctaSecondary: v })} />
               </Field>
             </div>
-            <Field label="تصویر یا اسکرین‌شات هیرو">
-              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
-                <PHImage height={140} label="hero-desktop.png · 1920×1080" />
-                <PHImage height={140} label="hero-mobile.png · 1080×2340" />
-              </div>
-              <div style={{ marginTop: 10, display:'flex', gap: 8 }}>
-                <Btn kind="outline" icon="upload">آپلود تصویر</Btn>
-                <Btn kind="ghost" icon="image">انتخاب از کتابخانه</Btn>
-              </div>
-            </Field>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginTop: 12 }}>
+              <Field label="تصویر هیرو (نسخه دسکتاپ)">
+                <div style={{
+                  height: 160, borderRadius: 12, border: `1px solid ${A.line}`,
+                  background: A.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  overflow: 'hidden', position: 'relative', marginBottom: 8
+                }}>
+                  {hero.imageDesktop ? (
+                    <React.Fragment>
+                      <img src={hero.imageDesktop} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      <button
+                        type="button"
+                        onClick={() => setHero({ ...hero, imageDesktop: '' })}
+                        style={{
+                          position: 'absolute', top: 8, insetInlineEnd: 8,
+                          width: 28, height: 28, borderRadius: '50%', background: A.red, color: '#fff',
+                          border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                        }}
+                        title="حذف و بازگشت به پیش‌فرض"
+                      >
+                        ✕
+                      </button>
+                    </React.Fragment>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: 12, color: A.muted }}>
+                      <AI n="image" size={32} color={A.faint} />
+                      <div style={{ fontSize: 11.5, marginTop: 4, fontWeight: 700 }}>شبیه‌ساز پیش‌فرض دسکتاپ فعال است</div>
+                    </div>
+                  )}
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Btn size="sm" kind="outline" icon="upload" onClick={() => desktopInputRef.current.click()}>آپلود دسکتاپ</Btn>
+                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageDesktop'); setPickerOpen(true); }}>کتابخانه</Btn>
+                </div>
+                <input
+                  type="file"
+                  ref={desktopInputRef}
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    if (e.target.files[0]) {
+                      uploadHeroImage(e.target.files[0], 'imageDesktop');
+                    }
+                  }}
+                />
+              </Field>
+
+              <Field label="تصویر هیرو (نسخه موبایل)">
+                <div style={{
+                  height: 160, borderRadius: 12, border: `1px solid ${A.line}`,
+                  background: A.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  overflow: 'hidden', position: 'relative', marginBottom: 8
+                }}>
+                  {hero.imageMobile ? (
+                    <React.Fragment>
+                      <img src={hero.imageMobile} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      <button
+                        type="button"
+                        onClick={() => setHero({ ...hero, imageMobile: '' })}
+                        style={{
+                          position: 'absolute', top: 8, insetInlineEnd: 8,
+                          width: 28, height: 28, borderRadius: '50%', background: A.red, color: '#fff',
+                          border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                        }}
+                        title="حذف و بازگشت به پیش‌فرض"
+                      >
+                        ✕
+                      </button>
+                    </React.Fragment>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: 12, color: A.muted }}>
+                      <AI n="image" size={32} color={A.faint} />
+                      <div style={{ fontSize: 11.5, marginTop: 4, fontWeight: 700 }}>شبیه‌ساز پیش‌فرض موبایل فعال است</div>
+                    </div>
+                  )}
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Btn size="sm" kind="outline" icon="upload" onClick={() => mobileInputRef.current.click()}>آپلود موبایل</Btn>
+                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageMobile'); setPickerOpen(true); }}>کتابخانه</Btn>
+                </div>
+                <input
+                  type="file"
+                  ref={mobileInputRef}
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    if (e.target.files[0]) {
+                      uploadHeroImage(e.target.files[0], 'imageMobile');
+                    }
+                  }}
+                />
+              </Field>
+            </div>
           </Card>
         )}
 
@@ -655,6 +774,14 @@ const AdminPageHome = () => {
           </Card>
         </div>
       )}
+
+      {/* Media Picker Modal */}
+      <HeroMediaPickerModal
+        isOpen={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSelect={(url) => setHero({ ...hero, [pickerTarget]: url })}
+        mediaList={SEED.media}
+      />
     </div>
   );
 };
@@ -1288,11 +1415,441 @@ const SidePreview = ({ onPublish }) => (
   </div>
 );
 
+// ---------------------------------------------------------------------
+// PRINTER INTERFACE INSTALL GUIDE PAGE EDITOR
+// ---------------------------------------------------------------------
+const AdminPagePrinterGuide = () => {
+  const { isMobile, isTablet } = window.useAdminViewport();
+  const guideData = window.SEED.printer_guide || {};
+  
+  const [eyebrow, setEyebrow] = React.useState(guideData.eyebrow || 'راهنمای نصب');
+  const [title, setTitle] = React.useState(guideData.title || 'نصب و اجرای رابط پرینتر حرارتی');
+  const [subtitle, setSubtitle] = React.useState(guideData.subtitle || 'رابط پرینتر برای اتصال به پرینترهای حرارتی فیش، به یک پیش‌نیاز و اجرای همیشگی با دسترسی مدیر نیاز دارد. این ۴ مرحله را یک‌بار انجام دهید.');
+  
+  const [steps, setSteps] = React.useState(guideData.steps || []);
+  const [editingStep, setEditingStep] = React.useState(null);
+  const [editingStepIdx, setEditingStepIdx] = React.useState(-1);
+
+  const handlePublish = () => {
+    window.saveData('/api/pages/printer-guide', {
+      eyebrow,
+      title,
+      subtitle,
+      steps
+    }, (err) => {
+      if (!err) {
+        alert('تغییرات راهنمای پرینتر با موفقیت منتشر شد.');
+        window.SEED.printer_guide = { eyebrow, title, subtitle, steps };
+      } else {
+        alert('خطا در ثبت تغییرات.');
+      }
+    });
+  };
+
+  const handleSaveStep = () => {
+    if (!editingStep.title) {
+      alert('عنوان مرحله الزامی است.');
+      return;
+    }
+    
+    // Clean lists
+    const cleanedList = (editingStep.list || []).filter(item => item && item.trim() !== '');
+    const updatedStep = { ...editingStep, list: cleanedList };
+
+    if (editingStepIdx === -1) {
+      // New Step
+      setSteps([...steps, updatedStep]);
+    } else {
+      // Edit Step
+      setSteps(steps.map((x, idx) => idx === editingStepIdx ? updatedStep : x));
+    }
+    setEditingStep(null);
+    setEditingStepIdx(-1);
+  };
+
+  const handleDeleteStep = (index) => {
+    if (!confirm('آیا از حذف این مرحله اطمینان دارید؟')) return;
+    setSteps(steps.filter((_, idx) => idx !== index));
+  };
+
+  const moveStep = (index, direction) => {
+    const newSteps = [...steps];
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= steps.length) return;
+    const temp = newSteps[index];
+    newSteps[index] = newSteps[targetIndex];
+    newSteps[targetIndex] = temp;
+    setSteps(newSteps);
+  };
+
+  const openNewStep = () => {
+    setEditingStep({
+      title: '',
+      description: '',
+      alertText: '',
+      alertLinkText: '',
+      alertLinkUrl: '',
+      btnText: '',
+      btnLink: '',
+      list: [],
+      noteText: ''
+    });
+    setEditingStepIdx(-1);
+  };
+
+  const openEditStep = (step, index) => {
+    setEditingStep({ ...step });
+    setEditingStepIdx(index);
+  };
+
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: isMobile || isTablet ? '1fr' : '1fr 360px', gap: 18, alignItems:'start' }}>
+      <div>
+        <Card header="سربرگ و عنوان صفحه" padding={18}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 14 }}>
+            <Field label="پیش‌عنوان (Eyebrow)" required>
+              <Input value={eyebrow} onChange={setEyebrow} placeholder="مثال: راهنمای نصب" />
+            </Field>
+            <Field label="عنوان اصلی صفحه (Title)" required>
+              <Input value={title} onChange={setTitle} placeholder="مثال: نصب و اجرای رابط پرینتر حرارتی" />
+            </Field>
+            <Field label="توضیح کوتاه صفحه (Subtitle)" required>
+              <Textarea value={subtitle} onChange={setSubtitle} rows={3} placeholder="توضیح کوتاهی درباره مراحل نصب بنویسید..." />
+            </Field>
+          </div>
+        </Card>
+
+        <div style={{ height: 18 }} />
+
+        <Card 
+          header="مراحل راهنمای نصب" 
+          padding={18}
+          right={
+            <Btn kind="outline" size="sm" icon="plus" onClick={openNewStep}>افزودن مرحله جدید</Btn>
+          }
+        >
+          {steps.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '40px 0', color: A.muted, fontSize: 13.5 }}>
+              هیچ مرحله‌ای ثبت نشده است. با دکمه بالا یک مرحله اضافه کنید.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {steps.map((step, idx) => (
+                <div 
+                  key={idx} 
+                  style={{ 
+                    display: 'flex', alignItems: 'center', gap: 14, 
+                    padding: '12px 16px', borderRadius: 12, border: `1.5px solid ${A.line}`,
+                    background: '#fff',
+                    transition: 'border-color .15s'
+                  }}
+                >
+                  <div style={{ 
+                    width: 32, height: 32, borderRadius: 8, background: A.blueSft, color: A.blue,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14 
+                  }}>
+                    {idx + 1}
+                  </div>
+                  
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: A.ink }}>{step.title}</div>
+                    {step.description && (
+                      <div style={{ fontSize: 12, color: A.muted, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {step.description}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    <button 
+                      onClick={() => moveStep(idx, -1)} 
+                      disabled={idx === 0} 
+                      style={{ border: 'none', background: 'none', color: idx === 0 ? A.faint : A.ink2, cursor: idx === 0 ? 'default' : 'pointer', padding: 4 }}
+                      title="انتقال به بالا"
+                    >
+                      <AI n="chev-d" size={16} style={{ transform: 'rotate(180deg)' }} />
+                    </button>
+                    <button 
+                      onClick={() => moveStep(idx, 1)} 
+                      disabled={idx === steps.length - 1} 
+                      style={{ border: 'none', background: 'none', color: idx === steps.length - 1 ? A.faint : A.ink2, cursor: idx === steps.length - 1 ? 'default' : 'pointer', padding: 4 }}
+                      title="انتقال به پایین"
+                    >
+                      <AI n="chev-d" size={16} />
+                    </button>
+                    <button 
+                      onClick={() => openEditStep(step, idx)} 
+                      style={{ border: 'none', background: 'none', color: A.blue, cursor: 'pointer', padding: 4 }}
+                      title="ویرایش مرحله"
+                    >
+                      <AI n="pen" size={16} />
+                    </button>
+                    <button 
+                      onClick={() => handleDeleteStep(idx)} 
+                      style={{ border: 'none', background: 'none', color: A.red, cursor: 'pointer', padding: 4 }}
+                      title="حذف مرحله"
+                    >
+                      <AI n="trash" size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <div>
+        <div style={{ display:'flex', flexDirection:'column', gap: 14, position: 'sticky', top: 84 }}>
+          <Card padding={18}>
+            <div style={{ display:'flex', alignItems:'center', gap: 10, marginBottom: 12 }}>
+              <span style={{ 
+                background: A.greenSft, color: A.green, fontSize: 11.5, fontWeight: 700, 
+                padding: '2px 8px', borderRadius: 999 
+              }}>فعال در سایت</span>
+              <span style={{ fontSize: 11.5, color: A.muted, fontWeight: 600 }}>آخرین ذخیره: همین حالا</span>
+            </div>
+            <div style={{ fontSize: 13, color: A.body, lineHeight: 1.8, marginBottom: 14 }}>
+              تغییرات شما پس از ذخیره، به‌صورت مستقیم روی صفحه راهنمای نصب پرینتر در سایت منتشر می‌شوند.
+            </div>
+            <div style={{ display:'flex', flexDirection:'column', gap: 8 }}>
+              <Btn kind="primary" full icon="check" onClick={handlePublish}>ذخیره و انتشار تغییرات</Btn>
+              <Btn kind="outline" full icon="ext" onClick={() => window.open('/printer-guide')}>مشاهده صفحه در سایت</Btn>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {editingStep && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,16,32,.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <Card 
+            header={editingStepIdx === -1 ? 'افزودن مرحله جدید' : `ویرایش مرحله ${editingStepIdx + 1}`} 
+            padding={20}
+            style={{ width: '100%', maxWidth: 640, maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Field label="عنوان مرحله" required>
+                <Input value={editingStep.title} onChange={(val) => setEditingStep({ ...editingStep, title: val })} placeholder="مثال: دانلود رابط پرینتر" />
+              </Field>
+
+              <Field label="توضیح کوتاه مرحله">
+                <Textarea value={editingStep.description} onChange={(val) => setEditingStep({ ...editingStep, description: val })} rows={2} placeholder="توضیحاتی برای این مرحله بنویسید..." />
+              </Field>
+
+              <div style={{ borderTop: `1.5px solid ${A.line2}`, paddingTop: 14 }}>
+                <SectionHead title="دکمه اقدام (Call to Action)" hint="اختیاری - برای افزودن لینک دانلود یا اقدام خاص" />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <Field label="متن دکمه">
+                    <Input value={editingStep.btnText || ''} onChange={(val) => setEditingStep({ ...editingStep, btnText: val })} placeholder="مثال: دانلود رابط پرینتر" />
+                  </Field>
+                  <Field label="لینک دکمه (آدرس یا #)">
+                    <Input value={editingStep.btnLink || ''} onChange={(val) => setEditingStep({ ...editingStep, btnLink: val })} placeholder="مثال: #" />
+                  </Field>
+                </div>
+              </div>
+
+              <div style={{ borderTop: `1.5px solid ${A.line2}`, paddingTop: 14 }}>
+                <SectionHead title="باکس هشدار یا راهنمایی (Alert Box)" hint="اختیاری - نمایش یک باکس نارنجی رنگ هشدار" />
+                <Field label="متن هشدار">
+                  <Textarea value={editingStep.alertText || ''} onChange={(val) => setEditingStep({ ...editingStep, alertText: val })} rows={2} placeholder="متن هشدار یا راهنما..." />
+                </Field>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 8 }}>
+                  <Field label="متن لینک در هشدار">
+                    <Input value={editingStep.alertLinkText || ''} onChange={(val) => setEditingStep({ ...editingStep, alertLinkText: val })} placeholder="مثال: این راهنما" />
+                  </Field>
+                  <Field label="لینک هشدار">
+                    <Input value={editingStep.alertLinkUrl || ''} onChange={(val) => setEditingStep({ ...editingStep, alertLinkUrl: val })} placeholder="مثال: /prereq-guide" />
+                  </Field>
+                </div>
+              </div>
+
+              <div style={{ borderTop: `1.5px solid ${A.line2}`, paddingTop: 14 }}>
+                <SectionHead title="لیست کارهای مرحله (List Items)" hint="اختیاری - لیست گام‌به‌گام کارهایی که در این مرحله باید انجام شود" />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 8 }}>
+                  {(editingStep.list || []).map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <div style={{ 
+                        width: 20, height: 20, borderRadius: '50%', background: A.blueSft, color: A.blue,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700 
+                      }}>
+                        {idx + 1}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <Input value={item} onChange={(val) => {
+                          const newList = [...editingStep.list];
+                          newList[idx] = val;
+                          setEditingStep({ ...editingStep, list: newList });
+                        }} placeholder={`مورد ${idx + 1}`} />
+                      </div>
+                      <button 
+                        onClick={() => {
+                          const newList = editingStep.list.filter((_, i) => i !== idx);
+                          setEditingStep({ ...editingStep, list: newList });
+                        }}
+                        style={{ border: 'none', background: 'none', color: A.red, cursor: 'pointer', padding: 4 }}
+                        title="حذف مورد"
+                      >
+                        <AI n="trash" size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <Btn kind="outline" size="sm" icon="plus" onClick={() => setEditingStep({ ...editingStep, list: [...(editingStep.list || []), ''] })}>
+                  افزودن مورد به لیست
+                </Btn>
+              </div>
+
+              <div style={{ borderTop: `1.5px solid ${A.line2}`, paddingTop: 14 }}>
+                <SectionHead title="یادداشت امنیتی/پایانی (Shield Note)" hint="اختیاری - نمایش یک کادر آبی رنگ به همراه آیکون سپر" />
+                <Field label="متن یادداشت">
+                  <Textarea value={editingStep.noteText || ''} onChange={(val) => setEditingStep({ ...editingStep, noteText: val })} rows={2} placeholder="متن یادداشت..." />
+                </Field>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20, paddingTop: 14, borderTop: `1px solid ${A.line2}` }}>
+              <Btn kind="outline" onClick={() => { setEditingStep(null); setEditingStepIdx(-1); }}>انصراف</Btn>
+              <Btn kind="primary" onClick={handleSaveStep}>تایید و ذخیره مرحله</Btn>
+            </div>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+};
+
 window.AdminPageHome = AdminPageHome;
 window.AdminPageAbout = AdminPageAbout;
 window.AdminPageContact = AdminPageContact;
+window.AdminPagePrinterGuide = AdminPagePrinterGuide;
 window.AdminPageFooter = AdminPageFooter;
 window.AdminTabs = Tabs;
 window.AdminSidePreview = SidePreview;
 window.AdminSectionHead = SectionHead;
 window.AdminIconRowBtn = iconRowBtn;
+
+// ---------------------------------------------------------------------
+// HERO MEDIA PICKER MODAL
+// ---------------------------------------------------------------------
+const HeroMediaPickerModal = ({ isOpen, onClose, onSelect, mediaList = [] }) => {
+  const [search, setSearch] = React.useState('');
+  const [selectedItem, setSelectedItem] = React.useState(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setSelectedItem(null);
+      setSearch('');
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  // Filter only images from the media list
+  const images = (mediaList || []).filter(m => {
+    const nameStr = m.name || '';
+    const matchesSearch = nameStr.toLowerCase().includes(search.toLowerCase());
+    const isImage = m.type === 'image' || ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'].some(ext => nameStr.toLowerCase().endsWith(ext));
+    return matchesSearch && isImage;
+  });
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed', inset: 0, zIndex: 3000,
+        background: 'rgba(11,16,32,.6)', backdropFilter: 'blur(6px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 20,
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: '100%', maxWidth: 600, background: '#fff', color: '#0B1020',
+          borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column',
+          maxHeight: '85vh', boxShadow: '0 30px 80px -20px rgba(11,16,32,.5)',
+        }}
+      >
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+          <div style={{ fontSize: 16, fontWeight: 800 }}>انتخاب تصویر از کتابخانه رسانه</div>
+          <button onClick={onClose} style={{
+            width: 32, height: 32, borderRadius: 8, border: 'none', cursor: 'pointer',
+            background: '#EEF2FE', color: '#7A8499', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>✕</button>
+        </div>
+
+        {/* Search */}
+        <div style={{ marginBottom: 16 }}>
+          <Input
+            placeholder="جستجو در تصاویر…"
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
+
+        {/* Image Grid */}
+        <div style={{ flex: 1, overflowY: 'auto', minHeight: 280, padding: 2 }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
+            gap: 12,
+          }}>
+            {images.map(img => {
+              const imgUrl = img.name.startsWith('http') || img.name.startsWith('/uploads/') ? img.name : `/uploads/${img.name}`;
+              const isSel = selectedItem && selectedItem.id === img.id;
+              return (
+                <button
+                  key={img.id}
+                  onClick={() => setSelectedItem(img)}
+                  style={{
+                    background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
+                    display: 'flex', flexDirection: 'column', alignItems: 'stretch',
+                  }}
+                >
+                  <div style={{
+                    aspectRatio: '1 / 1', borderRadius: 10, overflow: 'hidden',
+                    border: isSel ? '3px solid #3D6FF5' : '1px solid #E6E8EF',
+                    background: '#F5F7FB', position: 'relative',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    <img src={imgUrl} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                  <div dir="ltr" style={{
+                    fontSize: 11, color: '#2A2F45', marginTop: 4,
+                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                    width: '100%', padding: '0 4px', textAlign: 'center',
+                    fontFamily: '"JetBrains Mono", monospace'
+                  }}>{img.name}</div>
+                </button>
+              );
+            })}
+            {images.length === 0 && (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '48px 0', color: '#7A8499', fontSize: 13 }}>
+                هیچ تصویری یافت نشد. می‌توانید از بخش کتابخانه رسانه تصاویر جدید آپلود کنید.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer actions */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20, borderTop: '1px solid #EEF0F6', paddingTop: 16 }}>
+          <Btn kind="outline" onClick={onClose}>انصراف</Btn>
+          <Btn
+            kind="primary"
+            disabled={!selectedItem}
+            onClick={() => {
+              if (selectedItem) {
+                const imgUrl = selectedItem.name.startsWith('http') || selectedItem.name.startsWith('/uploads/') ? selectedItem.name : `/uploads/${selectedItem.name}`;
+                onSelect(imgUrl);
+                onClose();
+              }
+            }}
+          >
+            تایید و انتخاب
+          </Btn>
+        </div>
+      </div>
+    </div>
+  );
+};
