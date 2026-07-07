@@ -1,0 +1,14 @@
+{
+  "name": "megraz-dynamic",
+  "version": "1.0.0",
+  "description": "Megraz sewing workshop management website dynamic backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0",
+    "cors": "^2.8.5"
+  }
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مگراز — نرم‌افزار مدیریت خیاطی</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; font-family: "Estedad", "Vazirmatn", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  /* Page is rendered at fixed 1440 width and centered; on narrower viewports
+     we scale it down so the design fits without horizontal scroll. */
+  #scale-wrap { width: 1440px; margin: 0 auto; transform-origin: top center; }
+  a { text-decoration: none; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="scale-wrap"><div id="root">
+  <div id="boot-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;font-family:'Estedad','Vazirmatn',system-ui,sans-serif;">
+    <div style="width:46px;height:46px;border-radius:50%;border:4px solid #E6ECF5;border-top-color:#2F6BFF;animation:boot-spin .8s linear infinite;"></div>
+    <div style="font-size:15px;font-weight:700;color:#0B1020;letter-spacing:-0.01em;">در حال بارگذاری مگراز…</div>
+    <div style="font-size:12.5px;color:#7A8499;">چند لحظه صبر کنید</div>
+  </div>
+</div></div>
+<style>@keyframes boot-spin{to{transform:rotate(360deg)}}</style>
+
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="screens.jsx"></script>
+<script type="text/babel" src="blog-data.jsx"></script>
+<script type="text/babel" src="blog-teaser.jsx"></script>
+<script type="text/babel" src="variant-b.jsx"></script>
+<script type="text/babel" src="mobile.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+  // Breakpoint below which we render the purpose-built reflowed layout
+  // (mobile + tablet) instead of the scaled-down 1440 desktop design.
+  // 1024 keeps iPad-sized tablets on the touch-friendly layout that adapts
+  // its grids to the wider canvas (see mobile.jsx for the tablet branches).
+  const MOBILE_BP = 1024;
+  const useIsMobile = () => {
+    const get = () => window.innerWidth < MOBILE_BP;
+    const [m, setM] = React.useState(get);
+    React.useEffect(() => {
+      const on = () => setM(get());
+      window.addEventListener('resize', on);
+      return () => window.removeEventListener('resize', on);
+    }, []);
+    return m;
+  };
+  const App = () => {
+    const [loading, setLoading] = React.useState(true);
+    const isMobile = useIsMobile();
+
+    React.useEffect(() => {
+      fetch('/api/data')
+        .then(r => r.json())
+        .then(data => {
+          window.SEED = data;
+          if (window.updateDynamicDownloads) {
+            window.updateDynamicDownloads(data);
+          }
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error("Failed to load DB data, rendering with fallback:", err);
+          setLoading(false);
+        });
+    }, []);
+
+    if (loading) {
+      return (
+        <div id="boot-splash" style={{position:'fixed',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:18,background:'#fff',fontFamily:'"Estedad","Vazirmatn",system-ui,sans-serif'}}>
+          <div style={{width:46,height:46,borderRadius:'50%',border:'4px solid #E6ECF5',borderTopColor:'#2F6BFF',animation:'boot-spin .8s linear infinite'}}></div>
+          <div style={{fontSize:15,fontWeight:700,color:'#0B1020'}}>در حال بارگذاری مگراز…</div>
+        </div>
+      );
+    }
+
+    return (
+      <React.Fragment>
+        {isMobile ? <VarBMobile /> : <VarB />}
+        <window.ScrollToTopButton />
+      </React.Fragment>
+    );
+  };
+  try {
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  } catch (e) {
+    document.getElementById('root').innerHTML =
+      '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e && e.message ? e.message : e) + '</div>';
+    console.error(e);
+  }
+</script>
+
+<script>
+  // Surface any uncaught load error instead of leaving a blank page.
+  window.addEventListener('error', function (ev) {
+    var splash = document.getElementById('boot-splash');
+    if (splash && (!ev.target || ev.target === window)) {
+      splash.querySelector('div:nth-child(2)').textContent = 'مشکلی در بارگذاری پیش آمد';
+      splash.querySelector('div:nth-child(3)').textContent = 'صفحه را تازه‌سازی کنید (Ctrl+R)';
+    }
+  });
+</script>
+
+<script>
+  // Responsive scale: below the mobile breakpoint we let the dedicated
+  // mobile layout flow at full width; between mobile and 1440 we scale the
+  // desktop design down to fit; at >=1440 we render it at native size.
+  var MOBILE_BP_FIT = 1024;
+  function fit() {
+    const w = window.innerWidth;
+    const wrap = document.getElementById('scale-wrap');
+    if (!wrap) return;
+    if (w < MOBILE_BP_FIT) {
+      wrap.style.transform = '';
+      wrap.style.width = '100%';
+      document.body.style.width = '';
+      document.body.style.overflowX = 'hidden';
+      document.documentElement.style.overflowX = 'hidden';
+    } else if (w < 1440) {
+      const s = w / 1440;
+      wrap.style.transform = 'scale(' + s + ')';
+      wrap.style.width = '1440px';
+      document.body.style.width = '1440px';
+      document.body.style.overflowX = 'hidden';
+      document.documentElement.style.overflowX = 'hidden';
+    } else {
+      wrap.style.transform = '';
+      wrap.style.width = '1440px';
+      document.body.style.width = '';
+    }
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  fit();
+</script>
+</body>
+</html>

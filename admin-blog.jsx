@@ -1,0 +1,947 @@
+// admin-blog.jsx — posts table, editor and category management
+// AdminBlogPosts      — list with filter + bulk + per-row actions
+// AdminBlogEditor     — single-post editor (title, slug, body, meta, cover)
+// AdminBlogCategories — taxonomy
+
+const statusTone = (s) => ({
+  'منتشر شده':       'green',
+  'پیش‌نویس':         'gray',
+  'زمان‌بندی شده':    'amber',
+  'بازبینی نیاز دارد': 'amber',
+})[s] || 'gray';
+
+// ---------------------------------------------------------------------
+// POSTS LIST
+// ---------------------------------------------------------------------
+const AdminBlogPosts = ({ go }) => {
+  const { isMobile } = window.useAdminViewport();
+  const [q, setQ] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState('همه');
+  const [catFilter, setCatFilter] = React.useState('همه');
+  const [selected, setSelected] = React.useState(new Set());
+  const [tick, setTick] = React.useState(0);
+
+  const handleDeletePost = (id) => {
+    if (!confirm('آیا از حذف این مقاله اطمینان دارید؟')) return;
+    fetch('/api/posts/' + id, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(() => {
+        alert('مقاله با موفقیت حذف شد.');
+        SEED.posts = SEED.posts.filter(p => p.id !== id);
+        setTick(t => t + 1);
+      })
+      .catch(err => {
+        console.error("Error deleting post:", err);
+        alert('خطا در حذف مقاله.');
+      });
+  };
+
+  const posts = SEED.posts.filter(p => {
+    if (q && !p.title.includes(q)) return false;
+    if (statusFilter !== 'همه' && p.status !== statusFilter) return false;
+    if (catFilter !== 'همه' && p.cat !== catFilter) return false;
+    return true;
+  });
+
+  const toggle = (id) => {
+    const n = new Set(selected);
+    n.has(id) ? n.delete(id) : n.add(id);
+    setSelected(n);
+  };
+  const toggleAll = () => {
+    if (selected.size === posts.length) setSelected(new Set());
+    else setSelected(new Set(posts.map(p => p.id)));
+  };
+
+  const COUNTS = {
+    همه: SEED.posts.length,
+    'منتشر شده': SEED.posts.filter(p => p.status === 'منتشر شده').length,
+    'پیش‌نویس': SEED.posts.filter(p => p.status === 'پیش‌نویس').length,
+    'زمان‌بندی شده': SEED.posts.filter(p => p.status === 'زمان‌بندی شده').length,
+  };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+      {/* Header card with status pills + actions */}
+      <Card padding={0}>
+        <div style={{
+          display:'flex', alignItems:'center', justifyContent:'space-between',
+          padding: '16px 20px', gap: 12, flexWrap:'wrap',
+          borderBottom: `1px solid ${A.line2}`,
+        }}>
+          <div style={{ display:'flex', alignItems:'center', gap: 8, flexWrap:'wrap' }}>
+            {Object.entries(COUNTS).map(([k, v]) => (
+              <button key={k} onClick={() => setStatusFilter(k)} style={{
+                padding: '7px 14px', borderRadius: 999,
+                border: statusFilter === k ? `1px solid ${A.blue}` : `1px solid ${A.line}`,
+                background: statusFilter === k ? A.blueSft : '#fff',
+                color: statusFilter === k ? A.blue : A.body,
+                fontSize: 12.5, fontWeight: 700, fontFamily:'inherit', cursor:'pointer',
+                display:'flex', alignItems:'center', gap: 6,
+              }}>
+                {k}
+                <span className="num" style={{
+                  background: statusFilter === k ? A.blue : A.line2, color: statusFilter === k ? '#fff' : A.muted,
+                  padding: '0 6px', borderRadius: 999, fontSize: 10.5, fontWeight: 800, minWidth: 18, textAlign:'center',
+                }}>{v}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ display:'flex', gap: 8, flexWrap:'wrap' }}>
+            <Btn icon="upload" kind="outline">واردکردن از فایل</Btn>
+            <Btn icon="plus" kind="primary" onClick={() => go('blog-editor')}>مقالهٔ جدید</Btn>
+          </div>
+        </div>
+
+        {/* Filters row */}
+        <div style={{ display:'flex', gap: 10, padding: '14px 20px', flexWrap:'wrap', alignItems:'center' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 220, maxWidth: 360 }}>
+            <span style={{ position:'absolute', insetInlineEnd: 12, top: '50%', transform: 'translateY(-50%)', color: A.muted }}>
+              <AI n="search" size={16} />
+            </span>
+            <Input value={q} onChange={setQ} placeholder="جستجو در عنوان…" />
+          </div>
+          <div style={{ width: 200 }}>
+            <Select value={catFilter} onChange={setCatFilter} options={['همه', ...SEED.categories.map(c => c.name)]} />
+          </div>
+          <div style={{ display:'flex', alignItems:'center', gap: 6, marginInlineStart: 'auto' }}>
+            <span style={{ fontSize: 11.5, color: A.muted, fontWeight: 600 }}>{posts.length} مقاله</span>
+            {selected.size > 0 && (
+              <>
+                <span style={{ width: 1, height: 18, background: A.line, marginInline: 8 }} />
+                <Btn size="sm" icon="check" kind="soft">انتشار {selected.size} مورد</Btn>
+                <Btn size="sm" icon="trash" danger>حذف</Btn>
+              </>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {/* Table or cards */}
+      {isMobile ? (
+        <div style={{ display:'flex', flexDirection:'column', gap: 10 }}>
+          {posts.map(p => (
+            <Card key={p.id} padding={16}>
+              <div style={{ display:'flex', justifyContent:'space-between', gap:10, marginBottom: 8 }}>
+                <Pill tone={statusTone(p.status)}>{p.status}</Pill>
+                <Pill tone="gray">{p.cat}</Pill>
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: A.ink, letterSpacing:'-0.01em', lineHeight: 1.6, marginBottom: 8 }}>{p.title}</div>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap: 10, fontSize: 11.5, color: A.muted, marginBottom: 10 }}>
+                <span>{p.author}</span>
+                <span>{p.date}</span>
+                <span className="num">{p.views.toLocaleString('fa-IR')} بازدید</span>
+              </div>
+              <div style={{ display:'flex', gap: 8 }}>
+                <Btn size="sm" kind="outline" icon="pen" onClick={() => go('blog-editor', { id: p.id })}>ویرایش</Btn>
+                <Btn size="sm" kind="ghost" icon="eye">پیش‌نمایش</Btn>
+                <Btn size="sm" kind="ghost" danger icon="trash" />
+              </div>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card padding={0}>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={tableStyle}>
+              <thead>
+                <tr>
+                  <th style={{ ...thStyle, width: 36, paddingInlineStart: 20 }}>
+                    <input type="checkbox" checked={selected.size === posts.length && posts.length > 0}
+                           onChange={toggleAll} style={checkboxStyle} />
+                  </th>
+                  <th style={thStyle}>عنوان</th>
+                  <th style={thStyle}>دسته‌بندی</th>
+                  <th style={thStyle}>وضعیت</th>
+                  <th style={thStyle}>نویسنده</th>
+                  <th style={thStyle}>تاریخ</th>
+                  <th style={{ ...thStyle, textAlign: 'end' }}>بازدید</th>
+                  <th style={{ ...thStyle, width: 100, paddingInlineEnd: 20 }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {posts.map((p, i) => (
+                  <tr key={p.id} style={{ borderTop: `1px solid ${A.line2}`, transition: 'background .12s' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = '#FAFBFE'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                    <td style={{ ...tdStyle, paddingInlineStart: 20 }}>
+                      <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} style={checkboxStyle} />
+                    </td>
+                    <td style={tdStyle}>
+                      <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
+                        <div style={{
+                          width: 44, height: 34, borderRadius: 8,
+                          background: `repeating-linear-gradient(135deg, #F1F4FB 0 8px, #E6ECF6 8px 9px)`,
+                          flexShrink: 0,
+                        }} />
+                        <button onClick={() => go('blog-editor', { id: p.id })} style={{
+                          background:'transparent', border:'none', cursor:'pointer', textAlign:'start', padding: 0, fontFamily:'inherit',
+                          fontSize: 13.5, fontWeight: 700, color: A.ink, letterSpacing:'-0.01em', lineHeight: 1.5,
+                          maxWidth: 380, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', display:'block',
+                        }}>{p.title}</button>
+                      </div>
+                    </td>
+                    <td style={tdStyle}><Pill tone="gray">{p.cat}</Pill></td>
+                    <td style={tdStyle}><Pill tone={statusTone(p.status)}>{p.status}</Pill></td>
+                    <td style={tdStyle}>
+                      <div style={{ display:'flex', alignItems:'center', gap: 8 }}>
+                        <Avatar name={p.author} size={24} />
+                        <span style={{ fontSize: 12.5, color: A.body, fontWeight: 600 }}>{p.author}</span>
+                      </div>
+                    </td>
+                    <td style={{ ...tdStyle, color: A.muted, fontSize: 12.5 }}>{p.date}</td>
+                    <td style={{ ...tdStyle, textAlign: 'end' }}>
+                      <span className="num" style={{ fontSize: 13, fontWeight: 700, color: A.ink2 }}>
+                        {p.views > 0 ? p.views.toLocaleString('fa-IR') : '—'}
+                      </span>
+                    </td>
+                    <td style={{ ...tdStyle, paddingInlineEnd: 20 }}>
+                      <div style={{ display:'flex', gap: 6, justifyContent:'flex-end' }}>
+                        <button title="ویرایش" onClick={() => go('blog-editor', { id: p.id })} style={window.AdminIconRowBtn()}><AI n="pen" size={14} /></button>
+                        <button title="پیش‌نمایش" style={window.AdminIconRowBtn()}><AI n="eye" size={14} /></button>
+                        <button title="حذف" onClick={() => handleDeletePost(p.id)} style={window.AdminIconRowBtn(A.red)}><AI n="trash" size={14} /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{
+            display:'flex', alignItems:'center', justifyContent:'space-between',
+            padding: '14px 20px', borderTop: `1px solid ${A.line2}`, fontSize: 12.5, color: A.body,
+          }}>
+            <span>نمایش <b>۱</b> تا <b>{posts.length}</b> از <b>{posts.length}</b></span>
+            <div style={{ display:'flex', gap: 6 }}>
+              <button style={pgBtn(false)} disabled><AI n="chev-r" size={14} /></button>
+              <button style={pgBtn(true)}>۱</button>
+              <button style={pgBtn(false)} disabled><AI n="chev-l" size={14} /></button>
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
+// MEDIA PICKER MODAL
+// ---------------------------------------------------------------------
+const MediaPickerModal = ({ onClose, onSelect }) => {
+  const [mediaList, setMediaList] = React.useState(SEED.media || []);
+  const [search, setSearch] = React.useState('');
+  const fileInputRef = React.useRef(null);
+  
+  const images = mediaList.filter(item => {
+    const isImg = item.type === 'image' || ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'].some(ext => item.name.toLowerCase().endsWith(ext));
+    if (!isImg) return false;
+    if (search && !item.name.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  const handleUploadClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = async (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const dataUrl = event.target.result;
+        const payload = {
+          name: file.name,
+          type: file.type || 'image/jpeg',
+          size: (file.size / 1024).toFixed(0) + ' KB',
+          dim: '1600×900',
+          data: dataUrl
+        };
+        
+        const res = await fetch('/api/upload-media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resData = await res.json();
+        if (resData.success) {
+          setMediaList(prev => [resData.media, ...prev]);
+          SEED.media = [resData.media, ...(SEED.media || [])];
+          onSelect(resData.media.name);
+          onClose();
+        } else {
+          alert('خطا در آپلود: ' + (resData.error || 'خطای سرور'));
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.error(err);
+      alert('خطا در آپلود تصویر');
+    }
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(11, 16, 32, 0.6)',
+      backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: 20
+    }}>
+      <div style={{
+        background: '#fff', borderRadius: 20, width: '100%', maxWidth: 700,
+        height: '80vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04)'
+      }}>
+        <div style={{
+          padding: '18px 24px', borderBottom: `1px solid ${A.line2}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+        }}>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: A.ink }}>کتابخانه تصاویر</h3>
+          <button onClick={onClose} style={{
+            background: 'transparent', border: 'none', cursor: 'pointer', color: A.muted, display: 'flex', alignItems: 'center'
+          }}>
+            <AI n="close" size={20} />
+          </button>
+        </div>
+
+        <div style={{
+          padding: '14px 24px', display: 'flex', gap: 12, alignItems: 'center',
+          borderBottom: `1px solid ${A.line2}`
+        }}>
+          <div style={{ position: 'relative', flex: 1 }}>
+            <span style={{ position: 'absolute', insetInlineEnd: 12, top: '50%', transform: 'translateY(-50%)', color: A.muted }}>
+              <AI n="search" size={16} />
+            </span>
+            <input value={search} onChange={e => setSearch(e.target.value)}
+                   placeholder="جستجو در تصاویر…"
+                   style={{
+                     width: '100%', padding: '9px 16px', paddingInlineEnd: 36, borderRadius: 10,
+                     border: `1px solid ${A.line}`, fontFamily: 'inherit', fontSize: 13.5
+                   }} />
+          </div>
+          <Btn size="sm" icon="upload" kind="primary" onClick={handleUploadClick}>آپلود تصویر جدید</Btn>
+          <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" style={{ display: 'none' }} />
+        </div>
+
+        <div style={{ flex: 1, padding: 24, overflowY: 'auto', background: A.bg }}>
+          {images.length === 0 ? (
+            <div style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+              height: '100%', color: A.muted, gap: 12
+            }}>
+              <AI n="image" size={48} />
+              <span style={{ fontSize: 14 }}>تصویری یافت نشد</span>
+            </div>
+          ) : (
+            <div style={{
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+              gap: 16
+            }}>
+              {images.map(img => (
+                <div key={img.id} onClick={() => { onSelect(img.name); onClose(); }} style={{
+                  aspectRatio: '1', borderRadius: 12, border: `1px solid ${A.line}`,
+                  background: `url(/uploads/${img.name}) center/cover no-repeat`,
+                  cursor: 'pointer', transition: 'all 0.15s', overflow: 'hidden',
+                  position: 'relative', boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                }}
+                onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.03)'}
+                onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
+                  <div style={{
+                    position: 'absolute', bottom: 0, insetInlineStart: 0, insetInlineEnd: 0,
+                    background: 'rgba(11, 16, 32, 0.75)', color: '#fff', fontSize: 10,
+                    padding: '4px 8px', overflow: 'hidden', textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'center'
+                  }}>
+                    {img.name}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={{
+          padding: '14px 24px', borderTop: `1px solid ${A.line2}`,
+          display: 'flex', justifyContent: 'flex-end', gap: 10
+        }}>
+          <Btn kind="secondary" size="sm" onClick={onClose}>انصراف</Btn>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
+// BLOG POST EDITOR
+// ---------------------------------------------------------------------
+const AdminBlogEditor = ({ go, arg }) => {
+  const { isMobile, isTablet } = window.useAdminViewport();
+  const existing = arg && arg.id ? SEED.posts.find(p => p.id === arg.id) : null;
+
+  const blocksToText = (blocks) => {
+    if (!blocks) return '';
+    if (typeof blocks === 'string') return blocks;
+    if (!Array.isArray(blocks)) return '';
+    return blocks.map(b => {
+      if (b.t === 'p') return b.v;
+      if (b.t === 'h2') return `## ${b.v}`;
+      if (b.t === 'quote') return `> ${b.v}`;
+      if (b.t === 'ul') return b.v.map(item => `- ${item}`).join('\n');
+      return b.v || '';
+    }).join('\n\n');
+  };
+
+  const textToBlocks = (text) => {
+    if (!text) return [];
+    const paragraphs = text.split(/\n\s*\n/);
+    const blocks = [];
+    for (let p of paragraphs) {
+      p = p.trim();
+      if (!p) continue;
+      if (p.startsWith('## ')) {
+        blocks.push({ t: 'h2', v: p.replace(/^##\s+/, '') });
+      } else if (p.startsWith('> ')) {
+        blocks.push({ t: 'quote', v: p.replace(/^>\s+/, '') });
+      } else if (p.startsWith('- ')) {
+        const items = p.split('\n').map(line => line.replace(/^-\s+/, '').trim()).filter(Boolean);
+        blocks.push({ t: 'ul', v: items });
+      } else {
+        blocks.push({ t: 'p', v: p });
+      }
+    }
+    return blocks;
+  };
+
+  const [title, setTitle] = React.useState(existing ? existing.title : '');
+  const [slug, setSlug] = React.useState(existing ? existing.slug : '');
+  const [excerpt, setExcerpt] = React.useState(existing ? existing.excerpt : '');
+  const [body, setBody] = React.useState(existing ? blocksToText(existing.body || existing.content) : '');
+  const [category, setCategory] = React.useState(existing ? existing.cat || existing.category : 'مدیریت کارگاه');
+  const [status, setStatus] = React.useState(existing ? existing.status : 'پیش‌نویس');
+
+  const [seoTitle, setSeoTitle] = React.useState(existing ? existing.seo_title || '' : '');
+  const [seoDescription, setSeoDescription] = React.useState(existing ? existing.seo_description || '' : '');
+  const [seoKeywords, setSeoKeywords] = React.useState(existing ? existing.seo_keywords || '' : '');
+  const [featuredImage, setFeaturedImage] = React.useState(existing ? existing.featured_image || '' : '');
+  const [tags, setTags] = React.useState(existing && existing.tags ? existing.tags.split(',').map(t => t.trim()).filter(Boolean) : []);
+  const [tagInput, setTagInput] = React.useState('');
+  
+  const [showMediaPicker, setShowMediaPicker] = React.useState(false);
+  const directFileInputRef = React.useRef(null);
+
+  const [author, setAuthor] = React.useState(existing ? existing.author : 'تیم مگراز');
+  const [date, setDate] = React.useState(existing ? existing.date || existing.date_text : '۱۲ خرداد ۱۴۰۴');
+  const [readTime, setReadTime] = React.useState(existing ? existing.read || existing.read_time : '۵');
+
+  const handleAddTag = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = tagInput.trim().replace(/,/g, '');
+      if (val && !tags.includes(val)) {
+        setTags([...tags, val]);
+      }
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove) => {
+    setTags(tags.filter(t => t !== tagToRemove));
+  };
+
+  const handleDirectUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const dataUrl = event.target.result;
+        const payload = {
+          name: file.name,
+          type: file.type || 'image/jpeg',
+          size: (file.size / 1024).toFixed(0) + ' KB',
+          dim: '1600×900',
+          data: dataUrl
+        };
+        const res = await fetch('/api/upload-media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const resData = await res.json();
+        if (resData.success) {
+          SEED.media = [resData.media, ...(SEED.media || [])];
+          setFeaturedImage(resData.media.name);
+          alert('تصویر شاخص با موفقیت آپلود شد.');
+        } else {
+          alert('خطا در آپلود: ' + (resData.error || 'خطای سرور'));
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.error(err);
+      alert('خطا در آپلود تصویر');
+    }
+  };
+
+  const handleSave = (statusValue) => {
+    if (!title) {
+      alert('عنوان مقاله الزامی است.');
+      return;
+    }
+    const finalSlug = slug || title.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/(^-|-$)/g, '');
+    const postData = {
+      id: existing ? existing.id : undefined,
+      title,
+      slug: finalSlug,
+      excerpt,
+      body: textToBlocks(body),
+      cat: category,
+      category,
+      status: statusValue || status,
+      featured_image: featuredImage,
+      tags: tags.join(','),
+      seo_title: seoTitle,
+      seo_description: seoDescription,
+      seo_keywords: seoKeywords,
+      author,
+      date_text: date,
+      date,
+      read_time: readTime.includes('دقیقه') ? readTime : `${readTime} دقیقه`,
+      read: readTime.includes('دقیقه') ? readTime : `${readTime} دقیقه`,
+      color: existing ? existing.color : '#DCE9FF',
+      featured: existing ? existing.featured : false
+    };
+
+    window.saveData('/api/posts', postData, (err, result) => {
+      if (!err) {
+        alert('مقاله با موفقیت ذخیره شد.');
+        if (existing) {
+          Object.assign(existing, postData);
+        } else {
+          postData.id = result.id;
+          postData.views = 0;
+          SEED.posts.unshift(postData);
+        }
+        go('blog-posts');
+      } else {
+        alert('خطا در ذخیره مقاله.');
+      }
+    });
+  };
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns: isMobile || isTablet ? '1fr' : '1fr 340px', gap: 18, alignItems:'start' }}>
+      <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+        {/* Back */}
+        <div>
+          <button onClick={() => go('blog-posts')} style={{
+            background:'transparent', border:'none', cursor:'pointer', fontFamily:'inherit',
+            fontSize: 12.5, fontWeight: 700, color: A.body, padding: 0,
+            display:'inline-flex', alignItems:'center', gap: 6,
+          }}>
+            <AI n="chev-r" size={14} /> بازگشت به لیست مقاله‌ها
+          </button>
+        </div>
+
+        <Card padding={22}>
+          <Field label="عنوان مقاله" required>
+            <Input value={title} onChange={setTitle} placeholder="مثلاً: چرا دفتر اندازه‌گیری دیجیتال…" style={{ fontSize: 17, fontWeight: 700, height: 48 }} />
+          </Field>
+          <Field label="نامک (slug)" hint="در URL نمایش داده می‌شود.">
+            <Input value={slug} onChange={setSlug} placeholder="digital-measurement" dir="ltr" monospace suffix=".html" />
+          </Field>
+          <Field label="چکیدهٔ کوتاه" hint="در کارت‌ها و نتایج جستجو نمایش داده می‌شود.">
+            <Textarea value={excerpt} onChange={setExcerpt} rows={3} />
+          </Field>
+
+          {/* Markdown-ish toolbar */}
+          <Field label="متن مقاله">
+            <div style={{
+              border: `1px solid ${A.line}`, borderRadius: 12, background: '#fff',
+            }}>
+              <div style={{
+                display:'flex', alignItems:'center', gap: 4, padding: '8px 10px',
+                borderBottom: `1px solid ${A.line2}`,
+                flexWrap: 'wrap',
+              }}>
+                {[
+                  { i: 'page', t: 'پاراگراف' },
+                  { i: 'list', t: 'فهرست' },
+                  { i: 'link', t: 'پیوند' },
+                  { i: 'image',t: 'تصویر' },
+                  { i: 'chat', t: 'نقل قول' },
+                  { i: 'doc',  t: 'تیتر H2' },
+                ].map((b) => (
+                  <button key={b.t} title={b.t} style={editorTool()} type="button">
+                    <AI n={b.i} size={16} />
+                  </button>
+                ))}
+                <span style={{ flex: 1 }} />
+                <span style={{ fontSize: 11, color: A.muted }}>Markdown</span>
+              </div>
+              <textarea
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                rows={isMobile ? 12 : 18}
+                placeholder="در اینجا متن مقاله را بنویسید (از ## برای تیترها، > برای نقل قول و - برای لیست استفاده کنید)…"
+                style={{
+                  width:'100%', padding: '16px 18px', border:'none', outline:'none',
+                  fontFamily:'"Estedad","Vazirmatn",system-ui,sans-serif',
+                  fontSize: 14.5, lineHeight: 1.9, color: A.ink2,
+                  resize:'vertical', background:'transparent',
+                }}
+              />
+            </div>
+          </Field>
+        </Card>
+
+        <Card header="سئو مقاله">
+          <Field label="عنوان متا" hint="حداکثر ۶۰ کاراکتر">
+            <Input value={seoTitle} onChange={setSeoTitle} placeholder="مثال: مدیریت کارگاه خیاطی مگراز" />
+          </Field>
+          <Field label="توضیح متا" hint="حداکثر ۱۶۰ کاراکتر">
+            <Textarea rows={2} value={seoDescription} onChange={setSeoDescription} placeholder="توضیح کوتاه مقاله در نتایج جستجو..." />
+          </Field>
+          <Field label="کلمات کلیدی">
+            <Input value={seoKeywords} onChange={setSeoKeywords} placeholder="خیاطی, کارگاه, اندازه گیری" />
+          </Field>
+        </Card>
+      </div>
+
+      {/* Sidebar */}
+      <div style={{ display:'flex', flexDirection:'column', gap: 14, position:'sticky', top: 84 }}>
+        <Card padding={18}>
+          <div style={{ display:'flex', flexDirection:'column', gap: 8, marginBottom: 12 }}>
+            <Btn kind="primary" full icon="check" onClick={() => handleSave('منتشر شده')}>انتشار مقاله</Btn>
+            <Btn kind="outline" full icon="eye" onClick={() => handleSave(status)}>ذخیره تغییرات</Btn>
+            <Btn kind="ghost" full onClick={() => handleSave('پیش‌نویس')}>ذخیره به‌عنوان پیش‌نویس</Btn>
+          </div>
+          <div style={{ borderTop: `1px solid ${A.line2}`, paddingTop: 12, fontSize: 11.5, color: A.muted, display:'flex', alignItems:'center', gap: 6 }}>
+            <AI n="check" size={14} color={A.green} /> اتصال به دیتابیس برقرار است
+          </div>
+        </Card>
+
+        <Card header="انتشار">
+          <Field label="وضعیت">
+            <Select value={status} onChange={setStatus} options={['پیش‌نویس', 'بازبینی نیاز دارد', 'زمان‌بندی شده', 'منتشر شده']} />
+          </Field>
+          <Field label="دسته‌بندی">
+            <Select value={category} onChange={setCategory} options={SEED.categories.map(c => c.name)} />
+          </Field>
+          <Field label="نویسنده">
+            <Select value={author} onChange={setAuthor} options={['تیم مگراز', 'سحر کریمی', 'علی محمدی', 'مریم احمدی']} />
+          </Field>
+          <Field label="تاریخ انتشار">
+            <Input value={date} onChange={setDate} />
+          </Field>
+          <Field label="زمان مطالعه (دقیقه)">
+            <Input value={readTime} onChange={setReadTime} />
+          </Field>
+        </Card>
+
+        <Card header="تصویر شاخص">
+          {(() => {
+            const adminCoverUrl = featuredImage ? (featuredImage.startsWith('/') || featuredImage.startsWith('http') ? featuredImage : `/uploads/${featuredImage}`) : '';
+            return (
+              <div style={{
+                height: 150, borderRadius: 12, border: `1.5px dashed ${A.line}`,
+                background: adminCoverUrl ? `url(${adminCoverUrl}) center/cover no-repeat` : A.bg,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                color: A.muted, gap: 8, overflow: 'hidden', position: 'relative', marginBottom: 10
+              }}>
+                {!adminCoverUrl && (
+                  <>
+                    <AI n="image" size={32} />
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>تصویری انتخاب نشده است</span>
+                  </>
+                )}
+                {adminCoverUrl && (
+                  <button onClick={() => setFeaturedImage('')} style={{
+                    position: 'absolute', top: 8, insetInlineEnd: 8,
+                    width: 24, height: 24, borderRadius: '50%', background: 'rgba(255, 255, 255, 0.9)',
+                    border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: A.red, boxShadow: '0 2px 4px rgba(0,0,0,0.1)', zIndex: 10
+                  }}>
+                    <AI n="close" size={12} />
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+          <div style={{ display:'flex', gap: 8 }}>
+            <Btn size="sm" kind="outline" icon="upload" full onClick={() => directFileInputRef.current.click()}>آپلود</Btn>
+            <Btn size="sm" kind="ghost" icon="image" full onClick={() => setShowMediaPicker(true)}>کتابخانه</Btn>
+            <input type="file" ref={directFileInputRef} onChange={handleDirectUpload} accept="image/*" style={{ display: 'none' }} />
+          </div>
+        </Card>
+
+        <Card header="برچسب‌ها">
+          <div style={{ display:'flex', flexWrap:'wrap', gap: 6, marginBottom: 10 }}>
+            {tags.map(t => (
+              <span key={t} style={{
+                display:'inline-flex', alignItems:'center', gap:6,
+                padding: '4px 10px', borderRadius: 999,
+                background: A.bg, border: `1px solid ${A.line}`,
+                fontSize: 11.5, fontWeight: 600, color: A.ink2,
+              }}>
+                {t}
+                <span onClick={() => handleRemoveTag(t)} style={{ cursor:'pointer', color: A.muted, fontSize: 12 }}>×</span>
+              </span>
+            ))}
+          </div>
+          <Input value={tagInput} onChange={setTagInput} onKeyDown={handleAddTag} placeholder="افزودن برچسب (اینتر بزنید)…" />
+        </Card>
+      </div>
+
+      {showMediaPicker && (
+        <MediaPickerModal onClose={() => setShowMediaPicker(false)} onSelect={(name) => setFeaturedImage(name)} />
+      )}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
+// CATEGORIES
+// ---------------------------------------------------------------------
+const AdminBlogCategories = () => {
+  const { isMobile } = window.useAdminViewport();
+  const [editingId, setEditingId] = React.useState(null);
+  const [name, setName] = React.useState('');
+  const [slug, setSlug] = React.useState('');
+  const [desc, setDesc] = React.useState('');
+  const [color, setColor] = React.useState(A.blue);
+  const [seoTitle, setSeoTitle] = React.useState('');
+  const [seoDesc, setSeoDesc] = React.useState('');
+  const [seoKeywords, setSeoKeywords] = React.useState('');
+  const [categories, setCategories] = React.useState(SEED.categories || []);
+
+  const clearForm = () => {
+    setEditingId(null);
+    setName('');
+    setSlug('');
+    setDesc('');
+    setColor(A.blue);
+    setSeoTitle('');
+    setSeoDesc('');
+    setSeoKeywords('');
+  };
+
+  const handleSave = () => {
+    if (!name) return alert('نام دسته‌بندی الزامی است.');
+    const finalSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const catData = {
+      id: editingId,
+      name,
+      slug: finalSlug,
+      color,
+      description: desc,
+      seo_title: seoTitle,
+      seo_description: seoDesc,
+      seo_keywords: seoKeywords
+    };
+    window.saveData('/api/categories', catData, (err, result) => {
+      if (!err) {
+        if (editingId) {
+          alert('دسته‌بندی با موفقیت ویرایش شد.');
+          const idx = SEED.categories.findIndex(c => c.id === editingId);
+          if (idx !== -1) {
+            const oldName = SEED.categories[idx].name;
+            SEED.categories[idx] = {
+              ...SEED.categories[idx],
+              name,
+              slug: finalSlug,
+              color,
+              description: desc,
+              seo_title: seoTitle,
+              seo_description: seoDesc,
+              seo_keywords: seoKeywords
+            };
+            
+            // Sync category name change in local posts as well
+            if (oldName !== name) {
+              SEED.posts = (SEED.posts || []).map(p => {
+                if (p.category === oldName) {
+                  return { ...p, category: name, cat: name };
+                }
+                return p;
+              });
+            }
+          }
+        } else {
+          alert('دسته‌بندی جدید با موفقیت اضافه شد.');
+          const newCat = {
+            id: result.id,
+            name,
+            slug: finalSlug,
+            color,
+            description: desc,
+            seo_title: seoTitle,
+            seo_description: seoDesc,
+            seo_keywords: seoKeywords,
+            count: 0
+          };
+          SEED.categories.push(newCat);
+        }
+        setCategories([...SEED.categories]);
+        clearForm();
+      } else {
+        alert(editingId ? 'خطا در ویرایش دسته‌بندی.' : 'خطا در افزودن دسته‌بندی.');
+      }
+    });
+  };
+
+  const handleEditClick = (c) => {
+    setEditingId(c.id);
+    setName(c.name);
+    setSlug(c.slug);
+    setDesc(c.description || '');
+    setColor(c.color || A.blue);
+    setSeoTitle(c.seo_title || '');
+    setSeoDesc(c.seo_description || '');
+    setSeoKeywords(c.seo_keywords || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDelete = (id) => {
+    if (!confirm('آیا از حذف این دسته‌بندی اطمینان دارید؟')) return;
+    fetch('/api/categories/' + id, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(() => {
+        alert('دسته‌بندی با موفقیت حذف شد.');
+        SEED.categories = SEED.categories.filter(c => c.id !== id);
+        setCategories([...SEED.categories]);
+        if (editingId === id) {
+          clearForm();
+        }
+      })
+      .catch(err => {
+        console.error("Error deleting category:", err);
+        alert('خطا در حذف دسته‌بندی.');
+      });
+  };
+
+  return (
+    <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '320px 1fr', gap: 18, alignItems:'start' }}>
+      <Card header={editingId ? "ویرایش دسته‌بندی" : "افزودن دسته‌بندی جدید"}>
+        <Field label="نام نمایشی" required>
+          <Input value={name} onChange={setName} placeholder="مثلاً: آموزش پیشرفته" />
+        </Field>
+        <Field label="نامک (slug)">
+          <Input value={slug} onChange={setSlug} placeholder="advanced-tutorial" dir="ltr" monospace />
+        </Field>
+        <Field label="توضیح کوتاه">
+          <Textarea rows={3} value={desc} onChange={setDesc} placeholder="چه نوع مقاله‌هایی در این دسته منتشر می‌شود؟" />
+        </Field>
+        
+        <div style={{ margin: '15px 0 8px', borderTop: `1px solid ${A.line2}`, paddingTop: 12, fontSize: 12, fontWeight: 800, color: A.ink3 }}>
+          تنظیمات سئو و متادیتا
+        </div>
+        <Field label="عنوان متا (SEO Title)">
+          <Input value={seoTitle} onChange={setSeoTitle} placeholder="عنوان در نتایج گوگل" />
+        </Field>
+        <Field label="توضیحات متا (SEO Description)">
+          <Textarea rows={2} value={seoDesc} onChange={setSeoDesc} placeholder="توضیح کوتاه در نتایج گوگل" />
+        </Field>
+        <Field label="کلمات کلیدی (Keywords)">
+          <Input value={seoKeywords} onChange={setSeoKeywords} placeholder="کلماتی مانند: آموزش, اندازه" />
+        </Field>
+
+        <Field label="رنگ">
+          <div style={{ display:'flex', gap: 8 }}>
+            {[A.blue, A.green, A.amber, A.purple, A.red].map(c => (
+              <button key={c} onClick={() => setColor(c)} style={{
+                width: 28, height: 28, borderRadius: '50%', border: color === c ? `2.5px solid ${A.ink}` : `2px solid ${A.line}`,
+                background: c, cursor:'pointer',
+              }} />
+            ))}
+          </div>
+        </Field>
+        
+        <div style={{ display:'flex', gap: 8, marginTop: 12 }}>
+          <Btn kind="primary" full icon={editingId ? "check" : "plus"} onClick={handleSave}>
+            {editingId ? 'ذخیره تغییرات' : 'افزودن دسته‌بندی'}
+          </Btn>
+          {editingId && (
+            <Btn kind="secondary" onClick={clearForm}>انصراف</Btn>
+          )}
+        </div>
+      </Card>
+
+      <Card header="دسته‌بندی‌های موجود" padding={0}>
+        <table style={tableStyle}>
+          <thead>
+            <tr>
+              <th style={{ ...thStyle, paddingInlineStart: 20 }}>نام دسته‌بندی</th>
+              <th style={thStyle}>نامک</th>
+              <th style={{ ...thStyle, textAlign:'end' }}>تعداد مقاله</th>
+              <th style={{ ...thStyle, width: 80, paddingInlineEnd: 20 }}></th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map(c => (
+              <tr key={c.id} style={{ borderTop: `1px solid ${A.line2}` }}>
+                <td style={{ ...tdStyle, paddingInlineStart: 20 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap: 10 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 3, background: c.color }} />
+                    <span style={{ fontSize: 13.5, fontWeight: 700, color: A.ink }}>{c.name}</span>
+                  </div>
+                </td>
+                <td style={{ ...tdStyle, fontFamily:'"JetBrains Mono", ui-monospace, monospace', fontSize: 12.5, color: A.muted }}>{c.slug}</td>
+                <td style={{ ...tdStyle, textAlign:'end' }}>
+                  <span className="num" style={{ fontSize: 13, fontWeight: 700, color: A.ink2 }}>{c.count}</span>
+                </td>
+                <td style={{ ...tdStyle, paddingInlineEnd: 20 }}>
+                  <div style={{ display:'flex', gap: 6, justifyContent:'flex-end' }}>
+                    <button style={window.AdminIconRowBtn()} onClick={() => handleEditClick(c)}><AI n="pen" size={14} /></button>
+                    <button style={window.AdminIconRowBtn(A.red)} onClick={() => handleDelete(c.id)}><AI n="trash" size={14} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------
+// Shared table chrome
+// ---------------------------------------------------------------------
+const tableStyle = { width: '100%', borderCollapse: 'separate', borderSpacing: 0 };
+const thStyle = {
+  textAlign: 'start', padding: '14px 14px',
+  fontSize: 11.5, fontWeight: 700, color: A.muted, letterSpacing: '0.01em',
+  background: '#FAFBFE',
+  borderBottom: `1px solid ${A.line2}`, whiteSpace:'nowrap',
+};
+const tdStyle = { padding: '14px 14px', verticalAlign:'middle' };
+const checkboxStyle = {
+  width: 16, height: 16, accentColor: A.blue, cursor:'pointer',
+};
+function pgBtn(active) {
+  return {
+    minWidth: 30, height: 30, borderRadius: 8,
+    border: active ? `1px solid ${A.blue}` : `1px solid ${A.line}`,
+    background: active ? A.blue : '#fff',
+    color: active ? '#fff' : A.body,
+    fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700,
+    cursor: 'pointer',
+    display:'inline-flex', alignItems:'center', justifyContent:'center',
+  };
+}
+function editorTool() {
+  return {
+    width: 30, height: 30, borderRadius: 6,
+    border:'none', background:'transparent', color: A.body, cursor:'pointer',
+    display:'inline-flex', alignItems:'center', justifyContent:'center',
+  };
+}
+
+window.AdminBlogPosts = AdminBlogPosts;
+window.AdminBlogEditor = AdminBlogEditor;
+window.AdminBlogCategories = AdminBlogCategories;
+window.AdminTableStyle = tableStyle;
+window.AdminThStyle = thStyle;
+window.AdminTdStyle = tdStyle;
