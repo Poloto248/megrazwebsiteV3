@@ -405,6 +405,16 @@ async function initDB() {
     await pool.query("ALTER TABLE media ADD COLUMN IF NOT EXISTS dim VARCHAR(50)");
     await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS color VARCHAR(50)");
     await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active VARCHAR(100)");
+    await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20)");
+
+    // Admin config table (key-value store for Kavenegar settings and OTP phone)
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS admin_config (
+        key VARCHAR(100) PRIMARY KEY,
+        value TEXT,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS featured_image TEXT");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS tags TEXT");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_title VARCHAR(255)");

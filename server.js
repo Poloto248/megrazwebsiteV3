@@ -1,8 +1,12 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const compression = require('compression');
+const session = require('express-session');
+const KavenegarApi = require('kavenegar');
 const { initDB, getPool } = require('./db');
 
 const app = express();
@@ -12,6 +16,141 @@ app.use(compression());
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Session middleware
+// ─────────────────────────────────────────────────────────────────────────────
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'megraz-admin-default-secret-change-in-production',
+  resave: false,
+  saveUninitialized: false,
+  name: 'mgz_sid',
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 8 * 60 * 60 * 1000 // 8 hours
+  }
+}));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// OTP Store (in-memory) and Rate Limiting
+// ─────────────────────────────────────────────────────────────────────────────
+const otpStore = new Map();    // phone -> { otp, expires, attempts, locked }
+const sendRateLimit = new Map(); // ip   -> { count, resetAt }
+
+function generateOtp() {
+  return String(Math.floor(10000 + crypto.randomInt(90000)));
+}
+
+function maskPhone(phone) {
+  if (!phone || phone.length < 6) return '****';
+  return phone.slice(0, 4) + '****' + phone.slice(-3);
+}
+
+function maskApiKey(key) {
+  if (!key || key.length < 8) return '';
+  return key.slice(0, 4) + '*'.repeat(key.length - 8) + key.slice(-4);
+}
+
+// Read a single admin config value from DB, fall back to env
+async function getAdminConfigValue(key, envFallback) {
+  try {
+    const db = getPool();
+    const res = await db.query('SELECT value FROM admin_config WHERE key = $1', [key]);
+    if (res.rowCount > 0 && res.rows[0].value) return res.rows[0].value;
+  } catch (e) {}
+  return envFallback || '';
+}
+
+async function getAdminPhone() {
+  return getAdminConfigValue('login_phone', process.env.ADMIN_PHONE);
+}
+
+async function getKavenegarConfig() {
+  try {
+    const db = getPool();
+    const res = await db.query(
+      "SELECT key, value FROM admin_config WHERE key IN ('kavenegar_api_key','kavenegar_sender','kavenegar_pattern')"
+    );
+    const map = {};
+    res.rows.forEach(r => { map[r.key] = r.value; });
+    return {
+      apiKey:  map.kavenegar_api_key  || process.env.KAVENEGAR_API_KEY  || '',
+      sender:  map.kavenegar_sender   || process.env.KAVENEGAR_SENDER   || '10004346',
+      pattern: map.kavenegar_pattern  || process.env.KAVENEGAR_PATTERN  || '',
+    };
+  } catch (e) {
+    return {
+      apiKey:  process.env.KAVENEGAR_API_KEY || '',
+      sender:  process.env.KAVENEGAR_SENDER  || '10004346',
+      pattern: process.env.KAVENEGAR_PATTERN || '',
+    };
+  }
+}
+
+async function sendOtpSms(phone, otp) {
+  const cfg = await getKavenegarConfig();
+  if (!cfg.apiKey || cfg.apiKey === 'YOUR_KAVENEGAR_API_KEY_HERE') {
+    console.warn('[OTP] کلید API کاوه‌نگار تنظیم نشده — پیامک ارسال نشد');
+    return { skipped: true };
+  }
+  return new Promise((resolve, reject) => {
+    const api = KavenegarApi.KavenegarFactory({ apikey: cfg.apiKey });
+    if (cfg.pattern) {
+      // Use Verify Lookup (template/pattern)
+      api.VerifyLookup({
+        receptor: phone,
+        token: otp,
+        template: cfg.pattern,
+      }, (response, status) => {
+        if (status === 200) resolve({ sent: true, method: 'lookup' });
+        else {
+          console.error('[OTP] Kavenegar Lookup error:', status, response);
+          reject(new Error(`خطای کاوه‌نگار: ${status}`));
+        }
+      });
+    } else {
+      // Use plain Send
+      api.Send({
+        receptor: phone,
+        sender: cfg.sender,
+        message: `کد ورود به پنل مدیریت مگراز: ${otp}\nاین کد ۲ دقیقه معتبر است.`
+      }, (response, status) => {
+        if (status === 200) resolve({ sent: true, method: 'send' });
+        else {
+          console.error('[OTP] Kavenegar Send error:', status, response);
+          reject(new Error(`خطای کاوه‌نگار: ${status}`));
+        }
+      });
+    }
+  });
+}
+
+// Admin auth middleware
+function requireAdminAuth(req, res, next) {
+  if (req.session && req.session.adminAuthenticated === true) {
+    return next();
+  }
+  return res.status(401).json({ error: 'دسترسی غیرمجاز. لطفاً ابتدا وارد شوید.', redirect: '/admin-login' });
+}
+
+// Auto-protect all mutating /api/ routes except explicitly public ones
+app.use('/api', (req, res, next) => {
+  if (req.method === 'GET') return next();
+  // Public POST endpoints (used by the website visitors)
+  if (req.path === '/messages' && req.method === 'POST') return next();
+  if (req.path === '/tickets' && req.method === 'POST') return next();
+  const isTicketMsg = /^\/tickets\/[^/]+\/messages$/.test(req.path);
+  if (isTicketMsg && req.method === 'POST') return next();
+  // Admin auth routes handle themselves
+  if (req.path.startsWith('/admin/')) return next();
+
+  if (!req.session || req.session.adminAuthenticated !== true) {
+    return res.status(401).json({ error: 'دسترسی غیرمجاز. لطفاً ابتدا وارد شوید.', redirect: '/admin-login' });
+  }
+  next();
+});
 
 // Block sensitive server-side files from public access
 const BLOCKED_PATHS = new Set([
@@ -84,8 +223,19 @@ app.get('/', async (req, res) => {
   }
 });
 
-// Serve admin panel at /admin
+// Admin login page
+app.get('/admin-login', (req, res) => {
+  if (req.session && req.session.adminAuthenticated === true) {
+    return res.redirect('/admin');
+  }
+  res.sendFile(path.join(__dirname, 'admin-login.html'));
+});
+
+// Serve admin panel at /admin — protected
 app.get('/admin', (req, res) => {
+  if (!req.session || req.session.adminAuthenticated !== true) {
+    return res.redirect('/admin-login');
+  }
   res.sendFile(path.join(__dirname, 'پنل مدیریت.html'));
 });
 
@@ -508,7 +658,8 @@ app.get('/api/data', async (req, res) => {
       email: u.email,
       role: u.role,
       last: u.last_active,
-      color: u.color
+      color: u.color,
+      phone: u.phone || ''
     }));
 
     // 12. Fetch media
@@ -1669,9 +1820,9 @@ app.post('/api/users', async (req, res) => {
     await db.query('DELETE FROM users');
     for (let u of users) {
       await db.query(`
-        INSERT INTO users (id, name, email, role, last_active, color)
-        VALUES ($1, $2, $3, $4, $5, $6)
-      `, [u.id, u.name, u.email, u.role, u.last, u.color]);
+        INSERT INTO users (id, name, email, role, last_active, color, phone)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `, [u.id, u.name, u.email, u.role, u.last, u.color, u.phone || null]);
     }
     await db.query('COMMIT');
     res.json({ success: true });
@@ -1857,6 +2008,259 @@ app.delete('/api/delete-media/:id', async (req, res) => {
   }
 });
 
+// ═════════════════════════════════════════════════════════════════════════════
+// Admin OTP Authentication API
+// ═════════════════════════════════════════════════════════════════════════════
+
+// GET /api/admin/info — returns mode info (no phone data exposed)
+app.get('/api/admin/info', (req, res) => {
+  const isDev = process.env.NODE_ENV !== 'production';
+  res.json({ testMode: isDev });
+});
+
+// POST /api/admin/send-otp — receive phone from user, validate against users table, send OTP
+app.post('/api/admin/send-otp', async (req, res) => {
+  let phone = (req.body.phone || '').toString().trim().replace(/\s+/g, '');
+  if (!phone) {
+    return res.status(400).json({ error: 'شماره موبایل را وارد کنید.' });
+  }
+  // Normalize: +989... → 09..., 989... → 09...
+  if (phone.startsWith('+98')) phone = '0' + phone.slice(3);
+  else if (phone.startsWith('98') && phone.length === 12) phone = '0' + phone.slice(2);
+  if (!/^09\d{9}$/.test(phone)) {
+    return res.status(400).json({ error: 'فرمت شماره موبایل صحیح نیست. مثال: 09123456789' });
+  }
+
+  // Verify phone exists in admin users table
+  try {
+    const db = getPool();
+    const found = await db.query('SELECT id FROM users WHERE phone = $1', [phone]);
+    if (found.rowCount === 0) {
+      return res.status(403).json({ error: 'این شماره در سیستم یافت نشد.' });
+    }
+  } catch (e) {
+    console.error('[OTP] DB lookup error:', e.message);
+    return res.status(500).json({ error: 'خطای سرور. دوباره تلاش کن.' });
+  }
+
+  // Rate limiting: max 3 sends per 10 minutes per IP
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const limit = sendRateLimit.get(ip) || { count: 0, resetAt: now + 10 * 60 * 1000 };
+  if (now > limit.resetAt) {
+    limit.count = 0;
+    limit.resetAt = now + 10 * 60 * 1000;
+  }
+  if (limit.count >= 3) {
+    const wait = Math.ceil((limit.resetAt - now) / 60000);
+    return res.status(429).json({ error: `تعداد درخواست‌ها بیش از حد مجاز است. ${wait} دقیقه دیگر تلاش کن.` });
+  }
+  limit.count++;
+  sendRateLimit.set(ip, limit);
+
+  // Generate OTP
+  const otp = generateOtp();
+  const expires = Date.now() + 2 * 60 * 1000; // 2 minutes
+
+  // Store OTP and pending phone in session
+  otpStore.set(phone, { otp, expires, attempts: 0, locked: false });
+  req.session.otpPendingPhone = phone;
+
+  // Send SMS
+  let smsSent = false;
+  try {
+    const result = await sendOtpSms(phone, otp);
+    smsSent = !result.skipped;
+  } catch (err) {
+    console.error('[OTP] Send error:', err.message);
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(500).json({ error: 'خطا در ارسال پیامک. لطفاً دوباره تلاش کن.' });
+    }
+  }
+
+  const isDev = process.env.NODE_ENV !== 'production';
+  const response = { success: true, smsSent };
+
+  if (isDev) {
+    response.testOtp = otp;
+    console.log(`[OTP] Development mode — کد تأیید: ${otp}`);
+  }
+
+  res.json(response);
+});
+
+// POST /api/admin/verify-otp — verify OTP and create session
+app.post('/api/admin/verify-otp', async (req, res) => {
+  const phone = req.session.otpPendingPhone;
+  const { otp } = req.body;
+
+  if (!phone) {
+    return res.status(400).json({ error: 'ابتدا شماره موبایل خود را وارد کرده و کد تأیید دریافت کن.' });
+  }
+
+  if (!otp || String(otp).length !== 5 || !/^\d{5}$/.test(String(otp))) {
+    return res.status(400).json({ error: 'کد وارد شده معتبر نیست.' });
+  }
+
+  const stored = otpStore.get(phone);
+  if (!stored) {
+    return res.status(400).json({ error: 'کد تأیید ارسال نشده یا منقضی شده. دوباره درخواست بده.' });
+  }
+
+  if (stored.locked) {
+    return res.status(429).json({ error: 'به دلیل تلاش‌های ناموفق، دسترسی برای ۱۰ دقیقه مسدود شد. بعداً تلاش کن.' });
+  }
+
+  if (Date.now() > stored.expires) {
+    otpStore.delete(phone);
+    return res.status(400).json({ error: 'کد تأیید منقضی شده است. کد جدید دریافت کن.' });
+  }
+
+  // Constant-time comparison to prevent timing attacks
+  const inputHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
+  const storedHash = crypto.createHash('sha256').update(String(stored.otp)).digest('hex');
+  const isValid = inputHash === storedHash;
+
+  if (!isValid) {
+    stored.attempts++;
+    if (stored.attempts >= 5) {
+      stored.locked = true;
+      otpStore.set(phone, stored);
+      setTimeout(() => otpStore.delete(phone), 10 * 60 * 1000);
+      return res.status(429).json({ error: '۵ بار اشتباه وارد کردی. برای ۱۰ دقیقه قفل شدی.' });
+    }
+    const remaining = 5 - stored.attempts;
+    return res.status(400).json({ error: `کد اشتباه است. ${remaining} تلاش باقی مانده.` });
+  }
+
+  // Valid — create session
+  otpStore.delete(phone);
+  req.session.regenerate((err) => {
+    if (err) {
+      console.error('[Auth] Session regenerate error:', err);
+      return res.status(500).json({ error: 'خطا در ایجاد session. دوباره تلاش کن.' });
+    }
+    req.session.adminAuthenticated = true;
+    req.session.adminPhone = maskPhone(phone);
+    req.session.loginAt = new Date().toISOString();
+    console.log(`[Auth] Admin logged in from IP: ${req.ip}`);
+    res.json({ success: true });
+  });
+});
+
+// GET /api/admin/config — return current Kavenegar + OTP phone settings (masked)
+app.get('/api/admin/config', requireAdminAuth, async (req, res) => {
+  try {
+    const db = getPool();
+    const result = await db.query('SELECT key, value FROM admin_config');
+    const map = {};
+    result.rows.forEach(r => { map[r.key] = r.value; });
+
+    // Also read phone field from users table for display
+    const usersRes = await db.query('SELECT id, name, phone, role FROM users WHERE phone IS NOT NULL AND phone != \'\'');
+
+    res.json({
+      login_phone:       map.login_phone       || process.env.ADMIN_PHONE || '',
+      kavenegar_api_key: maskApiKey(map.kavenegar_api_key || process.env.KAVENEGAR_API_KEY || ''),
+      kavenegar_api_key_set: !!(map.kavenegar_api_key || process.env.KAVENEGAR_API_KEY),
+      kavenegar_sender:  map.kavenegar_sender  || process.env.KAVENEGAR_SENDER  || '10004346',
+      kavenegar_pattern: map.kavenegar_pattern || process.env.KAVENEGAR_PATTERN || '',
+      users_with_phone:  usersRes.rows,
+    });
+  } catch (err) {
+    console.error('[admin/config] GET error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/admin/config — save Kavenegar + OTP phone settings
+app.post('/api/admin/config', requireAdminAuth, async (req, res) => {
+  const { login_phone, kavenegar_api_key, kavenegar_sender, kavenegar_pattern } = req.body;
+  try {
+    const db = getPool();
+    const upsert = async (key, value) => {
+      if (value === undefined) return;
+      // If API key is masked (contains ***), keep existing value
+      if (key === 'kavenegar_api_key' && value.includes('*')) return;
+      await db.query(
+        `INSERT INTO admin_config (key, value, updated_at) VALUES ($1, $2, NOW())
+         ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = NOW()`,
+        [key, value]
+      );
+    };
+    if (login_phone !== undefined) await upsert('login_phone', login_phone.trim());
+    if (kavenegar_api_key !== undefined) await upsert('kavenegar_api_key', kavenegar_api_key.trim());
+    if (kavenegar_sender !== undefined) await upsert('kavenegar_sender', kavenegar_sender.trim() || '10004346');
+    if (kavenegar_pattern !== undefined) await upsert('kavenegar_pattern', kavenegar_pattern.trim());
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[admin/config] POST error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/admin/test-sms — send a real test SMS to the configured admin phone
+app.post('/api/admin/test-sms', requireAdminAuth, async (req, res) => {
+  const { phone: overridePhone } = req.body;
+  try {
+    const targetPhone = overridePhone || await getAdminPhone();
+    if (!targetPhone) {
+      return res.status(400).json({ success: false, error: 'شماره موبایل تنظیم نشده است.' });
+    }
+
+    const cfg = await getKavenegarConfig();
+    if (!cfg.apiKey || cfg.apiKey === 'YOUR_KAVENEGAR_API_KEY_HERE') {
+      return res.status(400).json({ success: false, error: 'کلید API کاوه‌نگار تنظیم نشده است.' });
+    }
+
+    const testCode = '۱۲۳۴۵';
+    const result = await new Promise((resolve, reject) => {
+      const api = KavenegarApi.KavenegarFactory({ apikey: cfg.apiKey });
+      if (cfg.pattern) {
+        api.VerifyLookup({
+          receptor: targetPhone,
+          token: '12345',
+          template: cfg.pattern,
+        }, (response, status) => {
+          if (status === 200) resolve({ sent: true, method: 'lookup', response });
+          else reject(new Error(`کاوه‌نگار: ${status} — ${JSON.stringify(response)}`));
+        });
+      } else {
+        api.Send({
+          receptor: targetPhone,
+          sender: cfg.sender,
+          message: `پیامک آزمایشی مگراز — کد نمونه: ${testCode}\nاین پیامک از پنل مدیریت ارسال شده است.`
+        }, (response, status) => {
+          if (status === 200) resolve({ sent: true, method: 'send', response });
+          else reject(new Error(`کاوه‌نگار: ${status} — ${JSON.stringify(response)}`));
+        });
+      }
+    });
+
+    console.log(`[SMS Test] Sent to ${maskPhone(targetPhone)} — method: ${result.method}`);
+    res.json({ success: true, method: result.method, maskedPhone: maskPhone(targetPhone) });
+  } catch (err) {
+    console.error('[SMS Test] Error:', err.message);
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// POST /api/admin/logout — destroy session
+app.post('/api/admin/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) console.error('[Auth] Logout error:', err);
+    res.clearCookie('mgz_sid');
+    res.json({ success: true, redirect: '/admin-login' });
+  });
+});
+
+// GET /api/admin/check — check if current user is authenticated
+app.get('/api/admin/check', (req, res) => {
+  const ok = !!(req.session && req.session.adminAuthenticated === true);
+  res.json({ authenticated: ok });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 404 catch-all — must be last route
 app.use((req, res) => {
   res.status(404).sendFile(path.join(__dirname, '404.html'));

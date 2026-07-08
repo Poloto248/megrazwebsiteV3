@@ -502,12 +502,33 @@ const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet, go }) => {
       <div style={{ display:'flex', alignItems:'center', gap: 10, padding: '4px 4px 4px 10px', borderRadius: 999, border: `1px solid ${A.line}`, cursor:'pointer' }}>
         {!isMobile && (
           <div style={{ textAlign:'end' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: A.ink }}>علی محمدی</div>
-            <div style={{ fontSize: 10.5, color: A.muted }}>صاحب امتیاز</div>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: A.ink }}>مدیر سیستم</div>
+            <div style={{ fontSize: 10.5, color: A.muted }}>ادمین</div>
           </div>
         )}
-        <Avatar name="علی محمدی" size={30} />
+        <Avatar name="مدیر" size={30} />
       </div>
+
+      {/* Logout */}
+      <button
+        title="خروج از پنل"
+        onClick={async () => {
+          if (!window.confirm('آیا می‌خواهید از پنل مدیریت خارج شوید؟')) return;
+          try {
+            await fetch('/api/admin/logout', { method: 'POST' });
+          } catch(e) {}
+          window.location.href = '/admin-login';
+        }}
+        style={{
+          width: 38, height: 38, borderRadius: 10, border: `1px solid #fee2e2`,
+          background: '#fff', cursor: 'pointer', display:'flex', alignItems:'center', justifyContent:'center',
+          color: '#ef4444', flexShrink: 0, transition: 'all .15s',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background='#fef2f2'; e.currentTarget.style.borderColor='#fca5a5'; }}
+        onMouseLeave={e => { e.currentTarget.style.background='#fff'; e.currentTarget.style.borderColor='#fee2e2'; }}
+      >
+        <AI n="logout" size={17} />
+      </button>
     </header>
   );
 };

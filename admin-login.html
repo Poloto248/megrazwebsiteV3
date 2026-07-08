@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورود به پنل مدیریت — مگراز</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c14;
+      --bg2: #0d1320;
+      --surface: rgba(255,255,255,0.04);
+      --surface-hover: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.08);
+      --border-focus: rgba(61,111,245,0.6);
+      --accent: #3D6FF5;
+      --accent-light: #5a87ff;
+      --accent-glow: rgba(61,111,245,0.25);
+      --text: #f0f2f8;
+      --text-muted: #7a849c;
+      --text-dim: #4a5368;
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Vazirmatn", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Animated gradient background */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(61,111,245,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,0.08) 0%, transparent 60%),
+        var(--bg);
+      z-index: 0;
+    }
+
+    /* Subtle grid overlay */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 0;
+    }
+
+    /* Main container */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Card */
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(13, 19, 32, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 36px;
+      backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 32px 64px rgba(0,0,0,0.6),
+        0 0 80px rgba(61,111,245,0.04);
+      animation: cardIn 0.5s ease both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Logo */
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent), #6b3df5);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-icon svg {
+      width: 26px;
+      height: 26px;
+      color: #fff;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 28px;
+    }
+
+    /* Section title */
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    /* Phone input */
+    .phone-input-wrap {
+      margin-bottom: 20px;
+    }
+
+    .phone-input-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .phone-input-row {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      gap: 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .phone-input-row:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .phone-input-row svg {
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .phone-input-row input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      padding: 13px 0;
+      direction: ltr;
+      text-align: right;
+      letter-spacing: 0.5px;
+    }
+
+    .phone-input-row input::placeholder {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, var(--accent), #5a4aed);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover::before { background: rgba(255,255,255,0.08); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner { display: block; }
+    .btn-primary.loading .btn-text { display: none; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* OTP Step */
+    .otp-step { display: none; }
+    .otp-step.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* OTP inputs */
+    .otp-inputs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+      direction: ltr;
+    }
+
+    .otp-box {
+      width: 54px;
+      height: 62px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: "Vazirmatn", monospace;
+      transition: all 0.15s;
+      outline: none;
+      caret-color: var(--accent);
+      -webkit-text-security: none;
+    }
+
+    .otp-box:focus {
+      border-color: var(--accent);
+      background: rgba(61,111,245,0.06);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .otp-box.filled {
+      border-color: rgba(61,111,245,0.4);
+      background: rgba(61,111,245,0.08);
+    }
+
+    .otp-box.error {
+      border-color: var(--error) !important;
+      background: rgba(239,68,68,0.06) !important;
+      animation: shake 0.4s ease;
+    }
+
+    .otp-box.success {
+      border-color: var(--success) !important;
+      background: rgba(34,197,94,0.08) !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%  { transform: translateX(-5px); }
+      40%  { transform: translateX(5px); }
+      60%  { transform: translateX(-4px); }
+      80%  { transform: translateX(4px); }
+    }
+
+    /* Timer */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .timer-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-value {
+      font-weight: 700;
+      color: var(--accent-light);
+      font-variant-numeric: tabular-nums;
+      min-width: 36px;
+      display: inline-block;
+      direction: ltr;
+    }
+
+    .timer-value.expiring { color: var(--warning); }
+    .timer-value.expired  { color: var(--error); }
+
+    .resend-btn {
+      font-size: 13px;
+      color: var(--accent-light);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      padding: 4px 0;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+    }
+
+    .resend-btn.active {
+      opacity: 1;
+    }
+
+    .resend-btn.active:hover {
+      text-decoration: underline;
+    }
+
+    /* Back link */
+    .back-row {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .back-btn {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+
+    .back-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    /* Alert messages */
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .alert.show { display: flex; align-items: flex-start; gap: 8px; }
+    .alert-error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.2);  color: #fca5a5; }
+    .alert-success { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.2);  color: #86efac; }
+    .alert-info    { background: rgba(61,111,245,0.1); border: 1px solid rgba(61,111,245,0.2); color: #93b4ff; }
+
+    /* Test box */
+    .test-box {
+      margin-top: 24px;
+      border: 1px dashed rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.04);
+      overflow: hidden;
+    }
+
+    .test-box-toggle {
+      width: 100%;
+      padding: 10px 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: #d97706;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .test-box-toggle:hover { background: rgba(245,158,11,0.04); }
+
+    .test-badge {
+      background: rgba(245,158,11,0.15);
+      color: #f59e0b;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+
+    .test-box-body {
+      display: none;
+      padding: 0 14px 14px;
+    }
+
+    .test-box-body.open { display: block; }
+
+    .test-otp-display {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .test-otp-label {
+      font-size: 11px;
+      color: #d97706;
+      margin-bottom: 6px;
+    }
+
+    .test-otp-code {
+      font-size: 32px;
+      font-weight: 700;
+      color: #f59e0b;
+      letter-spacing: 8px;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .test-otp-note {
+      font-size: 11px;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .test-fill-btn {
+      width: 100%;
+      padding: 8px;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 6px;
+      color: #d97706;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 8px;
+    }
+
+    .test-fill-btn:hover { background: rgba(245,158,11,0.2); }
+
+    /* Success overlay */
+    .success-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .success-overlay.show { display: flex; animation: fadeIn 0.4s ease; }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: rgba(34,197,94,0.12);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 2px solid rgba(34,197,94,0.3);
+    }
+
+    .success-icon svg {
+      width: 36px;
+      height: 36px;
+      color: var(--success);
+    }
+
+    .success-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .success-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), #16a34a);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Footer */
+    .card-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+      .otp-box { width: 48px; height: 56px; font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="bg-grid"></div>
+
+  <div class="page">
+    <div class="card">
+      <!-- Logo -->
+      <div class="logo-wrap">
+        <div class="logo-icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 50 L31.5 14 M45 50 L32.5 14" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17" cy="49" r="7.5" stroke="currentColor" stroke-width="4.5" fill="none"/>
+            <circle cx="47" cy="49" r="7.5" stroke="currentColor" stroke-width="4.5" fill="none"/>
+            <path d="M25 33 L39 33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">مگراز</span>
+          <span class="logo-sub">سیستم مدیریت</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ============ STEP 1: Send OTP ============ -->
+      <div id="step-send" class="otp-step active">
+        <div class="section-title">ورود به پنل</div>
+        <p class="section-sub">شماره موبایل خود را وارد کنید. کد تأیید ۵ رقمی برای شما ارسال می‌شود.</p>
+
+        <div class="phone-input-wrap">
+          <label class="phone-input-label" for="phoneInput">شماره موبایل خود را وارد کنید</label>
+          <div class="phone-input-row">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.47 2 2 0 0 1 3.64 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.61a16 16 0 0 0 6 6l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16c.068.327.1.66.1.92Z"/>
+            </svg>
+            <input
+              type="tel"
+              id="phoneInput"
+              inputmode="numeric"
+              placeholder="09xxxxxxxxx"
+              maxlength="11"
+              autocomplete="tel"
+              onkeydown="if(event.key==='Enter') sendOtp()"
+            />
+          </div>
+        </div>
+
+        <div id="alertSend" class="alert"></div>
+
+        <button class="btn-primary" id="btnSend" onclick="sendOtp()">
+          <div class="spinner"></div>
+          <span class="btn-text">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-left:4px;">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            ارسال کد تأیید
+          </span>
+        </button>
+      </div>
+
+      <!-- ============ STEP 2: Verify OTP ============ -->
+      <div id="step-verify" class="otp-step">
+        <div class="section-title">کد تأیید را وارد کن</div>
+        <p class="section-sub" id="verifySubText">کد ۵ رقمی ارسال‌شده را وارد کن. با تکمیل کد، ورود خودکار انجام می‌شود.</p>
+
+        <div id="alertVerify" class="alert"></div>
+
+        <div class="otp-inputs" id="otpInputs">
+          <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp0" />
+          <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp1" />
+          <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp2" />
+          <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp3" />
+          <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp4" />
+        </div>
+
+        <div class="timer-row">
+          <div class="timer-text">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            اعتبار کد:
+            <span class="timer-value" id="timerValue">۲:۰۰</span>
+          </div>
+          <button class="resend-btn" id="resendBtn" onclick="resendOtp()">ارسال مجدد</button>
+        </div>
+
+        <button class="btn-primary" id="btnVerify" onclick="verifyOtp()" disabled>
+          <div class="spinner"></div>
+          <span class="btn-text">تأیید و ورود</span>
+        </button>
+
+        <div class="back-row">
+          <button class="back-btn" onclick="goBack()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            بازگشت
+          </button>
+        </div>
+      </div>
+
+      <!-- ============ STEP 3: Success ============ -->
+      <div id="step-success" class="otp-step">
+        <div class="success-overlay show">
+          <div class="success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="success-title">ورود موفق</div>
+          <p class="success-sub">در حال انتقال به پنل مدیریت...</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-text" id="progressText">۱۰۰٪</p>
+        </div>
+      </div>
+
+      <!-- Test Box -->
+      <div class="test-box" id="testBox" style="display:none;">
+        <button class="test-box-toggle" onclick="toggleTestBox()">
+          <span style="display:flex;align-items:center;gap:6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+            باکس آزمایش
+          </span>
+          <span class="test-badge">TEST MODE</span>
+        </button>
+        <div class="test-box-body" id="testBoxBody">
+          <div class="test-otp-display">
+            <div class="test-otp-label">کد OTP فعلی</div>
+            <div class="test-otp-code" id="testOtpCode">—</div>
+          </div>
+          <p class="test-otp-note">این باکس فقط در حالت توسعه (development) نمایش داده می‌شود و در محیط تولید پنهان است.</p>
+          <button class="test-fill-btn" onclick="testFillOtp()">پر کردن خودکار کد</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      محافظت‌شده — سیستم احراز هویت مگراز
+    </div>
+  </div>
+
+  <script>
+    // ─── State ───────────────────────────────────────────────────────────────
+    let timerInterval = null;
+    let timerSeconds = 120;
+    let testOtp = null;
+    let testBoxOpen = false;
+
+    // ─── Init ─────────────────────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const r = await fetch('/api/admin/info');
+        const d = await r.json();
+        if (d.testMode) document.getElementById('testBox').style.display = 'block';
+      } catch (e) {}
+      document.getElementById('phoneInput').focus();
+    });
+
+    // ─── Send OTP ────────────────────────────────────────────────────────────
+    async function sendOtp() {
+      const phoneVal = (document.getElementById('phoneInput').value || '').trim();
+      if (!phoneVal) {
+        showAlert('alertSend', 'error', 'شماره موبایل را وارد کنید.');
+        document.getElementById('phoneInput').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnSend');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      hideAlert('alertSend');
+
+      try {
+        const r = await fetch('/api/admin/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: phoneVal })
+        });
+        const d = await r.json();
+
+        if (d.success) {
+          if (d.testOtp) {
+            testOtp = d.testOtp;
+            document.getElementById('testOtpCode').textContent = d.testOtp;
+            document.getElementById('testBox').style.display = 'block';
+          }
+          showStep('step-verify');
+          startTimer();
+          document.getElementById('otp0').focus();
+        } else {
+          showAlert('alertSend', 'error', d.error || 'خطا در ارسال کد. دوباره تلاش کن.');
+        }
+      } catch (e) {
+        showAlert('alertSend', 'error', 'خطا در اتصال به سرور. اتصال اینترنت را بررسی کن.');
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // ─── Verify OTP ──────────────────────────────────────────────────────────
+    async function verifyOtp() {
+      const code = getOtpValue();
+      if (code.length !== 5) return;
+
+      const btn = document.getElementById('btnVerify');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      hideAlert('alertVerify');
+
+      try {
+        const r = await fetch('/api/admin/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp: code })
+        });
+        const d = await r.json();
+
+        if (d.success) {
+          // Success animation
+          setOtpBoxes('success');
+          clearInterval(timerInterval);
+          showStep('step-success');
+          startSuccessRedirect();
+        } else {
+          setOtpBoxes('error');
+          showAlert('alertVerify', 'error', d.error || 'کد وارد شده اشتباه است.');
+          clearOtpBoxes();
+          setTimeout(() => {
+            setOtpBoxes('');
+            document.getElementById('otp0').focus();
+          }, 800);
+          btn.classList.remove('loading');
+          btn.disabled = false;
+        }
+      } catch (e) {
+        showAlert('alertVerify', 'error', 'خطا در اتصال به سرور.');
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    // ─── Resend OTP ──────────────────────────────────────────────────────────
+    async function resendOtp() {
+      const resendBtn = document.getElementById('resendBtn');
+      if (!resendBtn.classList.contains('active')) return;
+
+      resendBtn.classList.remove('active');
+      resendBtn.textContent = 'در حال ارسال...';
+      hideAlert('alertVerify');
+
+      try {
+        const phoneVal = (document.getElementById('phoneInput').value || '').trim();
+        const r = await fetch('/api/admin/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: phoneVal })
+        });
+        const d = await r.json();
+
+        if (d.success) {
+          if (d.testOtp) {
+            testOtp = d.testOtp;
+            document.getElementById('testOtpCode').textContent = d.testOtp;
+          }
+          clearOtpBoxes();
+          setOtpBoxes('');
+          startTimer();
+          document.getElementById('otp0').focus();
+          showAlert('alertVerify', 'success', 'کد جدید ارسال شد.');
+          setTimeout(() => hideAlert('alertVerify'), 3000);
+        } else {
+          showAlert('alertVerify', 'error', d.error || 'خطا در ارسال مجدد.');
+          resendBtn.classList.add('active');
+        }
+      } catch (e) {
+        showAlert('alertVerify', 'error', 'خطا در اتصال به سرور.');
+        resendBtn.classList.add('active');
+      }
+
+      resendBtn.textContent = 'ارسال مجدد';
+    }
+
+    // ─── Timer ───────────────────────────────────────────────────────────────
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerSeconds = 120;
+      const resendBtn = document.getElementById('resendBtn');
+      resendBtn.classList.remove('active');
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerDisplay();
+
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          const el = document.getElementById('timerValue');
+          el.textContent = 'منقضی شد';
+          el.className = 'timer-value expired';
+          resendBtn.classList.add('active');
+          showAlert('alertVerify', 'error', 'کد منقضی شده. کد جدید دریافت کن.');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerValue');
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+      if (timerSeconds <= 30) {
+        el.className = 'timer-value expiring';
+        document.getElementById('resendBtn').classList.add('active');
+      } else {
+        el.className = 'timer-value';
+      }
+    }
+
+    // ─── OTP Input Handlers ──────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      for (let i = 0; i < 5; i++) {
+        const box = document.getElementById('otp' + i);
+
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace') {
+            if (box.value === '' && i > 0) {
+              const prev = document.getElementById('otp' + (i - 1));
+              prev.value = '';
+              prev.classList.remove('filled');
+              prev.focus();
+            } else {
+              box.value = '';
+              box.classList.remove('filled');
+            }
+            updateVerifyBtn();
+            e.preventDefault();
+          } else if (e.key === 'ArrowRight' && i > 0) {
+            document.getElementById('otp' + (i - 1)).focus();
+          } else if (e.key === 'ArrowLeft' && i < 4) {
+            document.getElementById('otp' + (i + 1)).focus();
+          }
+        });
+
+        box.addEventListener('input', (e) => {
+          // Keep only last digit and normalize Persian digits
+          let val = e.target.value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
+          if (val.length > 1) val = val.slice(-1);
+          box.value = val;
+
+          if (val) {
+            box.classList.add('filled');
+            if (i < 4) {
+              document.getElementById('otp' + (i + 1)).focus();
+            }
+          } else {
+            box.classList.remove('filled');
+          }
+
+          updateVerifyBtn();
+
+          // Auto-submit when all 5 filled
+          if (getOtpValue().length === 5) {
+            setTimeout(() => verifyOtp(), 150);
+          }
+        });
+
+        box.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData).getData('text')
+            .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+            .replace(/\D/g, '').slice(0, 5);
+
+          for (let j = 0; j < 5 && j < pasted.length; j++) {
+            const b = document.getElementById('otp' + j);
+            b.value = pasted[j];
+            b.classList.add('filled');
+          }
+          updateVerifyBtn();
+          const focusIdx = Math.min(pasted.length, 4);
+          document.getElementById('otp' + focusIdx).focus();
+
+          if (getOtpValue().length === 5) {
+            setTimeout(() => verifyOtp(), 150);
+          }
+        });
+
+        box.addEventListener('focus', () => {
+          box.select();
+        });
+      }
+    });
+
+    function getOtpValue() {
+      let val = '';
+      for (let i = 0; i < 5; i++) {
+        val += document.getElementById('otp' + i).value;
+      }
+      return val;
+    }
+
+    function clearOtpBoxes() {
+      for (let i = 0; i < 5; i++) {
+        const b = document.getElementById('otp' + i);
+        b.value = '';
+        b.classList.remove('filled');
+      }
+      updateVerifyBtn();
+    }
+
+    function setOtpBoxes(state) {
+      for (let i = 0; i < 5; i++) {
+        const b = document.getElementById('otp' + i);
+        b.classList.remove('error', 'success');
+        if (state) b.classList.add(state);
+      }
+    }
+
+    function updateVerifyBtn() {
+      const btn = document.getElementById('btnVerify');
+      btn.disabled = getOtpValue().length !== 5;
+    }
+
+    // ─── Navigation ──────────────────────────────────────────────────────────
+    function showStep(stepId) {
+      document.querySelectorAll('.otp-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(stepId).classList.add('active');
+    }
+
+    function goBack() {
+      clearInterval(timerInterval);
+      clearOtpBoxes();
+      setOtpBoxes('');
+      hideAlert('alertVerify');
+      showStep('step-send');
+    }
+
+    // ─── Success Redirect ─────────────────────────────────────────────────────
+    function startSuccessRedirect() {
+      let progress = 0;
+      const fill = document.getElementById('progressFill');
+      const text = document.getElementById('progressText');
+      const interval = setInterval(() => {
+        progress += 2;
+        fill.style.width = progress + '%';
+        text.textContent = progress + '٪';
+        if (progress >= 100) {
+          clearInterval(interval);
+          window.location.href = '/admin';
+        }
+      }, 30);
+    }
+
+    // ─── Alerts ──────────────────────────────────────────────────────────────
+    function showAlert(id, type, msg) {
+      const el = document.getElementById(id);
+      el.className = 'alert show alert-' + type;
+      el.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+          ${type === 'error' ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' : type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'}
+        </svg>
+        <span>${msg}</span>`;
+    }
+
+    function hideAlert(id) {
+      const el = document.getElementById(id);
+      el.className = 'alert';
+      el.innerHTML = '';
+    }
+
+    // ─── Test Box ─────────────────────────────────────────────────────────────
+    function toggleTestBox() {
+      testBoxOpen = !testBoxOpen;
+      const body = document.getElementById('testBoxBody');
+      if (testBoxOpen) body.classList.add('open');
+      else body.classList.remove('open');
+    }
+
+    function testFillOtp() {
+      if (!testOtp) {
+        showAlert('alertVerify', 'error', 'ابتدا کد تأیید را ارسال کن.');
+        return;
+      }
+      const code = String(testOtp);
+      for (let i = 0; i < 5; i++) {
+        const b = document.getElementById('otp' + i);
+        b.value = code[i] || '';
+        if (b.value) b.classList.add('filled');
+      }
+      updateVerifyBtn();
+      setTimeout(() => verifyOtp(), 200);
+    }
+  </script>
+</body>
+</html>

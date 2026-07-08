@@ -158,15 +158,25 @@ const App = () => {
   const [routeArg, setRouteArg] = React.useState(null);
 
   React.useEffect(() => {
-    fetch('/api/data')
+    // Auth check first
+    fetch('/api/admin/check')
       .then(r => r.json())
+      .then(d => {
+        if (!d.authenticated) {
+          window.location.replace('/admin-login');
+          return;
+        }
+        return fetch('/api/data').then(r => r.json());
+      })
       .then(data => {
+        if (!data) return;
         window.SEED = data;
         setLoading(false);
       })
       .catch(err => {
         console.error("Error loading admin data from backend:", err);
-        setLoading(false);
+        // On error, redirect to login for safety
+        window.location.replace('/admin-login');
       });
   }, []);
 

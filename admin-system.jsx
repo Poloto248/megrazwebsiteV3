@@ -987,13 +987,85 @@ const AdminUsers = () => {
   const { isMobile } = window.useAdminViewport();
   const [users, setUsers] = React.useState(SEED.users || []);
   const [modalOpen, setModalOpen] = React.useState(false);
-  const [currentUser, setCurrentUser] = React.useState(null); // null if adding, otherwise the user object
+  const [currentUser, setCurrentUser] = React.useState(null);
 
   // Form states
   const [name, setName] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const [phone, setPhone] = React.useState('');
   const [role, setRole] = React.useState('نویسنده');
   const [color, setColor] = React.useState('#3D6FF5');
+
+  // ── Kavenegar / OTP config state ─────────────────────────────────────────
+  const [smsConfig, setSmsConfig] = React.useState({
+    login_phone: '', kavenegar_api_key: '', kavenegar_sender: '10004346', kavenegar_pattern: ''
+  });
+  const [smsApiKeyInput, setSmsApiKeyInput] = React.useState('');   // raw input (may contain *)
+  const [smsApiKeySet, setSmsApiKeySet] = React.useState(false);
+  const [smsSaving, setSmsSaving] = React.useState(false);
+  const [smsTesting, setSmsTesting] = React.useState(false);
+  const [smsToast, setSmsToast] = React.useState(null);
+
+  const showSmsToast = (msg, tone = 'green') => {
+    setSmsToast({ msg, tone });
+    setTimeout(() => setSmsToast(null), 4000);
+  };
+
+  React.useEffect(() => {
+    fetch('/api/admin/config')
+      .then(r => r.json())
+      .then(d => {
+        setSmsConfig({
+          login_phone:       d.login_phone       || '',
+          kavenegar_sender:  d.kavenegar_sender  || '10004346',
+          kavenegar_pattern: d.kavenegar_pattern || '',
+        });
+        setSmsApiKeyInput(d.kavenegar_api_key || '');
+        setSmsApiKeySet(!!d.kavenegar_api_key_set);
+      })
+      .catch(() => {});
+  }, []);
+
+  const saveSmsConfig = async () => {
+    setSmsSaving(true);
+    try {
+      const body = {
+        login_phone:       smsConfig.login_phone,
+        kavenegar_sender:  smsConfig.kavenegar_sender,
+        kavenegar_pattern: smsConfig.kavenegar_pattern,
+      };
+      // Only send API key if user has typed something new (not masked)
+      if (smsApiKeyInput && !smsApiKeyInput.includes('*')) {
+        body.kavenegar_api_key = smsApiKeyInput;
+      }
+      const r = await fetch('/api/admin/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (d.success) showSmsToast('تنظیمات پیامک ذخیره شد.', 'green');
+      else showSmsToast(d.error || 'خطا در ذخیره‌سازی', 'red');
+    } catch (e) {
+      showSmsToast('خطا در اتصال به سرور', 'red');
+    } finally {
+      setSmsSaving(false);
+    }
+  };
+
+  const testSms = async () => {
+    setSmsTesting(true);
+    setSmsToast(null);
+    try {
+      const r = await fetch('/api/admin/test-sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      const d = await r.json();
+      if (d.success) showSmsToast(`پیامک آزمایشی به ${d.maskedPhone} ارسال شد (روش: ${d.method}).`, 'green');
+      else showSmsToast(d.error || 'خطا در ارسال پیامک', 'red');
+    } catch (e) {
+      showSmsToast('خطا در اتصال به سرور', 'red');
+    } finally {
+      setSmsTesting(false);
+    }
+  };
 
   const ROLES = [
     'صاحب امتیاز',
@@ -1049,19 +1121,15 @@ const AdminUsers = () => {
 
   const handleOpenAdd = () => {
     setCurrentUser(null);
-    setName('');
-    setEmail('');
-    setRole('نویسنده');
-    setColor('#3D6FF5');
+    setName(''); setEmail(''); setPhone('');
+    setRole('نویسنده'); setColor('#3D6FF5');
     setModalOpen(true);
   };
 
   const handleOpenEdit = (u) => {
     setCurrentUser(u);
-    setName(u.name || '');
-    setEmail(u.email || '');
-    setRole(u.role || 'نویسنده');
-    setColor(u.color || '#3D6FF5');
+    setName(u.name || ''); setEmail(u.email || ''); setPhone(u.phone || '');
+    setRole(u.role || 'نویسنده'); setColor(u.color || '#3D6FF5');
     setModalOpen(true);
   };
 
@@ -1091,25 +1159,15 @@ const AdminUsers = () => {
 
     let updated;
     if (currentUser) {
-      // Edit
       updated = users.map(u => u.id === currentUser.id ? {
-        ...u,
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        role,
-        color
+        ...u, name: name.trim(), email: email.trim().toLowerCase(), role, color, phone: phone.trim()
       } : u);
     } else {
-      // Add
       const newNumericId = Math.max(0, ...users.map(u => parseInt(String(u.id).replace('u', ''), 10) || 0)) + 1;
-      const newId = 'u' + newNumericId;
       const newUser = {
-        id: newId,
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        role,
-        last: 'همین الان دعوت شد (غیرفعال)',
-        color
+        id: 'u' + newNumericId, name: name.trim(),
+        email: email.trim().toLowerCase(), role, last: 'همین الان دعوت شد (غیرفعال)',
+        color, phone: phone.trim()
       };
       updated = [...users, newUser];
     }
@@ -1156,9 +1214,9 @@ const AdminUsers = () => {
             <thead>
               <tr>
                 <th style={{ ...window.AdminThStyle, paddingInlineStart: 20 }}>کاربر</th>
+                <th style={window.AdminThStyle}>شماره موبایل</th>
                 <th style={window.AdminThStyle}>نقش</th>
                 <th style={window.AdminThStyle}>آخرین فعالیت</th>
-                <th style={window.AdminThStyle}>وضعیت</th>
                 <th style={{ ...window.AdminThStyle, width: 120, paddingInlineEnd: 20 }}></th>
               </tr>
             </thead>
@@ -1174,6 +1232,7 @@ const AdminUsers = () => {
                       </div>
                     </div>
                   </td>
+                  <td style={{ ...window.AdminTdStyle, fontSize: 12, color: A.muted }} dir="ltr">{u.phone || '—'}</td>
                   <td style={window.AdminTdStyle}><Pill tone="blue">{u.role}</Pill></td>
                   <td style={{ ...window.AdminTdStyle, fontSize: 12, color: A.muted }}>{u.last}</td>
                   <td style={window.AdminTdStyle}>
@@ -1262,6 +1321,13 @@ const AdminUsers = () => {
 
             <Field label="پست الکترونیکی (ایمیل)" required>
               <Input value={email} onChange={setEmail} dir="ltr" placeholder="mohammad@megraz.com" type="email" />
+            </Field>
+
+            <Field label="شماره موبایل">
+              <Input value={phone} onChange={setPhone} dir="ltr" placeholder="09XXXXXXXXX" type="tel" />
+              <div style={{ fontSize: 11, color: A.muted, marginTop: 4 }}>
+                برای تعیین شماره دریافت کد OTP، از بخش «تنظیمات پیامک و کاوه‌نگار» استفاده کنید.
+              </div>
             </Field>
 
             <Field label="نقش و سطح دسترسی" required>
@@ -1577,6 +1643,187 @@ const AdminSettings = () => {
                 <Input value="3000-MEGRAZ" dir="ltr" monospace />
               </Field>
               <Toggle checked={true} label="ارسال پیامک تأیید" hint="کد یکبارمصرف برای ورود کاربران." />
+            </Card>
+
+            {/* ── Kavenegar / OTP Settings ─────────────────────────────────────── */}
+            <Card padding={0}>
+              {/* Header */}
+              <div style={{ padding: '18px 22px', borderBottom: `1px solid ${A.line2}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(61,111,245,.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <AI n="bell" size={18} color={A.blue} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 800, color: A.ink }}>تنظیمات پیامک و کاوه‌نگار</div>
+                    <div style={{ fontSize: 11.5, color: A.muted, marginTop: 2 }}>تنظیمات ارسال کد OTP از طریق سرویس کاوه‌نگار</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 0 }}>
+
+                {/* Toast */}
+                {smsToast && (
+                  <div style={{
+                    padding: '11px 14px', borderRadius: 10, marginBottom: 18, fontSize: 13,
+                    background: smsToast.tone === 'green' ? 'rgba(21,163,106,.1)' : 'rgba(209,55,59,.09)',
+                    border: `1px solid ${smsToast.tone === 'green' ? 'rgba(21,163,106,.25)' : 'rgba(209,55,59,.25)'}`,
+                    color: smsToast.tone === 'green' ? A.green : A.red,
+                    display: 'flex', alignItems: 'center', gap: 8,
+                  }}>
+                    <AI n={smsToast.tone === 'green' ? 'check' : 'warn'} size={15} />
+                    {smsToast.msg}
+                  </div>
+                )}
+
+                {/* Grid: 2 columns on desktop */}
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 18 }}>
+
+                  {/* ── OTP Login Phone ── */}
+                  <div style={{ gridColumn: isMobile ? '1' : '1 / -1' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginBottom: 6 }}>
+                      شماره موبایل دریافت کد OTP
+                      <span style={{ fontWeight: 400, color: A.muted, marginRight: 6 }}>— کدی که برای ورود به پنل ارسال می‌شود</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 10 }}>
+                      <input
+                        type="tel" dir="ltr"
+                        value={smsConfig.login_phone}
+                        onChange={e => setSmsConfig(s => ({ ...s, login_phone: e.target.value }))}
+                        placeholder="09XXXXXXXXX"
+                        style={{
+                          flex: 1, height: 42, padding: '0 14px',
+                          background: A.bg, border: `1px solid ${A.line}`, borderRadius: 10,
+                          fontSize: 14, color: A.ink, fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                          outline: 'none', letterSpacing: 1,
+                        }}
+                        onFocus={e => { e.target.style.borderColor = A.blue; e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`; }}
+                        onBlur={e => { e.target.style.borderColor = A.line; e.target.style.boxShadow = 'none'; }}
+                      />
+                      {/* Quick fill from users with phone */}
+                      {SEED.users && SEED.users.filter(u => u.phone).length > 0 && (
+                        <select
+                          onChange={e => { if (e.target.value) setSmsConfig(s => ({ ...s, login_phone: e.target.value })); e.target.value = ''; }}
+                          defaultValue=""
+                          style={{
+                            height: 42, padding: '0 10px', background: A.bg, border: `1px solid ${A.line}`,
+                            borderRadius: 10, fontSize: 12.5, color: A.ink, cursor: 'pointer', outline: 'none',
+                          }}
+                        >
+                          <option value="">انتخاب از کاربران</option>
+                          {SEED.users.filter(u => u.phone).map(u => (
+                            <option key={u.id} value={u.phone}>{u.name} ({u.phone})</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ── API Key ── */}
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginBottom: 6 }}>
+                      کلید API کاوه‌نگار
+                      {smsApiKeySet && <span style={{ marginRight: 8, fontSize: 10.5, fontWeight: 600, color: A.green, background: 'rgba(21,163,106,.1)', padding: '2px 8px', borderRadius: 99 }}>● تنظیم شده</span>}
+                    </div>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="password" dir="ltr"
+                        value={smsApiKeyInput}
+                        onChange={e => setSmsApiKeyInput(e.target.value)}
+                        placeholder={smsApiKeySet ? '••••••••••••••• (برای تغییر تایپ کنید)' : 'کلید API از پنل کاوه‌نگار'}
+                        style={{
+                          width: '100%', height: 42, padding: '0 14px',
+                          background: A.bg, border: `1px solid ${A.line}`, borderRadius: 10,
+                          fontSize: 13, color: A.ink, fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                          outline: 'none',
+                        }}
+                        onFocus={e => { e.target.style.borderColor = A.blue; e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`; }}
+                        onBlur={e => { e.target.style.borderColor = A.line; e.target.style.boxShadow = 'none'; }}
+                      />
+                    </div>
+                    <div style={{ fontSize: 11, color: A.muted, marginTop: 4 }}>از منوی API در پنل <span dir="ltr">app.kavenegar.com</span> دریافت کنید</div>
+                  </div>
+
+                  {/* ── Sender Line ── */}
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginBottom: 6 }}>خط ارسال (Sender)</div>
+                    <input
+                      type="text" dir="ltr"
+                      value={smsConfig.kavenegar_sender}
+                      onChange={e => setSmsConfig(s => ({ ...s, kavenegar_sender: e.target.value }))}
+                      placeholder="10004346"
+                      style={{
+                        width: '100%', height: 42, padding: '0 14px',
+                        background: A.bg, border: `1px solid ${A.line}`, borderRadius: 10,
+                        fontSize: 13, color: A.ink, fontFamily: '"JetBrains Mono", ui-monospace, monospace', outline: 'none',
+                      }}
+                      onFocus={e => { e.target.style.borderColor = A.blue; e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`; }}
+                      onBlur={e => { e.target.style.borderColor = A.line; e.target.style.boxShadow = 'none'; }}
+                    />
+                    <div style={{ fontSize: 11, color: A.muted, marginTop: 4 }}>خط پیش‌فرض کاوه‌نگار: 10004346</div>
+                  </div>
+
+                  {/* ── Pattern (Lookup) ── */}
+                  <div style={{ gridColumn: isMobile ? '1' : '1 / -1' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginBottom: 6 }}>
+                      پترن Lookup (اختیاری)
+                      <span style={{ marginRight: 8, fontSize: 11, color: A.muted, fontWeight: 400 }}>برای ارسال با قالب تأیید‌شده</span>
+                    </div>
+                    <input
+                      type="text" dir="ltr"
+                      value={smsConfig.kavenegar_pattern}
+                      onChange={e => setSmsConfig(s => ({ ...s, kavenegar_pattern: e.target.value }))}
+                      placeholder="نام پترن در پنل کاوه‌نگار (اگر خالی باشد از Send معمولی استفاده می‌شود)"
+                      style={{
+                        width: '100%', height: 42, padding: '0 14px',
+                        background: A.bg, border: `1px solid ${A.line}`, borderRadius: 10,
+                        fontSize: 13, color: A.ink, fontFamily: '"JetBrains Mono", ui-monospace, monospace', outline: 'none',
+                      }}
+                      onFocus={e => { e.target.style.borderColor = A.blue; e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`; }}
+                      onBlur={e => { e.target.style.borderColor = A.line; e.target.style.boxShadow = 'none'; }}
+                    />
+                  </div>
+                </div>
+
+                {/* Actions row */}
+                <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', gap: 10 }}>
+                    <Btn kind="primary" icon="check" onClick={saveSmsConfig} disabled={smsSaving}>
+                      {smsSaving ? 'در حال ذخیره...' : 'ذخیره تنظیمات'}
+                    </Btn>
+                    <Btn
+                      kind="outline" icon="bell"
+                      onClick={testSms}
+                      disabled={smsTesting}
+                    >
+                      {smsTesting ? 'در حال ارسال...' : 'ارسال پیامک آزمایشی'}
+                    </Btn>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: A.muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <AI n="info" size={13} />
+                    پیامک آزمایشی به شماره OTP بالا ارسال می‌شود
+                  </div>
+                </div>
+
+                {/* Info cards row */}
+                <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 12 }}>
+                  {[
+                    { icon: 'send', title: 'روش Send', desc: 'اگر پترن خالی باشد، متن پیامک مستقیم ارسال می‌شود.' },
+                    { icon: 'check', title: 'روش Lookup', desc: 'با پترن، از قالب تأیید‌شده کاوه‌نگار استفاده می‌شود.' },
+                    { icon: 'lock', title: 'امنیت', desc: 'کلید API رمزنگاری‌شده در پایگاه داده ذخیره می‌شود.' },
+                  ].map(item => (
+                    <div key={item.title} style={{ padding: 14, background: A.bg, borderRadius: 12, border: `1px solid ${A.line}` }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                        <span style={{ width: 26, height: 26, borderRadius: 7, background: A.blueSft, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <AI n={item.icon} size={13} color={A.blue} />
+                        </span>
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: A.ink }}>{item.title}</span>
+                      </div>
+                      <div style={{ fontSize: 11.5, color: A.muted, lineHeight: 1.6 }}>{item.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </Card>
           </>
         )}

@@ -12,6 +12,7 @@
     "compression": "^1.8.1",
     "cors": "^2.8.5",
     "crypto": "^1.0.1",
+    "dotenv": "^17.4.2",
     "express": "^4.19.2",
     "express-session": "^1.19.0",
     "kavenegar": "^1.1.4",

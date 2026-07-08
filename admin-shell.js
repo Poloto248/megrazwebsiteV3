@@ -945,14 +945,50 @@ const Topbar = ({
       fontWeight: 800,
       color: A.ink
     }
-  }, "علی محمدی"), /*#__PURE__*/React.createElement("div", {
+  }, "مدیر سیستم"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 10.5,
       color: A.muted
     }
-  }, "صاحب امتیاز")), /*#__PURE__*/React.createElement(Avatar, {
-    name: "علی محمدی",
+  }, "ادمین")), /*#__PURE__*/React.createElement(Avatar, {
+    name: "مدیر",
     size: 30
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "خروج از پنل",
+    onClick: async () => {
+      if (!window.confirm('آیا می‌خواهید از پنل مدیریت خارج شوید؟')) return;
+      try {
+        await fetch('/api/admin/logout', {
+          method: 'POST'
+        });
+      } catch (e) {}
+      window.location.href = '/admin-login';
+    },
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: 10,
+      border: `1px solid #fee2e2`,
+      background: '#fff',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#ef4444',
+      flexShrink: 0,
+      transition: 'all .15s'
+    },
+    onMouseEnter: e => {
+      e.currentTarget.style.background = '#fef2f2';
+      e.currentTarget.style.borderColor = '#fca5a5';
+    },
+    onMouseLeave: e => {
+      e.currentTarget.style.background = '#fff';
+      e.currentTarget.style.borderColor = '#fee2e2';
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "logout",
+    size: 17
   })));
 };
 function iconBtn() {
