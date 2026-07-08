@@ -14,26 +14,26 @@ const useIsMobileSite = () => {
   return m;
 };
 
-// Canonical navigation across the whole site.
+// Canonical navigation — labels resolved via t() at render time
 const SITE_NAV = [{
   key: 'features',
-  t: 'امکانات',
+  tKey: 'nav.features',
   href: '/#features'
 }, {
   key: 'blog',
-  t: 'بلاگ',
+  tKey: 'nav.blog',
   href: '/blog'
 }, {
   key: 'about',
-  t: 'درباره ما',
+  tKey: 'nav.about',
   href: '/about'
 }, {
   key: 'support',
-  t: 'پشتیبانی',
+  tKey: 'nav.support',
   href: '/support'
 }, {
   key: 'contact',
-  t: 'تماس با ما',
+  tKey: 'nav.contact',
   href: '/contact'
 }];
 
@@ -41,6 +41,7 @@ const SITE_NAV = [{
 const SiteHeader = ({
   active
 }) => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
   const [menuOpen, setMenuOpen] = React.useState(false);
   if (isMobile) {
@@ -87,7 +88,7 @@ const SiteHeader = ({
         padding: '9px 16px',
         borderRadius: 999
       }
-    }, "دانلود"), /*#__PURE__*/React.createElement("button", {
+    }, window.t('header.download_short')), /*#__PURE__*/React.createElement("button", {
       onClick: () => setMenuOpen(o => !o),
       "aria-label": "منو",
       style: {
@@ -157,7 +158,7 @@ const SiteHeader = ({
         fontWeight: n.key === active ? 800 : 600,
         background: n.key === active ? BRAND.blueSoft : 'transparent'
       }
-    }, n.t))), /*#__PURE__*/React.createElement("div", {
+    }, window.t(n.tKey)))), /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
         gap: 10,
@@ -183,7 +184,7 @@ const SiteHeader = ({
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "login",
       size: 16
-    }), " ورود به پنل"), /*#__PURE__*/React.createElement("div", {
+    }), " ", window.t('header.login')), /*#__PURE__*/React.createElement("div", {
       style: {
         flexShrink: 0
       }
@@ -243,7 +244,7 @@ const SiteHeader = ({
       background: n.key === active ? '#fff' : 'transparent',
       boxShadow: n.key === active ? '0 1px 3px rgba(11,16,32,.06)' : 'none'
     }
-  }, n.t)))), /*#__PURE__*/React.createElement(LangPill, {
+  }, window.t(n.tKey))))), /*#__PURE__*/React.createElement(LangPill, {
     variant: "b"
   }), /*#__PURE__*/React.createElement("a", {
     href: "#",
@@ -260,7 +261,7 @@ const SiteHeader = ({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "login",
     size: 16
-  }), " ورود به پنل"), /*#__PURE__*/React.createElement("a", {
+  }), " ", window.t('header.login')), /*#__PURE__*/React.createElement("a", {
     href: "/#download",
     style: {
       background: BRAND.blue,
@@ -272,12 +273,73 @@ const SiteHeader = ({
       borderRadius: 999,
       boxShadow: `0 6px 14px -4px ${BRAND.blue}80`
     }
-  }, "دانلود رایگان")));
+  }, window.t('header.download'))));
 };
 
 // === FOOTER ================================================================
 const SiteFooter = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  React.useEffect(() => {
+    const id = 'cpm-credit-styles';
+    if (document.getElementById(id)) return;
+    const s = document.createElement('style');
+    s.id = id;
+    s.textContent = `
+      @keyframes cpm-heartbeat {
+        0%,100% { transform: scale(1); }
+        14%      { transform: scale(1.45); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.25); }
+        56%      { transform: scale(1); }
+      }
+      @keyframes cpm-pulse-glow {
+        0%,100% { text-shadow: 0 0 0px rgba(255,77,109,0); }
+        50%     { text-shadow: 0 0 8px rgba(255,77,109,.65); }
+      }
+      .cpm-credit-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        border-radius: 20px;
+        padding: 3px 10px 3px 8px;
+        transition: color .3s, background .3s, box-shadow .3s, letter-spacing .3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cpm-credit-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255,77,109,.12) 50%, transparent 70%);
+        transform: translateX(-100%);
+        transition: transform .6s ease;
+      }
+      .cpm-credit-link:hover::before { transform: translateX(100%); }
+      .cpm-credit-link:hover {
+        color: rgba(255,255,255,.92);
+        background: rgba(255,77,109,.1);
+        box-shadow: 0 0 0 1px rgba(255,77,109,.25);
+        letter-spacing: .4px;
+      }
+      .cpm-credit-heart {
+        display: inline-block;
+        color: #ff4d6d;
+        font-style: normal;
+        line-height: 1;
+        animation: cpm-heartbeat 2.4s ease-in-out infinite, cpm-pulse-glow 2.4s ease-in-out infinite;
+        transition: transform .2s;
+        will-change: transform;
+      }
+      .cpm-credit-link:hover .cpm-credit-heart {
+        animation: cpm-heartbeat .7s ease-in-out infinite, cpm-pulse-glow .7s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(s);
+  }, []);
   const seed = window.SEED || {};
   const footerSettings = seed.footer_settings || {};
   const contactData = seed.contact || {};
@@ -522,12 +584,10 @@ const SiteFooter = () => {
       href: creditLink,
       target: "_blank",
       rel: "noopener noreferrer",
-      style: {
-        color: 'rgba(255,255,255,.5)',
-        textDecoration: 'none',
-        fontSize: 11
-      }
-    }, creditText))));
+      className: "cpm-credit-link"
+    }, /*#__PURE__*/React.createElement("em", {
+      className: "cpm-credit-heart"
+    }, "♥"), creditText))));
   }
 
   // Grid system dynamically adjusts template columns depending on the number of menus
@@ -642,7 +702,7 @@ const SiteFooter = () => {
       color: '#fff',
       marginBottom: 16
     }
-  }, "تماس با ما"), /*#__PURE__*/React.createElement("div", {
+  }, window.t('footer.contact')), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       flexDirection: 'column',
@@ -705,12 +765,10 @@ const SiteFooter = () => {
     href: creditLink,
     target: "_blank",
     rel: "noopener noreferrer",
-    style: {
-      color: 'rgba(255,255,255,.45)',
-      textDecoration: 'none',
-      fontSize: 12
-    }
-  }, creditText))));
+    className: "cpm-credit-link"
+  }, /*#__PURE__*/React.createElement("em", {
+    className: "cpm-credit-heart"
+  }, "♥"), creditText))));
 };
 
 // === PAGE HERO (shared header band for secondary pages) ====================

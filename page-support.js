@@ -1,7 +1,9 @@
 // SUPPORT PAGE — help categories, FAQ accordion, contact channels. Responsive.
 
 const SupportPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const [openFaq, setOpenFaq] = React.useState(0);
   const wrap = {
     maxWidth: 1100,
@@ -58,7 +60,7 @@ const SupportPage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -104,7 +106,7 @@ const SupportPage = () => {
       borderRadius: 999,
       marginBottom: 20
     }
-  }, "مرکز پشتیبانی"), /*#__PURE__*/React.createElement("h1", {
+  }, window.t('support.eyebrow')), /*#__PURE__*/React.createElement("h1", {
     style: {
       fontSize: isMobile ? 36 : 56,
       fontWeight: 800,
@@ -114,7 +116,7 @@ const SupportPage = () => {
       color: BRAND.ink,
       textWrap: 'balance'
     }
-  }, "چطور می‌توانیم کمک‌تان کنیم؟"), /*#__PURE__*/React.createElement("div", {
+  }, window.t('support.hero.title')), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 28,
       display: 'flex',
@@ -142,7 +144,7 @@ const SupportPage = () => {
   }), /*#__PURE__*/React.createElement("path", {
     d: "M16 16l4 4"
   })), /*#__PURE__*/React.createElement("input", {
-    placeholder: "جستجو در راهنماها...",
+    placeholder: window.t('support.search.placeholder'),
     style: {
       flex: 1,
       border: 'none',
@@ -164,7 +166,7 @@ const SupportPage = () => {
       fontFamily: 'inherit',
       cursor: 'pointer'
     }
-  }, "جستجو")))), /*#__PURE__*/React.createElement("section", {
+  }, window.t('support.search.btn'))))), /*#__PURE__*/React.createElement("section", {
     style: {
       ...wrap,
       paddingTop: isMobile ? 44 : 80,
@@ -177,7 +179,7 @@ const SupportPage = () => {
       letterSpacing: '-0.03em',
       margin: '0 0 24px'
     }
-  }, "موضوع راهنما را انتخاب کنید"), /*#__PURE__*/React.createElement("div", {
+  }, window.t('support.cats.heading')), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
@@ -253,7 +255,7 @@ const SupportPage = () => {
       margin: '0 0 24px',
       textAlign: 'center'
     }
-  }, "پرسش‌های پرتکرار"), faqs.map(([q, a], i) => /*#__PURE__*/React.createElement("div", {
+  }, window.t('support.faq.heading')), faqs.map(([q, a], i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: "mg-faq-row",
     onClick: () => setOpenFaq(openFaq === i ? -1 : i),

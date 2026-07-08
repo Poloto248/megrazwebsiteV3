@@ -5,6 +5,67 @@
 const VarB = () => {
   const [openFaq, setOpenFaq] = React.useState(0);
   const [androidOpen, setAndroidOpen] = React.useState(false);
+  const lang = useMegrazLang();
+  React.useEffect(() => {
+    const id = 'cpm-credit-styles';
+    if (document.getElementById(id)) return;
+    const s = document.createElement('style');
+    s.id = id;
+    s.textContent = `
+      @keyframes cpm-heartbeat {
+        0%,100% { transform: scale(1); }
+        14%      { transform: scale(1.45); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.25); }
+        56%      { transform: scale(1); }
+      }
+      @keyframes cpm-pulse-glow {
+        0%,100% { text-shadow: 0 0 0px rgba(255,77,109,0); }
+        50%     { text-shadow: 0 0 8px rgba(255,77,109,.65); }
+      }
+      .cpm-credit-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        border-radius: 20px;
+        padding: 3px 10px 3px 8px;
+        transition: color .3s, background .3s, box-shadow .3s, letter-spacing .3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cpm-credit-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255,77,109,.12) 50%, transparent 70%);
+        transform: translateX(-100%);
+        transition: transform .6s ease;
+      }
+      .cpm-credit-link:hover::before { transform: translateX(100%); }
+      .cpm-credit-link:hover {
+        color: rgba(255,255,255,.92);
+        background: rgba(255,77,109,.1);
+        box-shadow: 0 0 0 1px rgba(255,77,109,.25);
+        letter-spacing: .4px;
+      }
+      .cpm-credit-heart {
+        display: inline-block;
+        color: #ff4d6d;
+        font-style: normal;
+        line-height: 1;
+        animation: cpm-heartbeat 2.4s ease-in-out infinite, cpm-pulse-glow 2.4s ease-in-out infinite;
+        transition: transform .2s;
+        will-change: transform;
+      }
+      .cpm-credit-link:hover .cpm-credit-heart {
+        animation: cpm-heartbeat .7s ease-in-out infinite, cpm-pulse-glow .7s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(s);
+  }, []);
   const seed = window.SEED || {};
   const hero = seed.hero || {
     title: 'خیاطی‌ت رو با مگراز مدیریت کن.',
@@ -74,12 +135,13 @@ const VarB = () => {
     bullets: f.bullets || [],
     image: f.image || ''
   })) : defaultFeatures;
+  const dir = window.getLangDir(lang);
   return /*#__PURE__*/React.createElement("div", {
     style: {
       width: 1440,
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em'
     }
@@ -115,9 +177,9 @@ const VarB = () => {
       fontSize: 13.5,
       fontWeight: 600
     }
-  }, [['امکانات', '/#features'], ['بلاگ', '/blog'], ['درباره ما', '/about'], ['پشتیبانی', '/support'], ['تماس با ما', '/contact']].map(([t, href]) => /*#__PURE__*/React.createElement("a", {
-    key: t,
-    href: href,
+  }, SITE_NAV.map(n => /*#__PURE__*/React.createElement("a", {
+    key: n.key,
+    href: n.href,
     className: "mg-nav-link",
     style: {
       color: BRAND.ink2,
@@ -127,7 +189,7 @@ const VarB = () => {
       background: 'transparent',
       boxShadow: 'none'
     }
-  }, t)))), /*#__PURE__*/React.createElement(LangPill, {
+  }, window.t(n.tKey))))), /*#__PURE__*/React.createElement(LangPill, {
     variant: "b"
   }), /*#__PURE__*/React.createElement("a", {
     href: "https://admin.megraz.com/manager/login",
@@ -147,7 +209,7 @@ const VarB = () => {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "login",
     size: 16
-  }), " ورود به پنل"), /*#__PURE__*/React.createElement("a", {
+  }), " ", window.t('header.login')), /*#__PURE__*/React.createElement("a", {
     href: "#download",
     className: "mg-btn-blue",
     style: {
@@ -160,7 +222,7 @@ const VarB = () => {
       borderRadius: 999,
       boxShadow: `0 6px 14px -4px ${BRAND.blue}80`
     }
-  }, "دانلود رایگان"))), sections.hero && /*#__PURE__*/React.createElement("section", {
+  }, window.t('header.download')))), sections.hero && /*#__PURE__*/React.createElement("section", {
     style: {
       padding: '32px 0 72px',
       position: 'relative',
@@ -1488,6 +1550,10 @@ const VarB = () => {
       show: true,
       new_tab: false
     };
+    const copyright = footerSettings.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.";
+    const creditText = footerSettings.credit_text || "شرکت چابک پرداز میران";
+    const creditLink = footerSettings.credit_link || "https://cpmiran.ir";
+    const creditShow = footerSettings.credit_show !== false;
     const defaultMenus = [{
       title: 'محصول',
       items: [['امکانات نرم‌افزار', '/#features'], ['دانلود', '/#download'], ['تغییرات نسخه‌ها', '/changelog'], ['بلاگ', '/blog'], ['نقشه‌ی راه', '/changelog#roadmap'], ['وضعیت سرویس', '#']].map(([label, link]) => ({
@@ -1746,14 +1812,31 @@ const VarB = () => {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        fontSize: 12.5
+        fontSize: 12.5,
+        flexWrap: 'wrap',
+        gap: 8
       }
-    }, /*#__PURE__*/React.createElement("span", null, "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است."), /*#__PURE__*/React.createElement("span", {
+    }, /*#__PURE__*/React.createElement("span", null, copyright), /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
-        gap: 22
+        alignItems: 'center',
+        gap: 20,
+        flexWrap: 'wrap'
       }
-    }, /*#__PURE__*/React.createElement("span", null, "قوانین استفاده"), /*#__PURE__*/React.createElement("span", null, "حریم خصوصی"), /*#__PURE__*/React.createElement("span", null, "کوکی‌ها")))));
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        display: 'flex',
+        gap: 22,
+        opacity: .6
+      }
+    }, /*#__PURE__*/React.createElement("span", null, "قوانین استفاده"), /*#__PURE__*/React.createElement("span", null, "حریم خصوصی"), /*#__PURE__*/React.createElement("span", null, "کوکی‌ها")), lang === 'fa' && creditShow && creditText && /*#__PURE__*/React.createElement("a", {
+      href: creditLink,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "cpm-credit-link"
+    }, /*#__PURE__*/React.createElement("em", {
+      className: "cpm-credit-heart"
+    }, "♥"), creditText)))));
   })());
 };
 window.VarB = VarB;

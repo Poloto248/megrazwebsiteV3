@@ -69,7 +69,9 @@ const ArticleBlock = ({
   return null;
 };
 const ArticlePage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const params = new URLSearchParams(window.location.search);
   const slug = params.get('post');
   const postsList = window.SEED?.posts || window.BLOG_POSTS || BLOG_POSTS;
@@ -93,7 +95,7 @@ const ArticlePage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'

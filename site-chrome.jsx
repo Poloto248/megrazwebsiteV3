@@ -14,17 +14,18 @@ const useIsMobileSite = () => {
   return m;
 };
 
-// Canonical navigation across the whole site.
+// Canonical navigation — labels resolved via t() at render time
 const SITE_NAV = [
-  { key: 'features', t: 'امکانات', href: '/#features' },
-  { key: 'blog', t: 'بلاگ', href: '/blog' },
-  { key: 'about', t: 'درباره ما', href: '/about' },
-  { key: 'support', t: 'پشتیبانی', href: '/support' },
-  { key: 'contact', t: 'تماس با ما', href: '/contact' },
+  { key: 'features', tKey: 'nav.features', href: '/#features' },
+  { key: 'blog',     tKey: 'nav.blog',     href: '/blog'      },
+  { key: 'about',    tKey: 'nav.about',    href: '/about'     },
+  { key: 'support',  tKey: 'nav.support',  href: '/support'   },
+  { key: 'contact',  tKey: 'nav.contact',  href: '/contact'   },
 ];
 
 // === HEADER ================================================================
 const SiteHeader = ({ active }) => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
   const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -38,7 +39,7 @@ const SiteHeader = ({ active }) => {
         <div style={{ maxWidth: 520, margin: '0 auto', padding: '0 20px', height: 60, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <a href="/" style={{ textDecoration: 'none' }}><Wordmark size={19} /></a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <a href="/#download" style={{ background: BRAND.blue, color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none', padding: '9px 16px', borderRadius: 999 }}>دانلود</a>
+            <a href="/#download" style={{ background: BRAND.blue, color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none', padding: '9px 16px', borderRadius: 999 }}>{window.t('header.download_short')}</a>
             <button onClick={() => setMenuOpen((o) => !o)} aria-label="منو" style={{ width: 42, height: 42, borderRadius: 12, border: `1px solid ${BRAND.line}`, background: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer', padding: 0 }}>
               <span style={{ width: 18, height: 2, borderRadius: 2, background: BRAND.ink, transition: 'transform .2s', transform: menuOpen ? 'translateY(6px) rotate(45deg)' : 'none' }} />
               <span style={{ width: 18, height: 2, borderRadius: 2, background: BRAND.ink, opacity: menuOpen ? 0 : 1, transition: 'opacity .2s' }} />
@@ -50,11 +51,11 @@ const SiteHeader = ({ active }) => {
           <div style={{ maxWidth: 520, margin: '0 auto', padding: '4px 20px 16px', borderTop: `1px solid ${BRAND.line}` }}>
             <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingTop: 8 }}>
               {SITE_NAV.map((n) => (
-                <a key={n.key} href={n.href} style={{ color: n.key === active ? BRAND.blue : BRAND.ink2, textDecoration: 'none', padding: '13px 12px', borderRadius: 10, fontSize: 15, fontWeight: n.key === active ? 800 : 600, background: n.key === active ? BRAND.blueSoft : 'transparent' }}>{n.t}</a>
+                <a key={n.key} href={n.href} style={{ color: n.key === active ? BRAND.blue : BRAND.ink2, textDecoration: 'none', padding: '13px 12px', borderRadius: 10, fontSize: 15, fontWeight: n.key === active ? 800 : 600, background: n.key === active ? BRAND.blueSoft : 'transparent' }}>{window.t(n.tKey)}</a>
               ))}
             </nav>
             <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-              <a href="#" style={{ flex: 1, textAlign: 'center', color: BRAND.ink, fontSize: 14, fontWeight: 700, textDecoration: 'none', padding: '12px 0', borderRadius: 12, border: `1.5px solid ${BRAND.line}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><Icon name="login" size={16} /> ورود به پنل</a>
+              <a href="#" style={{ flex: 1, textAlign: 'center', color: BRAND.ink, fontSize: 14, fontWeight: 700, textDecoration: 'none', padding: '12px 0', borderRadius: 12, border: `1.5px solid ${BRAND.line}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}><Icon name="login" size={16} /> {window.t('header.login')}</a>
               <div style={{ flexShrink: 0 }}><LangPill variant="b" /></div>
             </div>
           </div>
@@ -70,15 +71,15 @@ const SiteHeader = ({ active }) => {
         <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
           <nav style={{ display: 'flex', gap: 2, padding: 4, background: '#F4F6FB', borderRadius: 999, fontSize: 13.5, fontWeight: 600 }}>
             {SITE_NAV.map((n) => (
-              <a key={n.key} href={n.href} style={{ color: n.key === active ? BRAND.ink : BRAND.ink2, textDecoration: 'none', padding: '10px 18px', borderRadius: 999, background: n.key === active ? '#fff' : 'transparent', boxShadow: n.key === active ? '0 1px 3px rgba(11,16,32,.06)' : 'none' }}>{n.t}</a>
+              <a key={n.key} href={n.href} style={{ color: n.key === active ? BRAND.ink : BRAND.ink2, textDecoration: 'none', padding: '10px 18px', borderRadius: 999, background: n.key === active ? '#fff' : 'transparent', boxShadow: n.key === active ? '0 1px 3px rgba(11,16,32,.06)' : 'none' }}>{window.t(n.tKey)}</a>
             ))}
           </nav>
         </div>
         <LangPill variant="b" />
         <a href="#" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="login" size={16} /> ورود به پنل
+          <Icon name="login" size={16} /> {window.t('header.login')}
         </a>
-        <a href="/#download" style={{ background: BRAND.blue, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none', padding: '12px 22px', borderRadius: 999, boxShadow: `0 6px 14px -4px ${BRAND.blue}80` }}>دانلود رایگان</a>
+        <a href="/#download" style={{ background: BRAND.blue, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none', padding: '12px 22px', borderRadius: 999, boxShadow: `0 6px 14px -4px ${BRAND.blue}80` }}>{window.t('header.download')}</a>
       </div>
     </header>
   );
@@ -86,8 +87,70 @@ const SiteHeader = ({ active }) => {
 
 // === FOOTER ================================================================
 const SiteFooter = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
-  
+
+  React.useEffect(() => {
+    const id = 'cpm-credit-styles';
+    if (document.getElementById(id)) return;
+    const s = document.createElement('style');
+    s.id = id;
+    s.textContent = `
+      @keyframes cpm-heartbeat {
+        0%,100% { transform: scale(1); }
+        14%      { transform: scale(1.45); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.25); }
+        56%      { transform: scale(1); }
+      }
+      @keyframes cpm-pulse-glow {
+        0%,100% { text-shadow: 0 0 0px rgba(255,77,109,0); }
+        50%     { text-shadow: 0 0 8px rgba(255,77,109,.65); }
+      }
+      .cpm-credit-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        border-radius: 20px;
+        padding: 3px 10px 3px 8px;
+        transition: color .3s, background .3s, box-shadow .3s, letter-spacing .3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cpm-credit-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255,77,109,.12) 50%, transparent 70%);
+        transform: translateX(-100%);
+        transition: transform .6s ease;
+      }
+      .cpm-credit-link:hover::before { transform: translateX(100%); }
+      .cpm-credit-link:hover {
+        color: rgba(255,255,255,.92);
+        background: rgba(255,77,109,.1);
+        box-shadow: 0 0 0 1px rgba(255,77,109,.25);
+        letter-spacing: .4px;
+      }
+      .cpm-credit-heart {
+        display: inline-block;
+        color: #ff4d6d;
+        font-style: normal;
+        line-height: 1;
+        animation: cpm-heartbeat 2.4s ease-in-out infinite, cpm-pulse-glow 2.4s ease-in-out infinite;
+        transition: transform .2s;
+        will-change: transform;
+      }
+      .cpm-credit-link:hover .cpm-credit-heart {
+        animation: cpm-heartbeat .7s ease-in-out infinite, cpm-pulse-glow .7s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(s);
+  }, []);
+
   const seed = window.SEED || {};
   const footerSettings = seed.footer_settings || {};
   const contactData = seed.contact || {};
@@ -211,7 +274,10 @@ const SiteFooter = () => {
           <div style={{ marginTop: 24, fontSize: 12, opacity: .8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
             <span>{copyright}</span>
             {creditShow && creditText && (
-              <a href={creditLink} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,.5)', textDecoration: 'none', fontSize: 11 }}>{creditText}</a>
+              <a href={creditLink} target="_blank" rel="noopener noreferrer" className="cpm-credit-link">
+                <em className="cpm-credit-heart">♥</em>
+                {creditText}
+              </a>
             )}
           </div>
         </div>
@@ -274,7 +340,7 @@ const SiteFooter = () => {
             </div>
           ))}
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 16 }}>تماس با ما</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 16 }}>{window.t('footer.contact')}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13.5 }}>
               {phoneChannel.on && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -308,7 +374,10 @@ const SiteFooter = () => {
         <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, flexWrap: 'wrap', gap: 8 }}>
           <span>{copyright}</span>
           {creditShow && creditText && (
-            <a href={creditLink} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,.45)', textDecoration: 'none', fontSize: 12 }}>{creditText}</a>
+            <a href={creditLink} target="_blank" rel="noopener noreferrer" className="cpm-credit-link">
+              <em className="cpm-credit-heart">♥</em>
+              {creditText}
+            </a>
           )}
         </div>
       </div>

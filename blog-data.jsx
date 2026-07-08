@@ -1,5 +1,5 @@
 // SHARED BLOG DATA — consumed by the landing teaser, the blog listing
-// page (بلاگ.html) and the single-article page (مقاله.html).
+// page (blog.html) and the single-article page (article.html).
 // Articles are addressed by `slug` (?post=<slug> on the article page).
 
 const BLOG_CATEGORIES = ['همه', 'مدیریت کارگاه', 'فروش و بازاریابی', 'آموزش نرم‌افزار', 'حسابداری'];

@@ -99,6 +99,121 @@ const LANGS_STATIC = [
   { code: 'bal', label: 'بلوچی',    flag: '🏳️', rtl: true  },
 ];
 
+// ── Inline translations (used as primary source before API) ──────────────────
+const TRANSLATIONS = {
+  // Navigation
+  'nav.features': { fa: 'امکانات',    en: 'Features',   ar: 'الميزات',          ku: 'تایبەتمەندیەکان',   bal: 'امکانات'      },
+  'nav.blog':     { fa: 'بلاگ',       en: 'Blog',        ar: 'المدونة',          ku: 'بلۆگ',              bal: 'بلاگ'         },
+  'nav.about':    { fa: 'درباره ما',  en: 'About',       ar: 'عنّا',             ku: 'دەربارەی ئێمە',     bal: 'درباره ئمه'   },
+  'nav.support':  { fa: 'پشتیبانی',   en: 'Support',     ar: 'الدعم',            ku: 'پاڵپشتی',           bal: 'پشتیبانی'     },
+  'nav.contact':  { fa: 'تماس با ما', en: 'Contact',     ar: 'اتصل بنا',        ku: 'پەیوەندی',          bal: 'تماس'         },
+
+  // Header
+  'header.login':    { fa: 'ورود به پنل',    en: 'Sign In',       ar: 'تسجيل الدخول',   ku: 'چوونەژووری پانێل', bal: 'ورود پنل'     },
+  'header.download': { fa: 'دانلود رایگان',  en: 'Free Download', ar: 'تحميل مجاني',    ku: 'داونلۆدی خۆڕایی', bal: 'دانلود ئازاد' },
+  'header.download_short': { fa: 'دانلود',   en: 'Download',      ar: 'تحميل',           ku: 'داونلۆد',          bal: 'دانلود'       },
+
+  // Footer
+  'footer.contact': { fa: 'تماس با ما', en: 'Contact Us', ar: 'اتصل بنا', ku: 'پەیوەندیمان', bal: 'تماس' },
+
+  // About page
+  'about.eyebrow':        { fa: 'درباره مگراز',     en: 'About Megraz',                          ar: 'عن مجراز',                         ku: 'دەربارەی مەگراز',              bal: 'درباره مگراز'          },
+  'about.hero.title':     { fa: 'ساخته‌شده برای خیاط‌ها، در کنار خیاط‌ها', en: 'Built for Tailors, by Tailors', ar: 'مصنوع للخياطين، بجانب الخياطين', ku: 'دروستکراوە بۆ خیاتان، لەگەڵ خیاتان', bal: 'ساخته شده برای خیاطان' },
+  'about.hero.desc':      { fa: 'مگراز با یک هدف ساده شروع شد: کاری کنیم که مدیریت یک کارگاه خیاطی به‌اندازه‌ی دوختن یک لباس، لذت‌بخش و دقیق باشد.', en: 'Megraz started with one simple goal: make managing a tailor shop as enjoyable and precise as sewing a garment.', ar: 'بدأت مجراز بهدف بسيط: جعل إدارة ورشة الخياطة ممتعة ودقيقة مثل خياطة ثوب.', ku: 'مەگراز بە ئامانجێکی سادە دەستی پێکرد: کارمانکرد کە بەڕێوەبردنی کارگەی خیاتی خۆشی و تەقلیدی بێت.', bal: 'مگراز با یک هدف ساده شروع کرد: مدیریت کارگاه خیاطی را جذاب و دقیق کنیم.' },
+  'about.story.eyebrow':  { fa: 'داستان ما',    en: 'Our Story',            ar: 'قصتنا',                            ku: 'چیرۆکەمان',                    bal: 'قیصه ئمه'              },
+  'about.story.heading':  { fa: 'از یک دفتر کاغذی تا یک پلتفرم کامل', en: 'From a Paper Notebook to a Full Platform', ar: 'من دفتر ورقي إلى منصة كاملة', ku: 'لە دەفتەری کاغەزی بۆ پلاتفۆرمێکی تەواو', bal: 'از دفتر کاغذی تا پلتفرم کامل' },
+  'about.values.heading': { fa: 'ارزش‌های ما',  en: 'Our Values',           ar: 'قيمنا',                            ku: 'بەهاکانمان',                   bal: 'قدر و ارزشان ئمه'      },
+  'about.team.heading':   { fa: 'تیم مگراز',    en: 'Megraz Team',          ar: 'فريق مجراز',                       ku: 'تیمی مەگراز',                  bal: 'تیم مگراز'             },
+
+  // Contact page
+  'contact.eyebrow':        { fa: 'تماس با ما',    en: 'Contact Us',             ar: 'اتصل بنا',               ku: 'پەیوەندیمان پێوە بکەن',    bal: 'تماس'                  },
+  'contact.hero.title':     { fa: 'هر سوالی دارید، ما اینجاییم', en: "We're Here for Every Question", ar: 'نحن هنا لكل سؤال', ku: 'ئێمە بۆ هەموو پرسیارێک ئێرەین', bal: 'هر سوالی هست ئمه ئیجائیم' },
+  'contact.hero.subtitle':  { fa: 'چه برای مشاوره‌ی خرید، چه درخواست وب‌سایت اختصاصی یا هر پرسش دیگری — تیم ما آماده‌ی پاسخ‌گویی است.', en: 'Whether for purchase advice, a custom website, or any other inquiry — our team is ready to respond.', ar: 'سواء للاستشارة أو طلب موقع خاص أو أي استفسار — فريقنا مستعد للرد.', ku: 'جا ئەوەی بۆ ئاشنایی کڕین بیت، مەلبەندی تایبەت، یان هەر پرسیارێکی دیکە — تیمەکەمان ئامادەی وەڵامدانەوەیە.', bal: 'چه برای مشاوره چه وبسایت — تیم ئمه آماده جواب دادنه.' },
+  'contact.phone':          { fa: 'تلفن پشتیبانی', en: 'Support Phone',          ar: 'هاتف الدعم',             ku: 'تەلەفۆنی پاڵپشتی',          bal: 'تلفن پشتیبانی'         },
+  'contact.email.label':    { fa: 'ایمیل',          en: 'Email',                  ar: 'البريد الإلكتروني',      ku: 'ئیمەیل',                   bal: 'ایمیل'                  },
+  'contact.whatsapp.label': { fa: 'واتساپ',         en: 'WhatsApp',               ar: 'واتساب',                 ku: 'واتساپ',                   bal: 'واتساپ'                 },
+  'contact.address.label':  { fa: 'آدرس دفتر',      en: 'Office Address',          ar: 'عنوان المكتب',           ku: 'ناونیشانی ئۆفیس',          bal: 'آدرس دفتر'             },
+  'contact.social.heading': { fa: 'شبکه‌های اجتماعی', en: 'Social Media',          ar: 'وسائل التواصل',          ku: 'تۆڕە کۆمەڵایەتیەکان',      bal: 'شبکه‌های اجتماعی'      },
+  'contact.form.title':     { fa: 'ارسال پیام',      en: 'Send a Message',         ar: 'إرسال رسالة',            ku: 'نامە بنێرە',               bal: 'پیام نزول بکش'         },
+  'contact.form.name':      { fa: 'نام و نام خانوادگی', en: 'Full Name',           ar: 'الاسم الكامل',           ku: 'ناوی تەواو',               bal: 'نام و سرنام'           },
+  'contact.form.email':     { fa: 'ایمیل',          en: 'Email',                  ar: 'البريد الإلكتروني',      ku: 'ئیمەیل',                   bal: 'ایمیل'                  },
+  'contact.form.message':   { fa: 'پیام شما',       en: 'Your Message',           ar: 'رسالتك',                 ku: 'نامەکەت',                  bal: 'پیام ئیتا'             },
+  'contact.form.submit':    { fa: 'ارسال پیام',      en: 'Send Message',           ar: 'إرسال',                  ku: 'بنێرە',                    bal: 'نزول بکش'              },
+  'contact.success':        { fa: 'پیام شما ارسال شد! به زودی پاسخ می‌دهیم.', en: 'Message sent! We will respond soon.', ar: 'تم إرسال رسالتك! سنرد قريبًا.', ku: 'نامەکەت نێردرا! بە زووی وەڵامت دەدەینەوە.', bal: 'پیامت نزول بیت! بزوت جواب دیم.' },
+
+  // Support page
+  'support.eyebrow':            { fa: 'مرکز پشتیبانی',         en: 'Support Center',            ar: 'مركز الدعم',             ku: 'مەرکەزی پاڵپشتی',         bal: 'مرکز پشتیبانی'         },
+  'support.hero.title':         { fa: 'چطور می‌توانیم کمک‌تان کنیم؟', en: 'How Can We Help?',   ar: 'كيف يمكننا مساعدتك؟',   ku: 'چۆن دەتوانین یارمەتیت بدەین؟', bal: 'چطور می‌تانیم کمکت کنیم؟' },
+  'support.search.placeholder': { fa: 'جستجو در راهنما...',   en: 'Search docs...',            ar: 'البحث...',               ku: 'گەڕان لە ڕێنماییەکاندا...', bal: 'جستجو...'              },
+  'support.search.btn':         { fa: 'جستجو',                 en: 'Search',                    ar: 'بحث',                    ku: 'گەڕان',                   bal: 'جستجو'                  },
+  'support.cats.heading':       { fa: 'دسته‌بندی‌ها',          en: 'Categories',                ar: 'التصنيفات',              ku: 'پۆلەکان',                 bal: 'گروه‌بندی‌ها'           },
+  'support.faq.heading':        { fa: 'سوالات متداول',         en: 'Frequently Asked Questions', ar: 'الأسئلة الشائعة',       ku: 'پرسیارە باوەکان',         bal: 'سوالات متداول'          },
+  'support.contact.heading':    { fa: 'راه‌های ارتباطی',      en: 'Contact Methods',           ar: 'طرق التواصل',            ku: 'ڕێگاکانی پەیوەندی',       bal: 'راه‌های ارتباطی'        },
+  'support.notfound':           { fa: 'مقاله‌ای پیدا نشد.',   en: 'No articles found.',        ar: 'لا توجد مقالات.',        ku: 'هیچ وتارێک نەدۆزرایەوە.', bal: 'مقاله پیدا نشت.'       },
+
+  // Blog page
+  'blog.eyebrow':       { fa: 'بلاگ مگراز',                     en: 'Megraz Blog',                          ar: 'مدونة مجراز',                              ku: 'بلۆگی مەگراز',                               bal: 'بلاگ مگراز'            },
+  'blog.hero.title':    { fa: 'مقاله‌ها و راهنماها برای رشد کارگاه شما', en: 'Articles & Guides for Your Workshop Growth', ar: 'مقالات وأدلة لنمو ورشتك', ku: 'وتارەکان و ڕێنماییەکان بۆ گەشەپێدانی کارگەکەت', bal: 'مقالات و راهنماها برای رشد کارگاه' },
+  'blog.hero.subtitle': { fa: 'هر هفته نکته‌های کاربردی درباره‌ی مدیریت، فروش و حسابداری کارگاه خیاطی منتشر می‌کنیم.', en: 'Every week we publish practical tips on managing, selling, and accounting for tailor workshops.', ar: 'كل أسبوع ننشر نصائح عملية حول إدارة وبيع ومحاسبة ورش الخياطة.', ku: 'هەفتەیەک یەک تێبینیی کاریگەری دەبڵاوکەینەوە دەربارەی بەڕێوەبردن، فرۆشتن و ژمێریاری کارگەی خیاتی.', bal: 'هر هفته نکات کاربردی درباره مدیریت و حسابداری کارگاه خیاطی منتشر می‌کنیم.' },
+  'blog.filter.all':    { fa: 'همه',      en: 'All',     ar: 'الكل',    ku: 'هەمووی',     bal: 'همه'    },
+
+  // Blog teaser section (landing page)
+  'blog.teaser.label':   { fa: 'بلاگ مگراز',                                                         en: 'Megraz Blog',                                                                ar: 'مدونة مجراز',                                               ku: 'بلۆگی مەگراز',                                                bal: 'بلاگ مگراز'                                             },
+  'blog.teaser.heading': { fa: 'راهنماهایی برای رشد کارگاه شما',                                      en: 'Guides for Growing Your Workshop',                                           ar: 'أدلة لتنمية ورشتك',                                         ku: 'ڕێنماییەکان بۆ گەشەی کارگەکەت',                               bal: 'راهنماها برای رشد کارگاه شما'                            },
+  'blog.teaser.sub':     { fa: 'نکته‌های کاربردی درباره‌ی مدیریت، فروش و حسابداری کارگاه خیاطی.',    en: 'Practical tips on workshop management, sales, and accounting.',              ar: 'نصائح عملية حول إدارة الورشة والمبيعات والمحاسبة.',          ku: 'تێبینیی کاریگەری دەربارەی بەڕێوەبردن، فرۆشتن و ژمێریاری.', bal: 'نکات کاربردی درباره مدیریت، فروش و حسابداری کارگاه.'     },
+  'blog.teaser.viewall': { fa: 'مشاهده‌ی همه‌ی مقاله‌ها',                                             en: 'View All Articles',                                                          ar: 'عرض جميع المقالات',                                         ku: 'هەموو وتارەکان ببینە',                                        bal: 'همه مقالات ببین'                                         },
+
+  // Blog category names (for static fallback data)
+  'blog.cat.workshop':   { fa: 'مدیریت کارگاه',    en: 'Workshop Management', ar: 'إدارة الورشة',       ku: 'بەڕێوەبردنی کارگە',    bal: 'مدیریت کارگاه'    },
+  'blog.cat.sales':      { fa: 'فروش و بازاریابی', en: 'Sales & Marketing',   ar: 'المبيعات والتسويق',  ku: 'فرۆشتن و بازارکردن',  bal: 'فروش و بازاریابی' },
+  'blog.cat.software':   { fa: 'آموزش نرم‌افزار',  en: 'Software Training',   ar: 'تدريب البرمجيات',    ku: 'ڕاهێنانی نەرمەکاڵا',  bal: 'آموزش نرم‌افزار'  },
+  'blog.cat.accounting': { fa: 'حسابداری',         en: 'Accounting',          ar: 'المحاسبة',           ku: 'ژمێریاری',            bal: 'حسابداری'         },
+
+  'blog.newsletter.heading': { fa: 'تازه‌ترین مقاله‌ها را دریافت کنید', en: 'Get the Latest Articles', ar: 'احصل على أحدث المقالات', ku: 'نوێترین وتارەکان وەربگرە', bal: 'جدیدترین مقالات را بگیر' },
+  'blog.newsletter.sub':     { fa: 'ایمیل‌تان را وارد کنید تا هر مقاله‌ی تازه را برایتان بفرستیم.', en: 'Enter your email and we will send you every new article.', ar: 'أدخل بريدك لنرسل لك كل مقالة جديدة.', ku: 'ئیمەیلەکەت بنووسە تا هەر وتارێکی نوێمان بۆت بنێریت.', bal: 'ایمیلت بنویس تا هر مقاله جدید برات بفرستیم.' },
+  'blog.newsletter.placeholder': { fa: 'ایمیل شما', en: 'Your email', ar: 'بريدك الإلكتروني', ku: 'ئیمەیلەکەت', bal: 'ایمیل ئیتا' },
+  'blog.newsletter.btn': { fa: 'عضویت', en: 'Subscribe', ar: 'اشترك', ku: 'بەشداربوون', bal: 'عضویت' },
+
+  // Changelog page
+  'changelog.eyebrow':        { fa: 'تغییرات نسخه‌ها',          en: 'Changelog',                ar: 'سجل التغييرات',           ku: 'گۆڕانکاریەکانی وەشانەکان', bal: 'تغییرات نسخه‌ها'       },
+  'changelog.hero.title':     { fa: 'هر نسخه، یک قدم رو به جلو', en: 'Every Version, A Step Forward', ar: 'كل إصدار خطوة إلى الأمام', ku: 'هەموو وەشانێک، هەنگاوێکی بەرەو پێش', bal: 'هر نسخه یک قدم به جلو' },
+  'changelog.hero.subtitle':  { fa: 'مگراز مدام در حال بهتر شدن است. این‌جا تمام چیزهایی که اضافه، بهبود و رفع شدند.', en: 'Megraz is constantly improving. Here are all the things added, improved, and fixed.', ar: 'مجراز يتحسن باستمرار. هنا كل ما أضيف وتحسّن وأصلح.', ku: 'مەگراز بەردەوامە لە باشترکردنەوە. ئێرە هەموو شتەکانن کە زیادکراو، باشترکراو و چاکسازیکراون.', bal: 'مگراز همیشه در حال بهتر شدنه.' },
+  'changelog.filter.all':     { fa: 'همه',              en: 'All',         ar: 'الكل',        ku: 'هەمووی',          bal: 'همه'           },
+  'changelog.filter.feature': { fa: 'ویژگی',            en: 'Features',    ar: 'ميزات',       ku: 'تایبەتمەندی',     bal: 'ویژگی'         },
+  'changelog.filter.fix':     { fa: 'رفع باگ',          en: 'Bug Fixes',   ar: 'إصلاحات',     ku: 'چاکسازی',         bal: 'رفع باگ'       },
+  'changelog.filter.improvement': { fa: 'بهبود',        en: 'Improvements', ar: 'تحسينات',    ku: 'باشترکردن',       bal: 'بهبود'         },
+  'changelog.latest':         { fa: 'جدیدترین',         en: 'Latest',      ar: 'الأحدث',      ku: 'نوێترین',         bal: 'جدیدترین'      },
+  'changelog.major':          { fa: 'نسخه‌ی کلان',      en: 'Major',       ar: 'رئيسي',       ku: 'گەورە',           bal: 'نسخه بزرگ'     },
+  'changelog.roadmap.title':  { fa: 'نقشه‌ی راه',       en: 'Roadmap',     ar: 'خارطة الطريق', ku: 'ڕێکەوتنامەی ئامانج', bal: 'نقشه راه'    },
+  'changelog.tag.feature':     { fa: 'ویژگی جدید',      en: 'New Feature', ar: 'ميزة جديدة',  ku: 'تایبەتمەندیی نوێ', bal: 'ویژگی جدید'   },
+  'changelog.tag.improvement': { fa: 'بهبود',           en: 'Improvement', ar: 'تحسين',       ku: 'باشترکردن',        bal: 'بهبود'         },
+  'changelog.tag.fix':         { fa: 'رفع باگ',         en: 'Bug Fix',     ar: 'إصلاح',       ku: 'چاکسازی',          bal: 'رفع باگ'       },
+
+  // 404 page
+  '404.title':   { fa: 'این صفحه پیدا نشد',                                                   en: 'Page Not Found',                              ar: 'الصفحة غير موجودة',                         ku: 'ئەم پەڕەیە نەدۆزرایەوە',                    bal: 'این صفحه پیدا نشت'      },
+  '404.desc':    { fa: 'آدرسی که وارد کردید وجود ندارد یا حذف شده است. اگر فکر می‌کنید اشتباهی رخ داده، با پشتیبانی تماس بگیرید.', en: "The address you entered doesn't exist or has been removed. If you think a mistake occurred, contact support.", ar: 'العنوان الذي أدخلته غير موجود أو تم حذفه. إذا اعتقدت أنه حدث خطأ، اتصل بالدعم.', ku: 'ناونیشانەکەی کە داخلت کرد بوونی نییە یان سڕدرایەتەوە. ئەگەر دەتکانیت هەڵەیەک ڕووی داوە، پەیوەندی بکە بە پاڵپشتی.', bal: 'آدرس که نوشتی وجود ندارد. با پشتیبانی تماس بگیر.' },
+  '404.home':    { fa: 'برگشت به صفحه اصلی', en: 'Back to Home',         ar: 'العودة للرئيسية', ku: 'گەڕانەوە بۆ پەڕەی سەرەکی', bal: 'برگشت به صفحه اصلی' },
+  '404.support': { fa: 'مرکز پشتیبانی',       en: 'Support Center',       ar: 'مركز الدعم',      ku: 'مەرکەزی پاڵپشتی',          bal: 'مرکز پشتیبانی'      },
+
+  // Article / Blog
+  'article.related':     { fa: 'مطالب مرتبط',   en: 'Related Articles',  ar: 'مقالات ذات صلة', ku: 'وتارە پەیوەندیدارەکان', bal: 'مطالب مرتبط'   },
+  'article.backblog':    { fa: 'بازگشت به بلاگ', en: 'Back to Blog',      ar: 'العودة للمدونة',  ku: 'گەڕانەوە بۆ بلۆگ',      bal: 'برگشت به بلاگ' },
+  'article.readmin':     { fa: 'دقیقه خواندن',   en: 'min read',          ar: 'د قراءة',         ku: 'خولەک خوێندن',          bal: 'دقیقه خواندن'  },
+
+  // Guide pages
+  'guide.back.download': { fa: 'بازگشت به صفحه دانلود', en: 'Back to Downloads', ar: 'العودة للتنزيلات', ku: 'گەڕانەوە بۆ داونلۆدەکان', bal: 'برگشت به دانلود' },
+
+  // Help Center
+  'help.back':             { fa: 'بازگشت',               en: 'Back',              ar: 'رجوع',            ku: 'گەڕانەوە',          bal: 'برگشت'          },
+  'help.backcats':         { fa: 'بازگشت به دسته‌بندی‌ها', en: 'Back to Categories', ar: 'العودة للتصنيفات', ku: 'گەڕانەوە بۆ پۆلەکان', bal: 'برگشت به گروه‌ها' },
+  'help.search.notfound': { fa: 'نتیجه‌ای پیدا نشد.',   en: 'No results found.',  ar: 'لا نتائج.',        ku: 'ئەنجامێک نەدۆزرایەوە.', bal: 'نتیجه پیدا نشت.' },
+
+  // Common
+  'common.download': { fa: 'دانلود',           en: 'Download',        ar: 'تحميل',        ku: 'داونلۆد',      bal: 'دانلود'    },
+  'common.readmore': { fa: 'بیشتر بخوانید',    en: 'Read More',       ar: 'اقرأ المزيد', ku: 'زیاتر بخوێنەوە', bal: 'زیادتر بخوان' },
+  'common.articles': { fa: 'مقاله',            en: 'Articles',        ar: 'مقالات',       ku: 'وتار',         bal: 'مقاله'     },
+};
+
 // Global translation cache and current language
 window._megrazLang = localStorage.getItem('megraz_lang') || 'fa';
 window._megrazTrans = {}; // { key: { fa: '...', en: '...' } }
@@ -112,11 +227,22 @@ const applyLangDir = (code) => {
   document.documentElement.setAttribute('lang', code);
 };
 
-// t() — translate a key; falls back to fa then key itself
+// Returns 'rtl' or 'ltr' for a given lang code
+window.getLangDir = (code) => {
+  const lang = LANGS_STATIC.find(l => l.code === code) || LANGS_STATIC[0];
+  return lang.rtl ? 'rtl' : 'ltr';
+};
+
+// t() — translate a key; checks inline TRANSLATIONS first, then API cache
 window.t = (key, fallback) => {
+  const lang = window._megrazLang;
+  // 1. Check inline dictionary
+  if (TRANSLATIONS[key]) {
+    return TRANSLATIONS[key][lang] || TRANSLATIONS[key]['fa'] || fallback || key;
+  }
+  // 2. Fall back to API-loaded translations
   const trans = window._megrazTrans[key];
   if (!trans) return fallback !== undefined ? fallback : key;
-  const lang = window._megrazLang;
   return trans[lang] || trans['fa'] || fallback || key;
 };
 

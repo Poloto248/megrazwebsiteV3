@@ -1,6 +1,8 @@
 // 404 Page — matches Megraz design language
 const Page404 = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const brandName = window.SEED && window.SEED.brand && window.SEED.brand.name || 'مگراز';
   const wrap = {
     minHeight: '70vh',
@@ -108,14 +110,17 @@ const Page404 = () => {
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(SiteHeader, {
     active: ""
   }), /*#__PURE__*/React.createElement("main", {
-    style: wrap
+    style: {
+      ...wrap,
+      direction: dir
+    }
   }, /*#__PURE__*/React.createElement(ScissorDeco, null), /*#__PURE__*/React.createElement("div", {
     style: numStyle
   }, "۴۰۴"), /*#__PURE__*/React.createElement("div", {
     style: titleStyle
-  }, "این صفحه پیدا نشد"), /*#__PURE__*/React.createElement("p", {
+  }, window.t('404.title')), /*#__PURE__*/React.createElement("p", {
     style: descStyle
-  }, "آدرسی که وارد کردید وجود ندارد یا حذف شده است. اگر فکر می‌کنید اشتباهی رخ داده، با پشتیبانی تماس بگیرید."), /*#__PURE__*/React.createElement("div", {
+  }, window.t('404.desc')), /*#__PURE__*/React.createElement("div", {
     style: btnRow
   }, /*#__PURE__*/React.createElement("a", {
     href: "/",
@@ -133,7 +138,7 @@ const Page404 = () => {
     d: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"
   }), /*#__PURE__*/React.createElement("polyline", {
     points: "9 22 9 12 15 12 15 22"
-  })), "برگشت به صفحه اصلی"), /*#__PURE__*/React.createElement("a", {
+  })), window.t('404.home')), /*#__PURE__*/React.createElement("a", {
     href: "/support",
     style: btnSecondary
   }, /*#__PURE__*/React.createElement("svg", {
@@ -156,5 +161,5 @@ const Page404 = () => {
     y1: "17",
     x2: "12.01",
     y2: "17"
-  })), "مرکز پشتیبانی"))), /*#__PURE__*/React.createElement(SiteFooter, null));
+  })), window.t('404.support')))), /*#__PURE__*/React.createElement(SiteFooter, null));
 };

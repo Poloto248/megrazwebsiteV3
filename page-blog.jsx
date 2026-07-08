@@ -1,7 +1,19 @@
 // BLOG LISTING PAGE — responsive grid of articles with category filter.
 
+// Map static Persian category names to translation keys
+const BLOG_CAT_KEY_MAP = {
+  'همه':              'blog.filter.all',
+  'مدیریت کارگاه':   'blog.cat.workshop',
+  'فروش و بازاریابی': 'blog.cat.sales',
+  'آموزش نرم‌افزار':  'blog.cat.software',
+  'حسابداری':         'blog.cat.accounting',
+};
+
 const BlogCard = ({ post, isMobile, large }) => {
   const imageUrl = post.featured_image ? (post.featured_image.startsWith('/') || post.featured_image.startsWith('http') ? post.featured_image : `/uploads/${post.featured_image}`) : '';
+  const catRaw = post.category || post.cat;
+  const catKey = BLOG_CAT_KEY_MAP[catRaw];
+  const catLabel = catKey ? window.t(catKey) : catRaw;
   return (
     <a href={`/blog?post=${post.slug}`} className="mg-blog-card" style={{
       display: 'flex', flexDirection: 'column', background: '#fff',
@@ -13,7 +25,7 @@ const BlogCard = ({ post, isMobile, large }) => {
         background: imageUrl ? `url(${imageUrl}) center/cover no-repeat` : post.color || BRAND.blueSoft,
         position: 'relative', display: 'flex', alignItems: 'flex-end', padding: 18
       }}>
-        <span style={{ position: 'absolute', top: 16, insetInlineStart: 16, background: 'rgba(255,255,255,.9)', color: BRAND.ink, fontSize: 11.5, fontWeight: 700, padding: '5px 12px', borderRadius: 999 }}>{post.category || post.cat}</span>
+        <span style={{ position: 'absolute', top: 16, insetInlineStart: 16, background: 'rgba(255,255,255,.9)', color: BRAND.ink, fontSize: 11.5, fontWeight: 700, padding: '5px 12px', borderRadius: 999 }}>{catLabel}</span>
         {!imageUrl && (
           <svg style={{ position: 'absolute', bottom: -10, insetInlineEnd: -6, opacity: .14 }} width="120" height="120" viewBox="0 0 64 64"><LogoMark size={120} color={BRAND.ink} /></svg>
         )}
@@ -33,8 +45,10 @@ const BlogCard = ({ post, isMobile, large }) => {
 };
 
 const BlogListPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
-  
+  const dir = window.getLangDir(lang);
+
   // 1. Initialize category state from URL query parameter if present
   const [cat, setCat] = React.useState(() => {
     const params = new URLSearchParams(window.location.search);
@@ -99,21 +113,25 @@ const BlogListPage = () => {
   const wrap = { maxWidth: 1240, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
 
   return (
-    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: 'rtl', color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
+    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: dir, color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
       <SiteHeader active="blog" />
-      <PageHero eyebrow="بلاگ مگراز" title="مقاله‌ها و راهنماها برای رشد کارگاه شما" subtitle="هر هفته نکته‌های کاربردی درباره‌ی مدیریت، فروش و حسابداری کارگاه خیاطی منتشر می‌کنیم." isMobile={isMobile} />
+      <PageHero eyebrow={window.t('blog.eyebrow')} title={window.t('blog.hero.title')} subtitle={window.t('blog.hero.subtitle')} isMobile={isMobile} />
 
       {/* category filter */}
       <div style={{ ...wrap, paddingTop: isMobile ? 28 : 44 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: isMobile ? 'flex-start' : 'center', overflowX: isMobile ? 'auto' : 'visible' }}>
-          {categoriesList.map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn'} style={{
-              padding: '9px 16px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
-              border: `1px solid ${cat === c ? BRAND.ink : BRAND.line}`,
-              background: cat === c ? BRAND.ink : '#fff', color: cat === c ? '#fff' : BRAND.ink2,
-              fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0,
-            }}>{c}</button>
-          ))}
+          {categoriesList.map((c) => {
+            const transKey = BLOG_CAT_KEY_MAP[c];
+            const label = transKey ? window.t(transKey) : c;
+            return (
+              <button key={c} onClick={() => setCat(c)} className={cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn'} style={{
+                padding: '9px 16px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
+                border: `1px solid ${cat === c ? BRAND.ink : BRAND.line}`,
+                background: cat === c ? BRAND.ink : '#fff', color: cat === c ? '#fff' : BRAND.ink2,
+                fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0,
+              }}>{label}</button>
+            );
+          })}
         </div>
       </div>
 
@@ -135,12 +153,12 @@ const BlogListPage = () => {
       <div style={{ ...wrap, paddingBottom: isMobile ? 56 : 96 }}>
         <div style={{ background: BRAND.blueTint, border: `1px solid ${BRAND.line}`, borderRadius: 22, padding: isMobile ? '28px 22px' : '40px 48px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: 20 }}>
           <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>تازه‌ترین مقاله‌ها را دریافت کنید</h3>
-            <p style={{ fontSize: 14.5, color: BRAND.muted, margin: '8px 0 0', lineHeight: 1.7 }}>ایمیل‌تان را وارد کنید تا هر مقاله‌ی تازه را برایتان بفرستیم.</p>
+            <h3 style={{ fontSize: isMobile ? 22 : 28, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>{window.t('blog.newsletter.heading')}</h3>
+            <p style={{ fontSize: 14.5, color: BRAND.muted, margin: '8px 0 0', lineHeight: 1.7 }}>{window.t('blog.newsletter.sub')}</p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
-            <input placeholder="ایمیل شما" style={{ flex: 1, minWidth: isMobile ? 0 : 220, padding: '13px 16px', borderRadius: 12, border: `1px solid ${BRAND.line}`, fontFamily: 'inherit', fontSize: 14, direction: 'ltr', textAlign: 'right', background: '#fff' }} />
-            <button className="mg-form-btn" style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}>عضویت</button>
+            <input placeholder={window.t('blog.newsletter.placeholder')} style={{ flex: 1, minWidth: isMobile ? 0 : 220, padding: '13px 16px', borderRadius: 12, border: `1px solid ${BRAND.line}`, fontFamily: 'inherit', fontSize: 14, direction: 'ltr', textAlign: 'right', background: '#fff' }} />
+            <button className="mg-form-btn" style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}>{window.t('blog.newsletter.btn')}</button>
           </div>
         </div>
       </div>

@@ -42,8 +42,8 @@ const PAGE_MAP = {
   'changelog.html':     { comp: 'ChangelogPage',    err: 'صفحه تغییرات',       skeleton: 'ChangelogSkeleton' },
   'printer-guide.html': { comp: 'PrinterGuidePage', err: 'راهنمای پرینتر' },
   'prereq-guide.html':  { comp: 'PrereqGuidePage',  err: 'راهنمای پیش‌نیاز' },
-  'بلاگ.html':          { comp: 'BlogListPage',     err: 'صفحه بلاگ',          skeleton: 'BlogSkeleton' },
-  'مقاله.html':         { comp: 'ArticlePage',      err: 'صفحه مقاله' },
+  'blog.html':           { comp: 'BlogListPage',     err: 'صفحه بلاگ',          skeleton: 'BlogSkeleton' },
+  'article.html':        { comp: 'ArticlePage',      err: 'صفحه مقاله' },
   'help-article.html':  { comp: 'HelpArticlePage',  err: 'صفحه راهنما' },
 };
 
@@ -127,7 +127,7 @@ for (const [file, cfg] of Object.entries(PAGE_MAP)) {
 
 // ── Homepage ─────────────────────────────────────────────────────────────────
 {
-  const file = 'طرح نهایی مگراز.html';
+  const file = 'megraz-final-design.html';
   const filePath = path.join(ROOT, file);
   let html = fs.readFileSync(filePath, 'utf8');
 
@@ -157,7 +157,7 @@ for (const [file, cfg] of Object.entries(PAGE_MAP)) {
 
 // ── Admin panel ───────────────────────────────────────────────────────────────
 {
-  const file = 'پنل مدیریت.html';
+  const file = 'admin-panel.html';
   const filePath = path.join(ROOT, file);
   let html = fs.readFileSync(filePath, 'utf8');
 

@@ -1,4 +1,4 @@
-// Admin App — extracted from inline script in پنل مدیریت.html
+// Admin App — extracted from inline script in admin-panel.html
 
 // Inject shimmer keyframes once (shared with homepage if loaded together)
 (() => {

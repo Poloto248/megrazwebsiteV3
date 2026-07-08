@@ -5,6 +5,68 @@
 const VarB = () => {
   const [openFaq, setOpenFaq] = React.useState(0);
   const [androidOpen, setAndroidOpen] = React.useState(false);
+  const lang = useMegrazLang();
+
+  React.useEffect(() => {
+    const id = 'cpm-credit-styles';
+    if (document.getElementById(id)) return;
+    const s = document.createElement('style');
+    s.id = id;
+    s.textContent = `
+      @keyframes cpm-heartbeat {
+        0%,100% { transform: scale(1); }
+        14%      { transform: scale(1.45); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.25); }
+        56%      { transform: scale(1); }
+      }
+      @keyframes cpm-pulse-glow {
+        0%,100% { text-shadow: 0 0 0px rgba(255,77,109,0); }
+        50%     { text-shadow: 0 0 8px rgba(255,77,109,.65); }
+      }
+      .cpm-credit-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        border-radius: 20px;
+        padding: 3px 10px 3px 8px;
+        transition: color .3s, background .3s, box-shadow .3s, letter-spacing .3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cpm-credit-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255,77,109,.12) 50%, transparent 70%);
+        transform: translateX(-100%);
+        transition: transform .6s ease;
+      }
+      .cpm-credit-link:hover::before { transform: translateX(100%); }
+      .cpm-credit-link:hover {
+        color: rgba(255,255,255,.92);
+        background: rgba(255,77,109,.1);
+        box-shadow: 0 0 0 1px rgba(255,77,109,.25);
+        letter-spacing: .4px;
+      }
+      .cpm-credit-heart {
+        display: inline-block;
+        color: #ff4d6d;
+        font-style: normal;
+        line-height: 1;
+        animation: cpm-heartbeat 2.4s ease-in-out infinite, cpm-pulse-glow 2.4s ease-in-out infinite;
+        transition: transform .2s;
+        will-change: transform;
+      }
+      .cpm-credit-link:hover .cpm-credit-heart {
+        animation: cpm-heartbeat .7s ease-in-out infinite, cpm-pulse-glow .7s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(s);
+  }, []);
 
   const seed = window.SEED || {};
   const hero = seed.hero || {
@@ -36,12 +98,14 @@ const VarB = () => {
       }))
     : defaultFeatures;
 
+  const dir = window.getLangDir(lang);
+
   return (
     <div style={{
       width: 1440,
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
     }}>
@@ -55,31 +119,25 @@ const VarB = () => {
               background: '#F4F6FB', borderRadius: 999,
               fontSize: 13.5, fontWeight: 600,
             }}>
-              {[
-                ['امکانات', '/#features'],
-                ['بلاگ', '/blog'],
-                ['درباره ما', '/about'],
-                ['پشتیبانی', '/support'],
-                ['تماس با ما', '/contact'],
-              ].map(([t, href]) => (
-                <a key={t} href={href} className="mg-nav-link" style={{
+              {SITE_NAV.map((n) => (
+                <a key={n.key} href={n.href} className="mg-nav-link" style={{
                   color: BRAND.ink2,
                   textDecoration: 'none', padding: '10px 18px', borderRadius: 999,
                   background: 'transparent',
                   boxShadow: 'none',
-                }}>{t}</a>
+                }}>{window.t(n.tKey)}</a>
               ))}
             </nav>
           </div>
           <LangPill variant="b" />
           <a href="https://admin.megraz.com/manager/login" target="_blank" rel="noopener noreferrer" className="mg-login-link" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Icon name="login" size={16} /> ورود به پنل
+            <Icon name="login" size={16} /> {window.t('header.login')}
           </a>
           <a href="#download" className="mg-btn-blue" style={{
             background: BRAND.blue, color: '#fff', fontSize: 14, fontWeight: 700,
             textDecoration: 'none', padding: '12px 22px', borderRadius: 999,
             boxShadow: `0 6px 14px -4px ${BRAND.blue}80`,
-          }}>دانلود رایگان</a>
+          }}>{window.t('header.download')}</a>
         </div>
       </header>
 
@@ -579,7 +637,11 @@ const VarB = () => {
         const contactData = seed.contact || {};
         const description = footerSettings.description || "نرم‌افزار جامع مدیریت کارگاه‌های خیاطی. از اندازه‌گیری تا تحویل، با شما در هر مرحله.";
         const demoBtn = footerSettings.demo_btn || { text: "درخواست دموی رایگان", link: "/contact", show: true, new_tab: false };
-        
+        const copyright = footerSettings.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.";
+        const creditText = footerSettings.credit_text || "شرکت چابک پرداز میران";
+        const creditLink = footerSettings.credit_link || "https://cpmiran.ir";
+        const creditShow = footerSettings.credit_show !== false;
+
         const defaultMenus = [
           {
             title: 'محصول',
@@ -710,9 +772,17 @@ const VarB = () => {
                   </div>
                 </div>
               </div>
-              <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}>
-                <span>© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.</span>
-                <span style={{ display: 'flex', gap: 22 }}><span>قوانین استفاده</span><span>حریم خصوصی</span><span>کوکی‌ها</span></span>
+              <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, flexWrap: 'wrap', gap: 8 }}>
+                <span>{copyright}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+                  <span style={{ display: 'flex', gap: 22, opacity: .6 }}><span>قوانین استفاده</span><span>حریم خصوصی</span><span>کوکی‌ها</span></span>
+                  {lang === 'fa' && creditShow && creditText && (
+                    <a href={creditLink} target="_blank" rel="noopener noreferrer" className="cpm-credit-link">
+                      <em className="cpm-credit-heart">♥</em>
+                      {creditText}
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </footer>

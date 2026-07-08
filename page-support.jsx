@@ -1,7 +1,9 @@
 // SUPPORT PAGE — help categories, FAQ accordion, contact channels. Responsive.
 
 const SupportPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const [openFaq, setOpenFaq] = React.useState(0);
   const wrap = { maxWidth: 1100, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
 
@@ -37,26 +39,26 @@ const SupportPage = () => {
   ];
 
   return (
-    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: 'rtl', color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
+    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: dir, color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
       <SiteHeader active="support" />
 
       {/* hero with search */}
       <section style={{ background: BRAND.blueTint, borderBottom: `1px solid ${BRAND.line}`, position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -60, insetInlineStart: '50%', transform: 'translateX(50%)', width: 600, height: 420, background: `radial-gradient(closest-side, ${BRAND.blueSoft}, transparent)`, filter: 'blur(30px)', opacity: .85 }} />
         <div style={{ maxWidth: 760, margin: '0 auto', padding: isMobile ? '52px 20px' : '88px 32px', position: 'relative', textAlign: 'center' }}>
-          <div style={{ display: 'inline-block', padding: '6px 14px', background: '#fff', border: `1px solid ${BRAND.line}`, color: BRAND.blue, fontSize: 12.5, fontWeight: 700, borderRadius: 999, marginBottom: 20 }}>مرکز پشتیبانی</div>
-          <h1 style={{ fontSize: isMobile ? 36 : 56, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.08, margin: 0, color: BRAND.ink, textWrap: 'balance' }}>چطور می‌توانیم کمک‌تان کنیم؟</h1>
+          <div style={{ display: 'inline-block', padding: '6px 14px', background: '#fff', border: `1px solid ${BRAND.line}`, color: BRAND.blue, fontSize: 12.5, fontWeight: 700, borderRadius: 999, marginBottom: 20 }}>{window.t('support.eyebrow')}</div>
+          <h1 style={{ fontSize: isMobile ? 36 : 56, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.08, margin: 0, color: BRAND.ink, textWrap: 'balance' }}>{window.t('support.hero.title')}</h1>
           <div style={{ marginTop: 28, display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 14, padding: '6px 6px 6px 16px', boxShadow: '0 12px 30px -16px rgba(11,16,32,.18)', maxWidth: 520, margin: '28px auto 0' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={BRAND.muted} strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M16 16l4 4" /></svg>
-            <input placeholder="جستجو در راهنماها..." style={{ flex: 1, border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: 15, background: 'transparent', color: BRAND.ink }} />
-            <button style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>جستجو</button>
+            <input placeholder={window.t('support.search.placeholder')} style={{ flex: 1, border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: 15, background: 'transparent', color: BRAND.ink }} />
+            <button style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 10, padding: '11px 20px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>{window.t('support.search.btn')}</button>
           </div>
         </div>
       </section>
 
       {/* categories */}
       <section style={{ ...wrap, paddingTop: isMobile ? 44 : 80, paddingBottom: isMobile ? 12 : 24 }}>
-        <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px' }}>موضوع راهنما را انتخاب کنید</h2>
+        <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px' }}>{window.t('support.cats.heading')}</h2>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 14 : 20 }}>
           {categories.map((c) => (
             <a key={c.t} href={'/help?cat=' + (c.slug || '')} className="mg-support-cat" style={{ display: 'flex', gap: 14, padding: isMobile ? '18px 18px' : '22px 22px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, textDecoration: 'none', color: BRAND.ink, boxShadow: '0 1px 3px rgba(11,16,32,.04)' }}>
@@ -74,7 +76,7 @@ const SupportPage = () => {
       {/* FAQ */}
       <section style={{ ...wrap, paddingTop: isMobile ? 44 : 80, paddingBottom: isMobile ? 44 : 80 }}>
         <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px', textAlign: 'center' }}>پرسش‌های پرتکرار</h2>
+          <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px', textAlign: 'center' }}>{window.t('support.faq.heading')}</h2>
           {faqs.map(([q, a], i) => (
             <div key={i} className="mg-faq-row" onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{ background: '#fff', borderRadius: 14, border: `1px solid ${BRAND.line}`, marginBottom: 10, cursor: 'pointer', overflow: 'hidden' }}>
               <div style={{ padding: isMobile ? '16px' : '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>

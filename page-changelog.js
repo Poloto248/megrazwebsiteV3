@@ -194,30 +194,32 @@ const ROADMAP = [{
   t: 'هوش مصنوعی پیشنهاد قیمت',
   d: 'بر اساس تاریخچه و نوع لباس'
 }];
-const TYPE_META = {
-  feature: {
-    label: 'ویژگی جدید',
-    color: '#0E9E5C',
-    bg: '#E6F6EE'
-  },
-  improvement: {
-    label: 'بهبود',
-    color: BRAND.blue,
-    bg: BRAND.blueSoft
-  },
-  fix: {
-    label: 'رفع باگ',
-    color: '#D97706',
-    bg: '#FFF2DE'
-  }
-};
 const ChangelogPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const [filter, setFilter] = React.useState('all'); // all | feature | improvement | fix
   const wrap = {
     maxWidth: 1100,
     margin: '0 auto',
     padding: isMobile ? '0 20px' : '0 32px'
+  };
+  const TYPE_META = {
+    feature: {
+      label: window.t('changelog.tag.feature'),
+      color: '#0E9E5C',
+      bg: '#E6F6EE'
+    },
+    improvement: {
+      label: window.t('changelog.tag.improvement'),
+      color: BRAND.blue,
+      bg: BRAND.blueSoft
+    },
+    fix: {
+      label: window.t('changelog.tag.fix'),
+      color: '#D97706',
+      bg: '#FFF2DE'
+    }
   };
 
   // Load dynamic data from window.SEED and normalize keys/items
@@ -248,7 +250,7 @@ const ChangelogPage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -399,22 +401,22 @@ const ChangelogPage = () => {
     }
   }, "نمایش:"), [{
     id: 'all',
-    label: 'همه',
+    label: window.t('changelog.filter.all'),
     color: BRAND.ink,
     bg: BRAND.blueTint
   }, {
     id: 'feature',
-    label: 'ویژگی‌های جدید',
+    label: window.t('changelog.filter.feature'),
     color: TYPE_META.feature.color,
     bg: TYPE_META.feature.bg
   }, {
     id: 'improvement',
-    label: 'بهبودها',
+    label: window.t('changelog.filter.improvement'),
     color: TYPE_META.improvement.color,
     bg: TYPE_META.improvement.bg
   }, {
     id: 'fix',
-    label: 'رفع باگ‌ها',
+    label: window.t('changelog.filter.fix'),
     color: TYPE_META.fix.color,
     bg: TYPE_META.fix.bg
   }].map(c => {

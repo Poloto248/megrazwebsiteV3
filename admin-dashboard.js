@@ -1,4 +1,4 @@
-// admin-dashboard.jsx — overview KPIs, traffic spark, recent activity, todo, top posts.
+// admin-dashboard.jsx — overview KPIs, traffic spark, recent activity, top posts.
 
 // Tiny inline sparkline (bars) — no charting lib needed
 const Spark = ({
@@ -6,7 +6,7 @@ const Spark = ({
   color = A.blue,
   height = 60
 }) => {
-  const max = Math.max(...data);
+  const max = Math.max(...data, 1);
   const w = 100 / data.length;
   return /*#__PURE__*/React.createElement("svg", {
     viewBox: `0 0 100 ${height}`,
@@ -37,10 +37,10 @@ const AreaLine = ({
   color = A.blue,
   height = 220
 }) => {
-  const max = Math.max(...data);
-  const min = Math.min(...data);
+  const max = Math.max(...data, 1);
+  const min = Math.min(...data, 0);
   const w = 1000;
-  const stepX = w / (data.length - 1);
+  const stepX = w / Math.max(data.length - 1, 1);
   const norm = v => height - 24 - (v - min) / (max - min || 1) * (height - 48);
   const pts = data.map((v, i) => [i * stepX, norm(v)]);
   const linePath = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
@@ -86,7 +86,7 @@ const AreaLine = ({
     strokeWidth: "2.5",
     strokeLinejoin: "round",
     strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement("circle", {
+  }), pts.length > 0 && /*#__PURE__*/React.createElement("circle", {
     cx: pts.at(-1)[0],
     cy: pts.at(-1)[1],
     r: "5",
@@ -95,6 +95,37 @@ const AreaLine = ({
     strokeWidth: "2.5"
   }));
 };
+
+// Skeleton loader for a KPI card
+const StatSkeleton = () => /*#__PURE__*/React.createElement("div", {
+  style: {
+    background: '#fff',
+    borderRadius: 16,
+    border: `1px solid ${A.line}`,
+    padding: 20
+  }
+}, /*#__PURE__*/React.createElement(AdminBone, {
+  w: "60%",
+  h: 12,
+  mb: 12
+}), /*#__PURE__*/React.createElement(AdminBone, {
+  w: "40%",
+  h: 28,
+  mb: 8
+}), /*#__PURE__*/React.createElement(AdminBone, {
+  w: "30%",
+  h: 10
+}));
+function fmtNum(n) {
+  if (n == null) return '—';
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return n.toLocaleString('fa-IR');
+}
+function fmtDelta(val, suffix = '٪') {
+  if (val == null) return null;
+  return (val >= 0 ? '+' : '') + val + suffix;
+}
 const AdminDashboard = ({
   go
 }) => {
@@ -103,64 +134,44 @@ const AdminDashboard = ({
     isTablet
   } = window.useAdminViewport();
   const cols = isMobile ? 1 : isTablet ? 2 : 4;
-  const traffic = [120, 152, 138, 180, 175, 210, 195, 240, 232, 268, 254, 290, 305, 286, 320, 348, 332, 376, 392, 410, 422, 415, 460, 482, 470, 510, 528, 540, 565, 590];
-  const activity = [{
-    who: 'سحر کریمی',
-    what: 'مقالهٔ تازه‌ای منتشر کرد',
-    where: 'بازاریابی پیامکی برای کارگاه‌های کوچک',
-    ago: '۲ دقیقه پیش',
-    tone: 'green',
-    icon: 'page'
-  }, {
-    who: 'علی محمدی',
-    what: 'نسخهٔ ۴٫۲٫۱ را منتشر کرد',
-    where: 'تغییرات نسخه',
-    ago: '۳۵ دقیقه پیش',
-    tone: 'blue',
-    icon: 'spark'
-  }, {
-    who: 'حسین قاسمی',
-    what: 'تیکت #۱۲۴۰۶ را پاسخ داد',
-    where: 'فاکتور چاپی روی پرینتر حرارتی',
-    ago: '۱ ساعت پیش',
-    tone: 'amber',
-    icon: 'help'
-  }, {
-    who: 'مریم احمدی',
-    what: 'پیش‌نویس جدید ذخیره کرد',
-    where: 'راهنمای مدیریت موجودی پارچه',
-    ago: '۲ ساعت پیش',
-    tone: 'gray',
-    icon: 'pen'
-  }, {
-    who: 'سیستم',
-    what: 'پشتیبان‌گیری ابری انجام شد',
-    where: '۸٫۲ گیگابایت داده',
-    ago: '۵ ساعت پیش',
-    tone: 'purple',
-    icon: 'cube'
-  }];
-  const todos = [{
-    t: 'بازبینی ۲ پیش‌نویس مقالهٔ بلاگ',
-    who: 'سحر کریمی',
-    due: 'امروز',
-    tone: 'amber'
-  }, {
-    t: 'پاسخ به ۴ تیکت پشتیبانی باز',
-    who: 'حسین قاسمی',
-    due: 'امروز',
-    tone: 'red'
-  }, {
-    t: 'تأیید ترجمهٔ کوردی نسخهٔ ۴٫۲٫۱',
-    who: 'هاوار محمدی',
-    due: 'فردا',
-    tone: 'blue'
-  }, {
-    t: 'انتشار اعلان نسخهٔ جدید',
-    who: 'علی محمدی',
-    due: '۲ روز دیگر',
-    tone: 'gray'
-  }];
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [trafficRange, setTrafficRange] = React.useState(7); // 7 | 30
+
+  React.useEffect(() => {
+    setLoading(true);
+    fetch('/api/dashboard').then(r => r.json()).then(d => {
+      setData(d);
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  }, []);
+
+  // Derive greeting based on hour
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'صبح بخیر' : hour < 17 ? 'روز بخیر' : 'عصر بخیر';
+  const adminName = (SEED?.currentAdmin?.name || SEED?.users?.[0]?.name || 'مدیر').split(' ')[0];
+
+  // Traffic data sliced by range
+  const trafficFull = data?.traffic?.data30 || Array(30).fill(0);
+  const trafficSlice = trafficRange === 7 ? trafficFull.slice(-7) : trafficFull;
+  const kpi = data?.kpi || {};
+  const traffic = data?.traffic || {};
+  const toneMap = {
+    green: A.green,
+    blue: A.blue,
+    amber: A.amber,
+    purple: A.purple,
+    gray: A.body,
+    red: A.red
+  };
+  const toneBackground = {
+    green: A.greenSft,
+    blue: A.blueSft,
+    amber: A.amberSft,
+    purple: A.purpleSft,
+    gray: '#EEF0F6',
+    red: '#FEF2F2'
+  };
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
@@ -207,13 +218,13 @@ const AdminDashboard = ({
       color: A.ink,
       letterSpacing: '-0.02em'
     }
-  }, "سلام علی، صبح بخیر 👋"), /*#__PURE__*/React.createElement("div", {
+  }, "سلام ", adminName, "، ", greeting, " 👋"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: A.body,
       marginTop: 4
     }
-  }, "در ۷ روز گذشته بازدید سایت ۲۲٪ رشد داشت و ۶ مقاله منتشر شد."))), /*#__PURE__*/React.createElement("div", {
+  }, loading ? 'در حال بارگذاری آمار…' : kpi.views7 > 0 ? `در ۷ روز گذشته ${fmtNum(kpi.views7)} بازدید ثبت شد${kpi.postsNew7 > 0 ? ` و ${kpi.postsNew7} مقاله منتشر شد` : ''}.` : `${kpi.postsPublished} مقاله منتشر شده · ${kpi.openTickets} تیکت باز`))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 8,
@@ -222,12 +233,20 @@ const AdminDashboard = ({
   }, /*#__PURE__*/React.createElement(Btn, {
     kind: "outline",
     icon: "ext",
-    onClick: () => window.open('طرح نهایی مگراز.html', '_blank')
+    onClick: () => window.open('megraz-final-design.html', '_blank')
   }, "پیش‌نمایش سایت"), /*#__PURE__*/React.createElement(Btn, {
     kind: "primary",
     icon: "plus",
     onClick: () => go('blog-editor')
-  }, "مقالهٔ جدید")))), /*#__PURE__*/React.createElement("div", {
+  }, "مقالهٔ جدید")))), loading ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: `repeat(${cols}, 1fr)`,
+      gap: 14
+    }
+  }, [1, 2, 3, 4].map(i => /*#__PURE__*/React.createElement(StatSkeleton, {
+    key: i
+  }))) : /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: `repeat(${cols}, 1fr)`,
@@ -235,29 +254,29 @@ const AdminDashboard = ({
     }
   }, /*#__PURE__*/React.createElement(Stat, {
     label: "بازدید کل (۷ روز)",
-    value: "۲۸٬۴۲۰",
-    delta: "+۲۲٪",
-    deltaTone: "green",
+    value: fmtNum(kpi.views7),
+    delta: fmtDelta(kpi.views7Growth),
+    deltaTone: kpi.views7Growth >= 0 ? 'green' : 'red',
     icon: "eye",
     accent: A.blue
   }), /*#__PURE__*/React.createElement(Stat, {
     label: "دانلودها",
-    value: "۱٬۸۴۲",
-    delta: "+۸٪",
+    value: fmtNum(kpi.totalDownloads),
+    delta: kpi.totalDownloads > 0 ? 'کل' : null,
     deltaTone: "green",
     icon: "download",
     accent: A.green
   }), /*#__PURE__*/React.createElement(Stat, {
     label: "مقالهٔ منتشر شده",
-    value: "۵۱",
-    delta: "+۶",
+    value: String(kpi.postsPublished),
+    delta: kpi.postsNew7 > 0 ? `+${kpi.postsNew7} این هفته` : null,
     deltaTone: "green",
     icon: "page",
     accent: A.purple
   }), /*#__PURE__*/React.createElement(Stat, {
     label: "تیکت‌های باز",
-    value: "۴",
-    delta: "−۲",
+    value: String(kpi.openTickets),
+    delta: kpi.unreadMessages > 0 ? `${kpi.unreadMessages} پیام جدید` : null,
     deltaTone: "amber",
     icon: "help",
     accent: A.amber
@@ -274,26 +293,39 @@ const AdminDashboard = ({
         display: 'flex',
         gap: 6
       }
-    }, ['۷ روز', '۳۰ روز', '۹۰ روز'].map((t, i) => /*#__PURE__*/React.createElement("button", {
-      key: t,
+    }, [['۷ روز', 7], ['۳۰ روز', 30]].map(([label, val]) => /*#__PURE__*/React.createElement("button", {
+      key: val,
+      onClick: () => setTrafficRange(val),
       style: {
         padding: '6px 12px',
         borderRadius: 8,
-        border: i === 0 ? `1px solid ${A.blue}` : `1px solid ${A.line}`,
-        background: i === 0 ? A.blueSft : '#fff',
-        color: i === 0 ? A.blue : A.body,
+        border: trafficRange === val ? `1px solid ${A.blue}` : `1px solid ${A.line}`,
+        background: trafficRange === val ? A.blueSft : '#fff',
+        color: trafficRange === val ? A.blue : A.body,
         fontSize: 12,
         fontWeight: 700,
         cursor: 'pointer',
         fontFamily: 'inherit'
       }
-    }, t))),
+    }, label))),
     padding: 0
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '18px 20px 6px'
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, loading ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '12px 0 24px'
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: "30%",
+    h: 28,
+    mb: 16
+  }), /*#__PURE__*/React.createElement(AdminBone, {
+    w: "100%",
+    h: 170,
+    r: 12
+  })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       alignItems: 'flex-end',
@@ -315,7 +347,7 @@ const AdminDashboard = ({
       letterSpacing: '-0.02em',
       marginTop: 2
     }
-  }, "۴٬۰۶۰")), /*#__PURE__*/React.createElement("div", {
+  }, fmtNum(traffic.dailyAvg))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 16
@@ -326,7 +358,7 @@ const AdminDashboard = ({
       color: A.muted,
       fontWeight: 700
     }
-  }, "یکتا"), /*#__PURE__*/React.createElement("div", {
+  }, "یکتا (۷ روز)"), /*#__PURE__*/React.createElement("div", {
     className: "num",
     style: {
       fontSize: 16,
@@ -334,7 +366,7 @@ const AdminDashboard = ({
       color: A.ink,
       marginTop: 2
     }
-  }, "۱۸٬۹۲۰")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, fmtNum(traffic.uniqueViews7))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11.5,
       color: A.muted,
@@ -348,7 +380,7 @@ const AdminDashboard = ({
       color: A.ink,
       marginTop: 2
     }
-  }, "۲۸٪")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, traffic.bounceRate, "٪")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11.5,
       color: A.muted,
@@ -362,37 +394,45 @@ const AdminDashboard = ({
       color: A.ink,
       marginTop: 2
     }
-  }, "۲ دقیقه")))), /*#__PURE__*/React.createElement("div", {
+  }, traffic.avgSession)))), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 18
     }
-  }, /*#__PURE__*/React.createElement(AreaLine, {
-    data: traffic,
+  }, trafficSlice.every(v => v === 0) ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 120,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: A.muted,
+      fontSize: 13,
+      flexDirection: 'column',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "eye",
+    size: 28,
+    color: A.faint
+  }), /*#__PURE__*/React.createElement("span", null, "بازدیدی ثبت نشده — صبر کنید تا کاربران سایت را ببینند")) : /*#__PURE__*/React.createElement(AreaLine, {
+    data: trafficSlice,
     color: A.blue
-  })))), /*#__PURE__*/React.createElement(Card, {
+  }))))), /*#__PURE__*/React.createElement(Card, {
     header: "کانال‌های ورودی",
     padding: 20
-  }, [{
-    name: 'جستجوی ارگانیک',
-    val: 58,
-    color: A.blue
-  }, {
-    name: 'ورود مستقیم',
-    val: 22,
-    color: A.green
-  }, {
-    name: 'شبکه‌های اجتماعی',
-    val: 12,
-    color: A.purple
-  }, {
-    name: 'ایمیل و پیامک',
-    val: 5,
-    color: A.amber
-  }, {
-    name: 'سایر',
-    val: 3,
-    color: A.faint
-  }].map(c => /*#__PURE__*/React.createElement("div", {
+  }, loading ? [1, 2, 3, 4, 5].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: "100%",
+    h: 10,
+    mb: 6
+  }), /*#__PURE__*/React.createElement(AdminBone, {
+    w: "100%",
+    h: 8,
+    r: 999
+  }))) : (data?.channels || []).map(c => /*#__PURE__*/React.createElement("div", {
     key: c.name,
     style: {
       marginBottom: 14
@@ -441,7 +481,48 @@ const AdminDashboard = ({
       style: linkBtn()
     }, "مشاهده همه"),
     padding: 6
-  }, activity.map((a, i) => /*#__PURE__*/React.createElement("div", {
+  }, loading ? [1, 2, 3, 4].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: 'flex',
+      gap: 12,
+      padding: '12px 14px',
+      borderBottom: `1px solid ${A.line2}`
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: 36,
+    h: 36,
+    r: 10,
+    style: {
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: "70%",
+    h: 12,
+    mb: 6
+  }), /*#__PURE__*/React.createElement(AdminBone, {
+    w: "50%",
+    h: 10
+  })))) : data?.activity?.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '28px 20px',
+      textAlign: 'center',
+      color: A.muted,
+      fontSize: 13
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "sparkle",
+    size: 28,
+    color: A.faint
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, "هنوز فعالیتی ثبت نشده")) : (data?.activity || []).map((a, i, arr) => /*#__PURE__*/React.createElement("div", {
     key: i,
     style: {
       display: 'flex',
@@ -449,7 +530,7 @@ const AdminDashboard = ({
       gap: 14,
       padding: '12px 14px',
       borderRadius: 10,
-      borderBottom: i === activity.length - 1 ? 'none' : `1px solid ${A.line2}`
+      borderBottom: i === arr.length - 1 ? 'none' : `1px solid ${A.line2}`
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -460,20 +541,8 @@ const AdminDashboard = ({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: {
-        blue: A.blueSft,
-        green: A.greenSft,
-        amber: A.amberSft,
-        purple: A.purpleSft,
-        gray: '#EEF0F6'
-      }[a.tone],
-      color: {
-        blue: A.blue,
-        green: A.green,
-        amber: A.amber,
-        purple: A.purple,
-        gray: A.body
-      }[a.tone]
+      background: toneBackground[a.tone] || A.blueSft,
+      color: toneMap[a.tone] || A.blue
     }
   }, /*#__PURE__*/React.createElement(AI, {
     n: a.icon,
@@ -493,7 +562,7 @@ const AdminDashboard = ({
     style: {
       color: A.ink
     }
-  }, a.who), " ", a.what), /*#__PURE__*/React.createElement("div", {
+  }, a.who), " ", a.what), a.where && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11.5,
       color: A.muted,
@@ -510,49 +579,70 @@ const AdminDashboard = ({
       paddingTop: 4
     }
   }, a.ago)))), /*#__PURE__*/React.createElement(Card, {
-    header: "کارهای امروز",
+    header: "دسترسی سریع",
     padding: 6
-  }, todos.map((t, i) => /*#__PURE__*/React.createElement("div", {
+  }, [{
+    t: 'مدیریت مقاله‌های بلاگ',
+    icon: 'page',
+    page: 'blog-posts',
+    tone: 'blue'
+  }, {
+    t: 'پاسخ به تیکت‌های پشتیبانی',
+    icon: 'help',
+    page: 'support',
+    tone: 'amber'
+  }, {
+    t: 'مدیریت دانلودها',
+    icon: 'download',
+    page: 'downloads',
+    tone: 'green'
+  }, {
+    t: 'تنظیمات تغییرات نسخه',
+    icon: 'spark',
+    page: 'changelog',
+    tone: 'purple'
+  }].map((item, i, arr) => /*#__PURE__*/React.createElement("div", {
     key: i,
     style: {
       display: 'flex',
-      alignItems: 'flex-start',
+      alignItems: 'center',
       gap: 12,
       padding: '12px 14px',
-      borderBottom: i === todos.length - 1 ? 'none' : `1px solid ${A.line2}`
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      width: 18,
-      height: 18,
-      borderRadius: 6,
-      marginTop: 1,
-      border: `1.7px solid ${A.line}`,
-      background: '#fff',
-      flexShrink: 0,
-      cursor: 'pointer'
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
+      cursor: 'pointer',
+      borderBottom: i === arr.length - 1 ? 'none' : `1px solid ${A.line2}`,
+      borderRadius: 10
+    },
+    onClick: () => go(item.page)
   }, /*#__PURE__*/React.createElement("div", {
     style: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      flexShrink: 0,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: toneBackground[item.tone] || A.blueSft,
+      color: toneMap[item.tone] || A.blue
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: item.icon,
+    size: 18
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
       fontSize: 13,
       fontWeight: 700,
-      color: A.ink,
-      letterSpacing: '-0.01em'
+      color: A.ink
     }
-  }, t.t), /*#__PURE__*/React.createElement("div", {
+  }, item.t), /*#__PURE__*/React.createElement(AI, {
+    n: "arrow",
+    size: 14,
+    color: A.muted,
     style: {
-      fontSize: 11.5,
-      color: A.muted,
-      marginTop: 2
+      transform: 'rotate(180deg)'
     }
-  }, t.who)), /*#__PURE__*/React.createElement(Pill, {
-    tone: t.tone
-  }, t.due))))), /*#__PURE__*/React.createElement("div", {
+  }))))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isMobile || isTablet ? '1fr' : '1.4fr 1fr',
@@ -565,7 +655,60 @@ const AdminDashboard = ({
       style: linkBtn()
     }, "مدیریت بلاگ"),
     padding: 0
-  }, SEED.posts.filter(p => p.status === 'منتشر شده').sort((a, b) => b.views - a.views).slice(0, 5).map((p, i, arr) => /*#__PURE__*/React.createElement("div", {
+  }, loading ? [1, 2, 3, 4, 5].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: 'flex',
+      gap: 14,
+      padding: '14px 20px',
+      borderBottom: `1px solid ${A.line2}`
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: 28,
+    h: 28,
+    r: 8,
+    style: {
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: "80%",
+    h: 13,
+    mb: 6
+  }), /*#__PURE__*/React.createElement(AdminBone, {
+    w: "40%",
+    h: 10
+  })), /*#__PURE__*/React.createElement(AdminBone, {
+    w: 40,
+    h: 20
+  }))) : (data?.topPosts || []).length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '28px 20px',
+      textAlign: 'center',
+      color: A.muted,
+      fontSize: 13
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "page",
+    size: 28,
+    color: A.faint
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, "هنوز مقاله‌ای منتشر نشده"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    kind: "primary",
+    icon: "plus",
+    size: "sm",
+    onClick: () => go('blog-editor')
+  }, "اولین مقاله"))) : (data?.topPosts || []).map((p, i, arr) => /*#__PURE__*/React.createElement("div", {
     key: p.id,
     style: {
       display: 'flex',
@@ -622,104 +765,132 @@ const AdminDashboard = ({
       fontWeight: 800,
       color: A.ink
     }
-  }, p.views.toLocaleString('fa-IR')), /*#__PURE__*/React.createElement("div", {
+  }, fmtNum(p.views)), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 10.5,
       color: A.muted
     }
   }, "بازدید"))))), /*#__PURE__*/React.createElement(Card, {
-    header: "دانلود اپ — ۷ روز اخیر",
+    header: "دانلود اپ — مجموع",
     padding: 20
-  }, [{
-    id: 'and',
-    label: 'اندروید',
-    icon: 'andro',
-    val: 1240,
-    color: '#3DDC84'
-  }, {
-    id: 'win',
-    label: 'ویندوز',
-    icon: 'win',
-    val: 410,
-    color: '#00A4EF'
-  }, {
-    id: 'ios',
-    label: 'iOS (وب)',
-    icon: 'apple',
-    val: 192,
-    color: '#000'
-  }].map(p => /*#__PURE__*/React.createElement("div", {
-    key: p.id,
+  }, loading ? [1, 2, 3].map(i => /*#__PURE__*/React.createElement("div", {
+    key: i,
     style: {
       display: 'flex',
-      alignItems: 'center',
       gap: 14,
-      marginBottom: 16,
-      lastChild: {
-        marginBottom: 0
-      }
+      marginBottom: 18
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: 38,
+    h: 38,
+    r: 10,
     style: {
-      width: 38,
-      height: 38,
-      borderRadius: 10,
-      background: A.bg,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
       flexShrink: 0
     }
-  }, /*#__PURE__*/React.createElement(AI, {
-    n: p.icon,
-    size: 22
-  })), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: A.ink
-    }
-  }, p.label), /*#__PURE__*/React.createElement("span", {
-    className: "num",
-    style: {
-      fontSize: 13,
-      fontWeight: 800,
-      color: A.ink
-    }
-  }, p.val.toLocaleString('fa-IR'))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: 6,
-      borderRadius: 999,
-      background: A.line2
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: `${p.val / 1240 * 100}%`,
-      height: '100%',
-      background: p.color,
-      borderRadius: 999
-    }
-  }))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement(Btn, {
-    full: true,
-    kind: "outline",
-    icon: "download",
-    onClick: () => go('downloads')
-  }, "مدیریت دانلودها")))));
+  }, /*#__PURE__*/React.createElement(AdminBone, {
+    w: "100%",
+    h: 10,
+    mb: 8
+  }), /*#__PURE__*/React.createElement(AdminBone, {
+    w: "100%",
+    h: 6,
+    r: 999
+  })))) : (() => {
+    const pd = data?.platformDownloads || {};
+    const platforms = [{
+      id: 'android',
+      label: 'اندروید',
+      icon: 'andro',
+      color: '#3DDC84',
+      val: pd['android'] || pd['اندروید'] || 0
+    }, {
+      id: 'windows',
+      label: 'ویندوز',
+      icon: 'win',
+      color: '#00A4EF',
+      val: pd['windows'] || pd['ویندوز'] || 0
+    }, {
+      id: 'ios',
+      label: 'iOS (وب)',
+      icon: 'apple',
+      color: '#000',
+      val: pd['ios'] || pd['iOS'] || 0
+    }];
+    const maxVal = Math.max(...platforms.map(p => p.val), 1);
+    return /*#__PURE__*/React.createElement(React.Fragment, null, platforms.map(p => /*#__PURE__*/React.createElement("div", {
+      key: p.id,
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        marginBottom: 16
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 38,
+        height: 38,
+        borderRadius: 10,
+        background: A.bg,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement(AI, {
+      n: p.icon,
+      size: 22
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 6
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 13,
+        fontWeight: 700,
+        color: A.ink
+      }
+    }, p.label), /*#__PURE__*/React.createElement("span", {
+      className: "num",
+      style: {
+        fontSize: 13,
+        fontWeight: 800,
+        color: A.ink
+      }
+    }, fmtNum(p.val))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 6,
+        borderRadius: 999,
+        background: A.line2
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${p.val / maxVal * 100}%`,
+        height: '100%',
+        background: p.color,
+        borderRadius: 999
+      }
+    }))))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 8
+      }
+    }, /*#__PURE__*/React.createElement(Btn, {
+      full: true,
+      kind: "outline",
+      icon: "download",
+      onClick: () => go('downloads')
+    }, "مدیریت دانلودها")));
+  })())));
 };
 function linkBtn() {
   return {

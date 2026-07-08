@@ -925,21 +925,21 @@ const Topbar = ({
   }, faNum(totalNotif > 9 ? 9 : totalNotif), totalNotif > 9 ? '+' : '')), notifOpen && /*#__PURE__*/React.createElement(NotifDropdown, {
     go: go,
     onClose: () => setNotifOpen(false)
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 10,
-      padding: '4px 4px 4px 10px',
-      borderRadius: 999,
-      border: `1px solid ${A.line}`,
-      cursor: 'pointer'
-    }
-  }, (() => {
-    const adminUser = window.SEED && window.SEED.currentAdmin;
-    const adminName = adminUser && adminUser.name || 'مدیر سیستم';
-    const adminRole = adminUser && adminUser.role || 'ادمین';
-    return /*#__PURE__*/React.createElement(React.Fragment, null, !isMobile && /*#__PURE__*/React.createElement("div", {
+  })), (() => {
+    const adminUser = window.SEED?.currentAdmin;
+    const adminName = adminUser?.name || 'مدیر سیستم';
+    const adminRole = adminUser?.role || 'ادمین';
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '4px 4px 4px 10px',
+        borderRadius: 999,
+        border: `1px solid ${A.line}`,
+        cursor: 'pointer'
+      }
+    }, !isMobile && /*#__PURE__*/React.createElement("div", {
       style: {
         textAlign: 'end'
       }
@@ -958,7 +958,7 @@ const Topbar = ({
       name: adminName,
       size: 30
     }));
-  })()), /*#__PURE__*/React.createElement("button", {
+  })(), /*#__PURE__*/React.createElement("button", {
     title: "خروج از پنل",
     onClick: async () => {
       if (!window.confirm('آیا می‌خواهید از پنل مدیریت خارج شوید؟')) return;

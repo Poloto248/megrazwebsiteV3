@@ -7,6 +7,67 @@ const VarBMobile = () => {
   const [openFaq, setOpenFaq] = React.useState(0);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [androidOpen, setAndroidOpen] = React.useState(false);
+  const lang = useMegrazLang();
+  React.useEffect(() => {
+    const id = 'cpm-credit-styles';
+    if (document.getElementById(id)) return;
+    const s = document.createElement('style');
+    s.id = id;
+    s.textContent = `
+      @keyframes cpm-heartbeat {
+        0%,100% { transform: scale(1); }
+        14%      { transform: scale(1.45); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.25); }
+        56%      { transform: scale(1); }
+      }
+      @keyframes cpm-pulse-glow {
+        0%,100% { text-shadow: 0 0 0px rgba(255,77,109,0); }
+        50%     { text-shadow: 0 0 8px rgba(255,77,109,.65); }
+      }
+      .cpm-credit-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: rgba(255,255,255,.45);
+        font-size: 12px;
+        border-radius: 20px;
+        padding: 3px 10px 3px 8px;
+        transition: color .3s, background .3s, box-shadow .3s, letter-spacing .3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cpm-credit-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255,77,109,.12) 50%, transparent 70%);
+        transform: translateX(-100%);
+        transition: transform .6s ease;
+      }
+      .cpm-credit-link:hover::before { transform: translateX(100%); }
+      .cpm-credit-link:hover {
+        color: rgba(255,255,255,.92);
+        background: rgba(255,77,109,.1);
+        box-shadow: 0 0 0 1px rgba(255,77,109,.25);
+        letter-spacing: .4px;
+      }
+      .cpm-credit-heart {
+        display: inline-block;
+        color: #ff4d6d;
+        font-style: normal;
+        line-height: 1;
+        animation: cpm-heartbeat 2.4s ease-in-out infinite, cpm-pulse-glow 2.4s ease-in-out infinite;
+        transition: transform .2s;
+        will-change: transform;
+      }
+      .cpm-credit-link:hover .cpm-credit-heart {
+        animation: cpm-heartbeat .7s ease-in-out infinite, cpm-pulse-glow .7s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(s);
+  }, []);
   const seed = window.SEED || {};
   const hero = seed.hero || {
     title: 'خیاطی‌ت رو با مگراز مدیریت کن.',
@@ -91,7 +152,9 @@ const VarBMobile = () => {
   // Phone frame sized to viewport so it never overflows on small screens.
   const phoneW = isTablet ? 300 : Math.min(264, (typeof window !== 'undefined' ? window.innerWidth : 360) - 80);
   const phoneH = Math.round(phoneW * (538 / 264));
-  const NAV = [['امکانات', '/#features'], ['بلاگ', '/blog'], ['درباره ما', '/about'], ['پشتیبانی', '/support'], ['تماس با ما', '/contact']];
+
+  // Use the shared SITE_NAV for consistent translation
+  const NAV = SITE_NAV;
   const wrap = {
     maxWidth: isWideTablet ? 960 : isTablet ? 720 : 520,
     margin: '0 auto',
@@ -102,7 +165,7 @@ const VarBMobile = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: window.getLangDir(lang),
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -144,7 +207,7 @@ const VarBMobile = () => {
       padding: '9px 16px',
       borderRadius: 999
     }
-  }, "دانلود"), /*#__PURE__*/React.createElement("button", {
+  }, window.t('header.download_short')), /*#__PURE__*/React.createElement("button", {
     onClick: () => setMenuOpen(o => !o),
     "aria-label": "منو",
     style: {
@@ -202,9 +265,9 @@ const VarBMobile = () => {
       gap: 2,
       paddingTop: 8
     }
-  }, NAV.map(([t, href]) => /*#__PURE__*/React.createElement("a", {
-    key: t,
-    href: href,
+  }, NAV.map(n => /*#__PURE__*/React.createElement("a", {
+    key: n.key,
+    href: n.href,
     onClick: () => setMenuOpen(false),
     className: "mg-nav-link",
     style: {
@@ -215,7 +278,7 @@ const VarBMobile = () => {
       fontSize: 15,
       fontWeight: 600
     }
-  }, t))), /*#__PURE__*/React.createElement("div", {
+  }, window.t(n.tKey)))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 10,
@@ -243,7 +306,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "login",
     size: 16
-  }), " ورود به پنل"), /*#__PURE__*/React.createElement("div", {
+  }), " ", window.t('header.login')), /*#__PURE__*/React.createElement("div", {
     style: {
       flexShrink: 0
     }
@@ -1703,9 +1766,22 @@ const VarBMobile = () => {
       style: {
         marginTop: 24,
         fontSize: 12,
-        opacity: .8
+        opacity: .8,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8
       }
-    }, "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.")));
+    }, /*#__PURE__*/React.createElement("span", null, footerSettings.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است."), lang === 'fa' && footerSettings.credit_show !== false && (footerSettings.credit_text || "شرکت چابک پرداز میران") && /*#__PURE__*/React.createElement("a", {
+      href: footerSettings.credit_link || "https://cpmiran.ir",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "cpm-credit-link",
+      style: {
+        alignSelf: 'flex-start'
+      }
+    }, /*#__PURE__*/React.createElement("em", {
+      className: "cpm-credit-heart"
+    }, "♥"), footerSettings.credit_text || "شرکت چابک پرداز میران"))));
   })());
 };
 window.VarBMobile = VarBMobile;

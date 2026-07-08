@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مقاله | بلاگ مگراز — نرم‌افزار مدیریت خیاطی</title>
+<meta name="description" content="مقالات آموزشی مگراز درباره مدیریت خیاطی، ثبت سفارش، فروش و بازاریابی کارگاه. راهنمای عملی برای خیاط‌ها." />
+<meta name="keywords" content="مقاله مگراز, آموزش خیاطی, بلاگ مگراز, مدیریت کارگاه خیاطی, نرم افزار خیاطی" />
+<meta name="robots" content="index, follow" />
+<meta name="author" content="مگراز" />
+<meta name="application-name" content="مگراز" />
+<meta name="theme-color" content="#2F6BFF" />
+<link rel="canonical" href="https://megraz.com/blog" />
+<link rel="icon" href="/assets/logo-mark.png" type="image/png" />
+<link rel="apple-touch-icon" href="/assets/logo-mark.png" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://megraz.com/blog" />
+<meta property="og:title" content="مقاله | بلاگ مگراز — نرم‌افزار مدیریت خیاطی" />
+<meta property="og:description" content="مقالات آموزشی مگراز درباره مدیریت خیاطی، ثبت سفارش، فروش و بازاریابی کارگاه." />
+<meta property="og:image" content="https://megraz.com/assets/app-home.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="مگراز" />
+<meta property="og:locale" content="fa_IR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="مقاله | بلاگ مگراز — نرم‌افزار مدیریت خیاطی" />
+<meta name="twitter:description" content="مقالات آموزشی مگراز درباره مدیریت خیاطی، ثبت سفارش، فروش و بازاریابی کارگاه." />
+<meta name="twitter:image" content="https://megraz.com/assets/app-home.jpg" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://megraz.com/#organization",
+      "name": "مگراز",
+      "url": "https://megraz.com",
+      "logo": {"@type": "ImageObject", "url": "https://megraz.com/assets/logo-mark.png"},
+      "description": "نرم‌افزار مدیریت خیاطی برای کارگاه‌ها و آتلیه‌های ایران"
+    },
+    {
+      "@type": "Article",
+      "inLanguage": "fa",
+      "author": {"@id": "https://megraz.com/#organization"},
+      "publisher": {"@id": "https://megraz.com/#organization"},
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "خانه", "item": "https://megraz.com"},
+          {"@type": "ListItem", "position": 2, "name": "بلاگ", "item": "https://megraz.com/blog"}
+        ]
+      }
+    }
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; font-family: "Estedad", "Vazirmatn", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  a { text-decoration: none; }
+  body { overflow-x: hidden; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+<div id="root">
+  <div id="boot-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;">
+    <div style="width:46px;height:46px;border-radius:50%;border:4px solid #E6ECF5;border-top-color:#2F6BFF;animation:boot-spin .8s linear infinite;"></div>
+    <div style="font-size:15px;font-weight:700;color:#0B1020;">در حال بارگذاری مقاله…</div>
+  </div>
+</div>
+<style>@keyframes boot-spin{to{transform:rotate(360deg)}}</style>
+
+<script src="shared.js"></script>
+<script src="screens.js"></script>
+<script src="blog-data.js"></script>
+<script src="site-chrome.js"></script>
+<script src="page-article.js"></script>
+
+<script>
+try {
+  var root = ReactDOM.createRoot(document.getElementById('root'));
+  
+  fetch('/api/data').then(function(r){return r.json();}).then(function(data){
+    window.SEED = data;
+    root.render(React.createElement(ArticlePage, null));
+  }).catch(function(e){
+    console.error('Failed to load صفحه مقاله:', e);
+    root.render(React.createElement(ArticlePage, null));
+  });
+} catch(e) {
+  document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e&&e.message?e.message:e) + '</div>';
+  console.error(e);
+}
+</script>
+</body>
+</html>

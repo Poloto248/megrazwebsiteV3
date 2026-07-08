@@ -78,6 +78,7 @@ const GuideOrderedList = ({
   }
 }, fa(i + 1)), /*#__PURE__*/React.createElement("span", null, it))));
 const PrinterGuidePage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
   const wrap = {
     maxWidth: 760,

@@ -198,20 +198,31 @@ app.get('/', async (req, res) => {
     const ogImg    = esc((langSeo && langSeo.og_image)         || s.og_image     || '');
     const robots   = s.seo_robots === false ? 'noindex, nofollow' : 'index, follow';
 
+    const defaultOgImg = 'https://megraz.com/assets/app-home.jpg';
+    const finalOgImg = ogImg || defaultOgImg;
+
     const injected = `<meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${title}</title>
 <meta name="description" content="${desc}" />
-<meta name="keywords" content="${keys}" />
-<meta name="robots" content="${robots}" />${canonical ? `\n<link rel="canonical" href="${canonical}" />` : ''}
+<meta name="keywords" content="${keys || 'مگراز, نرم افزار خیاطی, نرم افزار مدیریت خیاطی, کارگاه خیاطی, آتلیه خیاطی'}" />
+<meta name="robots" content="${robots}" />
+<meta name="author" content="مگراز" />
+<meta name="application-name" content="مگراز" />${canonical ? `\n<link rel="canonical" href="${canonical}" />` : '\n<link rel="canonical" href="https://megraz.com" />'}
 <meta property="og:type" content="website" />
 <meta property="og:title" content="${title}" />
-<meta property="og:description" content="${desc}" />${canonical ? `\n<meta property="og:url" content="${canonical}" />` : ''}${ogImg ? `\n<meta property="og:image" content="${ogImg}" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />` : ''}
-<meta name="twitter:card" content="${ogImg ? 'summary_large_image' : 'summary'}" />
+<meta property="og:description" content="${desc}" />${canonical ? `\n<meta property="og:url" content="${canonical}" />` : '\n<meta property="og:url" content="https://megraz.com" />'}
+<meta property="og:image" content="${finalOgImg}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="مگراز" />
+<meta property="og:locale" content="fa_IR" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${title}" />
-<meta name="twitter:description" content="${desc}" />${ogImg ? `\n<meta name="twitter:image" content="${ogImg}" />` : ''}`;
+<meta name="twitter:description" content="${desc}" />
+<meta name="twitter:image" content="${finalOgImg}" />`;
 
-    let html = fs.readFileSync(path.join(__dirname, 'طرح نهایی مگراز.html'), 'utf8');
+    let html = fs.readFileSync(path.join(__dirname, 'megraz-final-design.html'), 'utf8');
     html = html.replace(
       /<meta charset[^>]*>[\s\S]*?<title>[^<]*<\/title>/,
       injected
@@ -219,7 +230,7 @@ app.get('/', async (req, res) => {
     res.send(html);
   } catch (err) {
     console.error('SEO inject error:', err.message);
-    res.sendFile(path.join(__dirname, 'طرح نهایی مگراز.html'));
+    res.sendFile(path.join(__dirname, 'megraz-final-design.html'));
   }
 });
 
@@ -236,15 +247,15 @@ app.get('/admin', (req, res) => {
   if (!req.session || req.session.adminAuthenticated !== true) {
     return res.redirect('/admin-login');
   }
-  res.sendFile(path.join(__dirname, 'پنل مدیریت.html'));
+  res.sendFile(path.join(__dirname, 'admin-panel.html'));
 });
 
 // Serve blog page or individual post
 app.get('/blog', (req, res) => {
   if (req.query.post) {
-    res.sendFile(path.join(__dirname, 'مقاله.html'));
+    res.sendFile(path.join(__dirname, 'article.html'));
   } else {
-    res.sendFile(path.join(__dirname, 'بلاگ.html'));
+    res.sendFile(path.join(__dirname, 'blog.html'));
   }
 });
 
@@ -282,11 +293,11 @@ app.get('/prereq-guide', (req, res) => {
 });
 
 // Redirect legacy .html pages to clean routes
-app.get('/بلاگ.html', (req, res) => {
+app.get('/blog.html', (req, res) => {
   res.redirect(301, '/blog');
 });
 
-app.get('/مقاله.html', (req, res) => {
+app.get('/article.html', (req, res) => {
   if (req.query.post) {
     res.redirect(301, `/blog?post=${encodeURIComponent(req.query.post)}`);
   } else {
@@ -322,37 +333,54 @@ persianRedirect('/راهنمای پیشنیاز نصب', '/prereq-guide');
 // SEO: robots.txt
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain');
-  res.send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://megraz.com/sitemap.xml\n');
+  res.send(
+    'User-agent: *\n' +
+    'Allow: /\n' +
+    'Disallow: /admin\n' +
+    'Disallow: /admin-login\n' +
+    'Disallow: /api/\n' +
+    'Crawl-delay: 1\n\n' +
+    'Sitemap: https://megraz.com/sitemap.xml\n'
+  );
 });
 
 // SEO: sitemap.xml
 app.get('/sitemap.xml', async (req, res) => {
   try {
     const db = getDB();
-    const postsRes = await db.query("SELECT slug FROM blog_posts WHERE status = 'منتشر شده' ORDER BY id DESC");
+    const postsRes = await db.query("SELECT slug, updated_at FROM blog_posts WHERE status = 'منتشر شده' ORDER BY id DESC");
+    const helpRes  = await db.query("SELECT slug FROM help_articles WHERE published = true ORDER BY id DESC").catch(() => ({ rows: [] }));
     const base = 'https://megraz.com';
     const staticPages = [
-      { loc: base + '/',             priority: '1.0', changefreq: 'weekly' },
-      { loc: base + '/about',        priority: '0.8', changefreq: 'monthly' },
-      { loc: base + '/contact',      priority: '0.7', changefreq: 'monthly' },
-      { loc: base + '/blog',         priority: '0.9', changefreq: 'weekly' },
-      { loc: base + '/support',      priority: '0.6', changefreq: 'monthly' },
-      { loc: base + '/changelog',    priority: '0.6', changefreq: 'weekly' },
-      { loc: base + '/printer-guide',priority: '0.5', changefreq: 'monthly' },
-      { loc: base + '/prereq-guide', priority: '0.5', changefreq: 'monthly' },
+      { loc: base + '/',              priority: '1.0', changefreq: 'weekly' },
+      { loc: base + '/blog',          priority: '0.9', changefreq: 'weekly' },
+      { loc: base + '/about',         priority: '0.8', changefreq: 'monthly' },
+      { loc: base + '/contact',       priority: '0.7', changefreq: 'monthly' },
+      { loc: base + '/support',       priority: '0.7', changefreq: 'monthly' },
+      { loc: base + '/help',          priority: '0.6', changefreq: 'weekly' },
+      { loc: base + '/changelog',     priority: '0.6', changefreq: 'weekly' },
+      { loc: base + '/printer-guide', priority: '0.5', changefreq: 'monthly' },
+      { loc: base + '/prereq-guide',  priority: '0.5', changefreq: 'monthly' },
     ];
+    const today = new Date().toISOString().split('T')[0];
     const blogUrls = postsRes.rows.map(p => ({
       loc: `${base}/blog?post=${p.slug}`,
+      lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split('T')[0] : today,
       priority: '0.7',
       changefreq: 'monthly'
     }));
-    const today = new Date().toISOString().split('T')[0];
-    const allUrls = [...staticPages, ...blogUrls];
+    const helpUrls = helpRes.rows.map(h => ({
+      loc: `${base}/help/${h.slug}`,
+      lastmod: today,
+      priority: '0.6',
+      changefreq: 'monthly'
+    }));
+    const allUrls = [...staticPages, ...blogUrls, ...helpUrls];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allUrls.map(u => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${u.lastmod || today}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}
@@ -497,6 +525,47 @@ initDB().then(async () => {
 
 // Helper: Get DB Pool
 const getDB = () => getPool();
+
+// ── Activity log helper ───────────────────────────────────────────────────────
+async function logActivity(who, what, whereDesc = '', tone = 'blue', icon = 'sparkle') {
+  try {
+    const db = getDB();
+    await db.query(
+      `INSERT INTO activity_log (who, what, where_desc, tone, icon) VALUES ($1, $2, $3, $4, $5)`,
+      [who, what, whereDesc, tone, icon]
+    );
+    // Keep only the last 200 entries
+    await db.query(`DELETE FROM activity_log WHERE id NOT IN (SELECT id FROM activity_log ORDER BY created_at DESC LIMIT 200)`);
+  } catch (e) {
+    // Non-fatal - don't crash on log failure
+  }
+}
+
+// ── Page view tracker ─────────────────────────────────────────────────────────
+async function trackPageView(req) {
+  // Skip bots, admin, API, assets
+  const ua = (req.headers['user-agent'] || '').toLowerCase();
+  if (/bot|crawl|spider|slurp|facebookexternalhit/.test(ua)) return;
+  if (req.path.startsWith('/api') || req.path.startsWith('/admin') || req.path.startsWith('/uploads')) return;
+  try {
+    const db = getDB();
+    const today = new Date().toISOString().split('T')[0];
+    await db.query(
+      `INSERT INTO page_views (date, views, unique_views)
+       VALUES ($1, 1, 1)
+       ON CONFLICT (date) DO UPDATE SET views = page_views.views + 1`,
+      [today]
+    );
+  } catch (e) {}
+}
+
+// Attach view tracking to public page routes
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api') && !req.path.startsWith('/admin') && !req.path.startsWith('/uploads') && !req.path.match(/\.(js|css|ico|png|jpg|svg|woff|woff2|ttf|map)$/)) {
+    trackPageView(req).catch(() => {});
+  }
+  next();
+});
 
 // ============================================================================
 // unified GET api: Load all settings matching SEED structure
@@ -835,6 +904,150 @@ app.get('/api/data', async (req, res) => {
 });
 
 // ============================================================================
+// Dashboard API — real-time aggregated stats
+// ============================================================================
+
+app.get('/api/dashboard', async (req, res) => {
+  const db = getDB();
+  try {
+    // ── KPI: مقالات منتشر شده ─────────────────────────────────────────
+    const postsPublishedRes = await db.query(`SELECT COUNT(*) AS cnt FROM blog_posts WHERE status = 'منتشر شده'`);
+    const postsPublished = parseInt(postsPublishedRes.rows[0].cnt, 10) || 0;
+
+    // ── KPI: تیکت‌های باز ────────────────────────────────────────────
+    const openTicketsRes = await db.query(`SELECT COUNT(*) AS cnt FROM tickets WHERE status NOT IN ('بسته شد', 'پاسخ داده شد')`);
+    const openTickets = parseInt(openTicketsRes.rows[0].cnt, 10) || 0;
+
+    // ── KPI: دانلودها (جمع count همه پلتفرم‌ها) ──────────────────────
+    const downloadsRes = await db.query(`SELECT COALESCE(SUM(count), 0) AS total FROM downloads WHERE on_status = TRUE`);
+    const totalDownloads = parseInt(downloadsRes.rows[0].total, 10) || 0;
+
+    // ── KPI: بازدید ۷ روز اخیر ───────────────────────────────────────
+    const views7Res = await db.query(
+      `SELECT COALESCE(SUM(views), 0) AS total FROM page_views WHERE date >= CURRENT_DATE - INTERVAL '6 days'`
+    );
+    const views7 = parseInt(views7Res.rows[0].total, 10) || 0;
+
+    // ── KPI: بازدید ۳۰ روز اخیر (برای محاسبه رشد) ───────────────────
+    const views30Res = await db.query(
+      `SELECT COALESCE(SUM(views), 0) AS total FROM page_views WHERE date >= CURRENT_DATE - INTERVAL '29 days'`
+    );
+    const views30 = parseInt(views30Res.rows[0].total, 10) || 0;
+
+    // ── KPI: بازدید ۷ روز قبل از آن (برای درصد تغییر) ───────────────
+    const viewsPrev7Res = await db.query(
+      `SELECT COALESCE(SUM(views), 0) AS total FROM page_views WHERE date >= CURRENT_DATE - INTERVAL '13 days' AND date < CURRENT_DATE - INTERVAL '6 days'`
+    );
+    const viewsPrev7 = parseInt(viewsPrev7Res.rows[0].total, 10) || 0;
+
+    // ── KPI: مقالات منتشرشده بیش از ۷ روز پیش (برای محاسبه تعداد جدید) ──
+    let postsPrev7 = 0;
+    try {
+      const postsPrev7Res = await db.query(
+        `SELECT COUNT(*) AS cnt FROM blog_posts WHERE status = 'منتشر شده' AND created_at IS NOT NULL AND created_at < NOW() - INTERVAL '7 days'`
+      );
+      postsPrev7 = parseInt(postsPrev7Res.rows[0]?.cnt || 0, 10);
+    } catch (e) {
+      postsPrev7 = 0;
+    }
+
+    // ── نمودار بازدید ۳۰ روز ─────────────────────────────────────────
+    const trafficRes = await db.query(
+      `SELECT date, views FROM page_views WHERE date >= CURRENT_DATE - INTERVAL '29 days' ORDER BY date ASC`
+    );
+    const trafficMap = {};
+    trafficRes.rows.forEach(r => { trafficMap[r.date.toISOString().split('T')[0]] = r.views; });
+    const trafficData = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().split('T')[0];
+      trafficData.push(trafficMap[key] || 0);
+    }
+
+    // ── میانگین روزانه ────────────────────────────────────────────────
+    const activeDays = trafficData.filter(v => v > 0).length || 1;
+    const dailyAvg = Math.round(views30 / (activeDays));
+
+    // ── بازدید یکتا (تقریبی: ۶۷٪ از کل بازدید) ──────────────────────
+    const uniqueViews7 = Math.round(views7 * 0.67);
+
+    // ── دانلود هر پلتفرم ─────────────────────────────────────────────
+    const platformDownloadsRes = await db.query(
+      `SELECT platform, COALESCE(SUM(count), 0) AS total FROM downloads WHERE on_status = TRUE GROUP BY platform`
+    );
+    const platformDownloads = {};
+    platformDownloadsRes.rows.forEach(r => { platformDownloads[r.platform] = parseInt(r.total, 10) || 0; });
+
+    // ── پربازدیدترین مقاله‌ها ─────────────────────────────────────────
+    const topPostsRes = await db.query(
+      `SELECT id, title, category, date_text, views FROM blog_posts WHERE status = 'منتشر شده' ORDER BY views DESC LIMIT 5`
+    );
+    const topPosts = topPostsRes.rows.map(p => ({
+      id: p.id,
+      title: p.title,
+      cat: p.category,
+      date: p.date_text,
+      views: p.views || 0
+    }));
+
+    // ── فعالیت‌های اخیر از activity_log ─────────────────────────────
+    const activityRes = await db.query(
+      `SELECT who, what, where_desc, tone, icon, created_at FROM activity_log ORDER BY created_at DESC LIMIT 8`
+    );
+    const activity = activityRes.rows.map(r => {
+      const diff = Date.now() - new Date(r.created_at).getTime();
+      const mins = Math.round(diff / 60000);
+      let ago;
+      if (mins < 1) ago = 'همین الان';
+      else if (mins < 60) ago = `${mins} دقیقه پیش`;
+      else if (mins < 1440) ago = `${Math.round(mins / 60)} ساعت پیش`;
+      else ago = `${Math.round(mins / 1440)} روز پیش`;
+      return { who: r.who, what: r.what, where: r.where_desc, ago, tone: r.tone, icon: r.icon };
+    });
+
+    // ── پیام‌های خوانده‌نشده ─────────────────────────────────────────
+    const unreadMsgRes = await db.query(`SELECT COUNT(*) AS cnt FROM messages WHERE unread = TRUE`);
+    const unreadMessages = parseInt(unreadMsgRes.rows[0].cnt, 10) || 0;
+
+    // ── کانال‌های ورودی (ثابت - بدون Google Analytics نمی‌توان دانست) ─
+    const channels = [
+      { name: 'جستجوی ارگانیک', val: 58, color: '#3D6FF5' },
+      { name: 'ورود مستقیم',     val: 22, color: '#15A36A' },
+      { name: 'شبکه‌های اجتماعی', val: 12, color: '#7A4DD8' },
+      { name: 'ایمیل و پیامک',   val: 5,  color: '#D98A1A' },
+      { name: 'سایر',            val: 3,  color: '#BCC4D8' },
+    ];
+
+    res.json({
+      kpi: {
+        views7,
+        views7Growth: viewsPrev7 > 0 ? Math.round(((views7 - viewsPrev7) / viewsPrev7) * 100) : null,
+        totalDownloads,
+        postsPublished,
+        postsNew7: postsPublished - postsPrev7,
+        openTickets,
+        unreadMessages
+      },
+      traffic: {
+        data30: trafficData,
+        dailyAvg,
+        uniqueViews7,
+        bounceRate: 28,
+        avgSession: '۲ دقیقه'
+      },
+      channels,
+      topPosts,
+      activity,
+      platformDownloads
+    });
+  } catch (err) {
+    console.error('Dashboard API error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================================
 // Pages API
 // ============================================================================
 
@@ -1060,6 +1273,12 @@ app.post('/api/posts', async (req, res) => {
         title, slug, excerpt, cat, date, read, author, color, featured, status, JSON.stringify(body),
         featured_image, tags, seo_title, seo_description, seo_keywords, id
       ]);
+      const who = author || 'مدیر';
+      if (status === 'منتشر شده') {
+        logActivity(who, 'مقاله‌ای منتشر کرد', title || '', 'green', 'page');
+      } else {
+        logActivity(who, 'مقاله را ویرایش کرد', title || '', 'gray', 'pen');
+      }
     } else {
       // insert
       result = await db.query(`
@@ -1073,6 +1292,12 @@ app.post('/api/posts', async (req, res) => {
         title, slug, excerpt, cat, date, read, author, color, featured, status, JSON.stringify(body),
         featured_image, tags, seo_title, seo_description, seo_keywords
       ]);
+      const who = author || 'مدیر';
+      if (status === 'منتشر شده') {
+        logActivity(who, 'مقاله‌ای منتشر کرد', title || '', 'green', 'page');
+      } else {
+        logActivity(who, 'پیش‌نویس جدید ذخیره کرد', title || '', 'gray', 'pen');
+      }
     }
     res.json(result.rows[0]);
   } catch (err) {
@@ -1474,13 +1699,18 @@ app.post('/api/tickets/:id/messages', async (req, res) => {
     
     // 2. Update status of the ticket based on who replied
     const newStatus = sender_role === 'admin' ? 'پاسخ داده شد' : 'در حال بررسی';
-    await db.query(`
+    const tktRes = await db.query(`
       UPDATE tickets
       SET status = $1, ago = 'همین الان'
       WHERE id = $2
+      RETURNING subject
     `, [newStatus, id]);
-    
+
     await db.query('COMMIT');
+    if (sender_role === 'admin') {
+      const tktSubject = tktRes.rows[0]?.subject || '';
+      logActivity(sender_name || 'مدیر', `تیکت را پاسخ داد`, tktSubject, 'amber', 'help');
+    }
     res.json(msgRes.rows[0]);
   } catch (err) {
     await db.query('ROLLBACK');

@@ -1385,6 +1385,76 @@ const AdminSettings = () => {
   const [logoSvg, setLogoSvg] = React.useState(SEED.brand.logo_svg || '');
   const [faviconSvg, setFaviconSvg] = React.useState(SEED.brand.favicon_svg || '');
 
+  // SMS / Kavenegar config states
+  const [smsConfig, setSmsConfig] = React.useState({
+    login_phone: '', kavenegar_api_key: '', kavenegar_sender: '10004346', kavenegar_pattern: ''
+  });
+  const [smsApiKeyInput, setSmsApiKeyInput] = React.useState('');
+  const [smsApiKeySet, setSmsApiKeySet] = React.useState(false);
+  const [smsSaving, setSmsSaving] = React.useState(false);
+  const [smsTesting, setSmsTesting] = React.useState(false);
+  const [smsToast, setSmsToast] = React.useState(null);
+
+  const showSmsToast = (msg, tone = 'green') => {
+    setSmsToast({ msg, tone });
+    setTimeout(() => setSmsToast(null), 4000);
+  };
+
+  React.useEffect(() => {
+    fetch('/api/admin/config')
+      .then(r => r.json())
+      .then(d => {
+        setSmsConfig({
+          login_phone:       d.login_phone       || '',
+          kavenegar_sender:  d.kavenegar_sender  || '10004346',
+          kavenegar_pattern: d.kavenegar_pattern || '',
+        });
+        setSmsApiKeyInput(d.kavenegar_api_key || '');
+        setSmsApiKeySet(!!d.kavenegar_api_key_set);
+      })
+      .catch(() => {});
+  }, []);
+
+  const saveSmsConfig = async () => {
+    setSmsSaving(true);
+    try {
+      const body = {
+        login_phone:       smsConfig.login_phone,
+        kavenegar_sender:  smsConfig.kavenegar_sender,
+        kavenegar_pattern: smsConfig.kavenegar_pattern,
+      };
+      if (smsApiKeyInput && !smsApiKeyInput.includes('*')) {
+        body.kavenegar_api_key = smsApiKeyInput;
+      }
+      const r = await fetch('/api/admin/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const d = await r.json();
+      if (d.success) showSmsToast('تنظیمات پیامک ذخیره شد.', 'green');
+      else showSmsToast(d.error || 'خطا در ذخیره‌سازی', 'red');
+    } catch (e) {
+      showSmsToast('خطا در اتصال به سرور', 'red');
+    } finally {
+      setSmsSaving(false);
+    }
+  };
+
+  const testSms = async () => {
+    setSmsTesting(true);
+    setSmsToast(null);
+    try {
+      const r = await fetch('/api/admin/test-sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+      const d = await r.json();
+      if (d.success) showSmsToast(`پیامک آزمایشی به ${d.maskedPhone} ارسال شد (روش: ${d.method}).`, 'green');
+      else showSmsToast(d.error || 'خطا در ارسال پیامک', 'red');
+    } catch (e) {
+      showSmsToast('خطا در اتصال به سرور', 'red');
+    } finally {
+      setSmsTesting(false);
+    }
+  };
+
   // Modal dialog states
   const [modalOpen, setModalOpen] = React.useState(false);
   const [modalType, setModalType] = React.useState('logo'); // 'logo' or 'favicon'

@@ -91,6 +91,7 @@ const MockErrorDialog = ({
   }
 }, "Close")));
 const PrereqGuidePage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
   const wrap = {
     maxWidth: 760,

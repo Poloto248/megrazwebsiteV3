@@ -420,6 +420,7 @@ async function initDB() {
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_title VARCHAR(255)");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_description TEXT");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_keywords VARCHAR(255)");
+    await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()");
     await pool.query("ALTER TABLE downloads ADD COLUMN IF NOT EXISTS url_arm32 TEXT");
 
     // Ensure check constraints and foreign keys exist for relational integrity
@@ -596,6 +597,29 @@ async function initDB() {
       subjects: ["مشاوره و خرید", "درخواست وب‌سایت اختصاصی", "پشتیبانی فنی", "همکاری و نمایندگی", "سایر"]
     });
     await pool.query("UPDATE settings SET contact_form = $1 WHERE contact_form IS NULL", [defaultContactForm]);
+
+    // ── Analytics & Activity tables ──────────────────────────────────────────
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS page_views (
+        date DATE PRIMARY KEY,
+        views INT DEFAULT 0,
+        unique_views INT DEFAULT 0
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS activity_log (
+        id SERIAL PRIMARY KEY,
+        who VARCHAR(100) NOT NULL,
+        what VARCHAR(255) NOT NULL,
+        where_desc VARCHAR(255) DEFAULT '',
+        tone VARCHAR(20) DEFAULT 'blue',
+        icon VARCHAR(30) DEFAULT 'sparkle',
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+    await pool.query("CREATE INDEX IF NOT EXISTS idx_activity_log_created_at ON activity_log(created_at DESC)");
+
   } catch (err) {
     console.error("Error setting up database tables:", err.message, err.position || err.stack || err);
   }

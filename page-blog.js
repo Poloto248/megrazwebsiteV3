@@ -1,11 +1,22 @@
 // BLOG LISTING PAGE — responsive grid of articles with category filter.
 
+// Map static Persian category names to translation keys
+const BLOG_CAT_KEY_MAP = {
+  'همه': 'blog.filter.all',
+  'مدیریت کارگاه': 'blog.cat.workshop',
+  'فروش و بازاریابی': 'blog.cat.sales',
+  'آموزش نرم‌افزار': 'blog.cat.software',
+  'حسابداری': 'blog.cat.accounting'
+};
 const BlogCard = ({
   post,
   isMobile,
   large
 }) => {
   const imageUrl = post.featured_image ? post.featured_image.startsWith('/') || post.featured_image.startsWith('http') ? post.featured_image : `/uploads/${post.featured_image}` : '';
+  const catRaw = post.category || post.cat;
+  const catKey = BLOG_CAT_KEY_MAP[catRaw];
+  const catLabel = catKey ? window.t(catKey) : catRaw;
   return /*#__PURE__*/React.createElement("a", {
     href: `/blog?post=${post.slug}`,
     className: "mg-blog-card",
@@ -41,7 +52,7 @@ const BlogCard = ({
       padding: '5px 12px',
       borderRadius: 999
     }
-  }, post.category || post.cat), !imageUrl && /*#__PURE__*/React.createElement("svg", {
+  }, catLabel), !imageUrl && /*#__PURE__*/React.createElement("svg", {
     style: {
       position: 'absolute',
       bottom: -10,
@@ -117,7 +128,9 @@ const BlogCard = ({
   }), " ", post.read || post.read_time))));
 };
 const BlogListPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
 
   // 1. Initialize category state from URL query parameter if present
   const [cat, setCat] = React.useState(() => {
@@ -188,7 +201,7 @@ const BlogListPage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -196,9 +209,9 @@ const BlogListPage = () => {
   }, /*#__PURE__*/React.createElement(SiteHeader, {
     active: "blog"
   }), /*#__PURE__*/React.createElement(PageHero, {
-    eyebrow: "بلاگ مگراز",
-    title: "مقاله‌ها و راهنماها برای رشد کارگاه شما",
-    subtitle: "هر هفته نکته‌های کاربردی درباره‌ی مدیریت، فروش و حسابداری کارگاه خیاطی منتشر می‌کنیم.",
+    eyebrow: window.t('blog.eyebrow'),
+    title: window.t('blog.hero.title'),
+    subtitle: window.t('blog.hero.subtitle'),
     isMobile: isMobile
   }), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -213,24 +226,28 @@ const BlogListPage = () => {
       justifyContent: isMobile ? 'flex-start' : 'center',
       overflowX: isMobile ? 'auto' : 'visible'
     }
-  }, categoriesList.map(c => /*#__PURE__*/React.createElement("button", {
-    key: c,
-    onClick: () => setCat(c),
-    className: cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn',
-    style: {
-      padding: '9px 16px',
-      borderRadius: 999,
-      fontSize: 13.5,
-      fontWeight: 700,
-      cursor: 'pointer',
-      border: `1px solid ${cat === c ? BRAND.ink : BRAND.line}`,
-      background: cat === c ? BRAND.ink : '#fff',
-      color: cat === c ? '#fff' : BRAND.ink2,
-      fontFamily: 'inherit',
-      whiteSpace: 'nowrap',
-      flexShrink: 0
-    }
-  }, c)))), featured && /*#__PURE__*/React.createElement("div", {
+  }, categoriesList.map(c => {
+    const transKey = BLOG_CAT_KEY_MAP[c];
+    const label = transKey ? window.t(transKey) : c;
+    return /*#__PURE__*/React.createElement("button", {
+      key: c,
+      onClick: () => setCat(c),
+      className: cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn',
+      style: {
+        padding: '9px 16px',
+        borderRadius: 999,
+        fontSize: 13.5,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: `1px solid ${cat === c ? BRAND.ink : BRAND.line}`,
+        background: cat === c ? BRAND.ink : '#fff',
+        color: cat === c ? '#fff' : BRAND.ink2,
+        fontFamily: 'inherit',
+        whiteSpace: 'nowrap',
+        flexShrink: 0
+      }
+    }, label);
+  }))), featured && /*#__PURE__*/React.createElement("div", {
     style: {
       ...wrap,
       paddingTop: isMobile ? 24 : 40
@@ -282,21 +299,21 @@ const BlogListPage = () => {
       letterSpacing: '-0.03em',
       margin: 0
     }
-  }, "تازه‌ترین مقاله‌ها را دریافت کنید"), /*#__PURE__*/React.createElement("p", {
+  }, window.t('blog.newsletter.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14.5,
       color: BRAND.muted,
       margin: '8px 0 0',
       lineHeight: 1.7
     }
-  }, "ایمیل‌تان را وارد کنید تا هر مقاله‌ی تازه را برایتان بفرستیم.")), /*#__PURE__*/React.createElement("div", {
+  }, window.t('blog.newsletter.sub'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 10,
       flexShrink: 0
     }
   }, /*#__PURE__*/React.createElement("input", {
-    placeholder: "ایمیل شما",
+    placeholder: window.t('blog.newsletter.placeholder'),
     style: {
       flex: 1,
       minWidth: isMobile ? 0 : 220,
@@ -323,7 +340,7 @@ const BlogListPage = () => {
       cursor: 'pointer',
       whiteSpace: 'nowrap'
     }
-  }, "عضویت")))), /*#__PURE__*/React.createElement(SiteFooter, null));
+  }, window.t('blog.newsletter.btn'))))), /*#__PURE__*/React.createElement(SiteFooter, null));
 };
 Object.assign(window, {
   BlogListPage,

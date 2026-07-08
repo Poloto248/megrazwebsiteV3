@@ -319,6 +319,7 @@ const Breadcrumb = ({
 
 // ----- Main Page ------------------------------------------------------------
 const HelpArticlePage = () => {
+  const uiLang = useMegrazLang();
   const isMobile = useIsMobileSite();
   const wrap = {
     maxWidth: 1100,

@@ -1,4 +1,4 @@
-// Homepage App — extracted from inline script in طرح نهایی مگراز.html
+// Homepage App — extracted from inline script in megraz-final-design.html
 const MOBILE_BP = 1024;
 const useIsMobile = () => {
   const get = () => window.innerWidth < MOBILE_BP;

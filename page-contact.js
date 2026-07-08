@@ -1,7 +1,9 @@
 // CONTACT PAGE — contact methods + form. Responsive.
 
 const ContactPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const [sent, setSent] = React.useState(false);
   const wrap = {
     maxWidth: 1100,
@@ -19,7 +21,7 @@ const ContactPage = () => {
     color: BRAND.ink,
     boxSizing: 'border-box'
   };
-  const label = {
+  const labelStyle = {
     display: 'block',
     fontSize: 13.5,
     fontWeight: 700,
@@ -31,7 +33,7 @@ const ContactPage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -39,9 +41,9 @@ const ContactPage = () => {
   }, /*#__PURE__*/React.createElement(SiteHeader, {
     active: "contact"
   }), /*#__PURE__*/React.createElement(PageHero, {
-    eyebrow: "تماس با ما",
-    title: "هر سوالی دارید، ما اینجاییم",
-    subtitle: "چه برای مشاوره‌ی خرید، چه درخواست وب‌سایت اختصاصی یا هر پرسش دیگری — تیم ما آماده‌ی پاسخ‌گویی است.",
+    eyebrow: window.t('contact.eyebrow'),
+    title: window.t('contact.hero.title'),
+    subtitle: window.t('contact.hero.subtitle'),
     isMobile: isMobile
   }), /*#__PURE__*/React.createElement("section", {
     style: {
@@ -71,17 +73,17 @@ const ContactPage = () => {
       }
     }, [{
       i: 'phone',
-      t: 'تلفن پشتیبانی',
+      t: window.t('contact.phone'),
       v: fa(phone),
       d: hours
     }, {
       i: 'mail',
-      t: 'ایمیل',
+      t: window.t('contact.email.label'),
       v: email,
       d: 'پاسخ در کمتر از ۲۴ ساعت'
     }, {
       i: 'sms',
-      t: 'پشتیبانی واتساپ',
+      t: window.t('contact.whatsapp.label'),
       v: fa(whatsapp),
       d: 'پاسخ سریع در ساعات کاری'
     }].map(c => /*#__PURE__*/React.createElement("div", {
@@ -122,8 +124,8 @@ const ContactPage = () => {
         fontWeight: 800,
         marginTop: 3,
         letterSpacing: '-0.01em',
-        direction: c.i === 'mail' ? 'ltr' : 'rtl',
-        textAlign: 'right'
+        direction: c.i === 'mail' ? 'ltr' : dir,
+        textAlign: dir === 'rtl' ? 'right' : 'left'
       }
     }, c.v), /*#__PURE__*/React.createElement("div", {
       style: {
@@ -144,7 +146,7 @@ const ContactPage = () => {
         fontWeight: 800,
         marginBottom: 6
       }
-    }, "دفتر مرکزی"), /*#__PURE__*/React.createElement("div", {
+    }, window.t('contact.address.label')), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 13.5,
         color: 'rgba(255,255,255,.7)',
@@ -161,7 +163,7 @@ const ContactPage = () => {
     }
   }, (() => {
     const formCfg = window.SEED?.contact?.form || {};
-    const formHeading = formCfg.title || 'فرم تماس';
+    const formHeading = formCfg.title || window.t('contact.form.title');
     const formSubjects = formCfg.subjects || ['مشاوره و خرید', 'درخواست وب‌سایت اختصاصی', 'پشتیبانی فنی', 'همکاری و نمایندگی', 'سایر'];
     return sent ? /*#__PURE__*/React.createElement("div", {
       style: {
@@ -189,14 +191,7 @@ const ContactPage = () => {
         fontWeight: 800,
         margin: '0 0 8px'
       }
-    }, "پیام شما ارسال شد"), /*#__PURE__*/React.createElement("p", {
-      style: {
-        fontSize: 15,
-        color: BRAND.muted,
-        margin: 0,
-        lineHeight: 1.7
-      }
-    }, "به‌زودی همکاران ما با شما تماس می‌گیرند.")) : /*#__PURE__*/React.createElement("form", {
+    }, window.t('contact.success'))) : /*#__PURE__*/React.createElement("form", {
       onSubmit: e => {
         e.preventDefault();
         const form = e.target;
@@ -217,10 +212,7 @@ const ContactPage = () => {
             subject,
             preview
           })
-        }).then(res => res.json()).then(() => setSent(true)).catch(err => {
-          console.error("Error sending message:", err);
-          setSent(true);
-        });
+        }).then(res => res.json()).then(() => setSent(true)).catch(() => setSent(true));
       }
     }, /*#__PURE__*/React.createElement("h3", {
       style: {
@@ -237,13 +229,13 @@ const ContactPage = () => {
         marginBottom: 16
       }
     }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-      style: label
-    }, "نام و نام خانوادگی"), /*#__PURE__*/React.createElement("input", {
+      style: labelStyle
+    }, window.t('contact.form.name')), /*#__PURE__*/React.createElement("input", {
       required: true,
       style: field,
       placeholder: "مثلاً نوید رضایی"
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-      style: label
+      style: labelStyle
     }, "شماره تماس"), /*#__PURE__*/React.createElement("input", {
       required: true,
       style: {
@@ -260,8 +252,8 @@ const ContactPage = () => {
         marginBottom: 16
       }
     }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-      style: label
-    }, "پست الکترونیک (ایمیل)"), /*#__PURE__*/React.createElement("input", {
+      style: labelStyle
+    }, window.t('contact.form.email')), /*#__PURE__*/React.createElement("input", {
       type: "email",
       required: true,
       style: {
@@ -271,7 +263,7 @@ const ContactPage = () => {
       },
       placeholder: "name@domain.com"
     })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-      style: label
+      style: labelStyle
     }, "موضوع"), /*#__PURE__*/React.createElement("select", {
       style: field
     }, formSubjects.map((s, i) => /*#__PURE__*/React.createElement("option", {
@@ -281,8 +273,8 @@ const ContactPage = () => {
         marginBottom: 22
       }
     }, /*#__PURE__*/React.createElement("label", {
-      style: label
-    }, "پیام شما"), /*#__PURE__*/React.createElement("textarea", {
+      style: labelStyle
+    }, window.t('contact.form.message')), /*#__PURE__*/React.createElement("textarea", {
       required: true,
       rows: isMobile ? 4 : 5,
       style: {
@@ -305,7 +297,7 @@ const ContactPage = () => {
         fontFamily: 'inherit',
         cursor: 'pointer'
       }
-    }, "ارسال پیام"));
+    }, window.t('contact.form.submit')));
   })()))), /*#__PURE__*/React.createElement(SiteFooter, null));
 };
 window.ContactPage = ContactPage;

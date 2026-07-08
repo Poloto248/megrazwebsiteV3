@@ -138,16 +138,18 @@ const ROADMAP = [
   { t: 'هوش مصنوعی پیشنهاد قیمت', d: 'بر اساس تاریخچه و نوع لباس' },
 ];
 
-const TYPE_META = {
-  feature:     { label: 'ویژگی جدید', color: '#0E9E5C', bg: '#E6F6EE' },
-  improvement: { label: 'بهبود',      color: BRAND.blue, bg: BRAND.blueSoft },
-  fix:         { label: 'رفع باگ',    color: '#D97706', bg: '#FFF2DE' },
-};
-
 const ChangelogPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const [filter, setFilter] = React.useState('all'); // all | feature | improvement | fix
   const wrap = { maxWidth: 1100, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
+
+  const TYPE_META = {
+    feature:     { label: window.t('changelog.tag.feature'),     color: '#0E9E5C', bg: '#E6F6EE' },
+    improvement: { label: window.t('changelog.tag.improvement'), color: BRAND.blue, bg: BRAND.blueSoft },
+    fix:         { label: window.t('changelog.tag.fix'),         color: '#D97706', bg: '#FFF2DE' },
+  };
 
   // Load dynamic data from window.SEED and normalize keys/items
   const changelogList = React.useMemo(() => {
@@ -174,7 +176,7 @@ const ChangelogPage = () => {
   })).filter((v) => v.items.length > 0);
 
   return (
-    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: 'rtl', color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
+    <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: dir, color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
       <SiteHeader active="changelog" />
 
       {/* === HERO ============================================================ */}
@@ -217,10 +219,10 @@ const ChangelogPage = () => {
         <div style={{ ...wrap, padding: isMobile ? '14px 20px' : '18px 32px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: isMobile ? 'flex-start' : 'center' }}>
           <span style={{ fontSize: 13, color: BRAND.muted, fontWeight: 600 }}>نمایش:</span>
           {[
-            { id: 'all',         label: 'همه',          color: BRAND.ink, bg: BRAND.blueTint },
-            { id: 'feature',     label: 'ویژگی‌های جدید', color: TYPE_META.feature.color,     bg: TYPE_META.feature.bg },
-            { id: 'improvement', label: 'بهبودها',       color: TYPE_META.improvement.color, bg: TYPE_META.improvement.bg },
-            { id: 'fix',         label: 'رفع باگ‌ها',    color: TYPE_META.fix.color,         bg: TYPE_META.fix.bg },
+            { id: 'all',         label: window.t('changelog.filter.all'),         color: BRAND.ink,                   bg: BRAND.blueTint          },
+            { id: 'feature',     label: window.t('changelog.filter.feature'),     color: TYPE_META.feature.color,     bg: TYPE_META.feature.bg     },
+            { id: 'improvement', label: window.t('changelog.filter.improvement'), color: TYPE_META.improvement.color, bg: TYPE_META.improvement.bg },
+            { id: 'fix',         label: window.t('changelog.filter.fix'),         color: TYPE_META.fix.color,         bg: TYPE_META.fix.bg         },
           ].map((c) => {
             const active = filter === c.id;
             return (

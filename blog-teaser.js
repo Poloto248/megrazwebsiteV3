@@ -4,6 +4,7 @@
 const BlogTeaser = ({
   isMobile
 }) => {
+  const lang = window.useMegrazLang ? window.useMegrazLang() : 'fa';
   const postsList = window.SEED?.posts || window.BLOG_POSTS || BLOG_POSTS;
   const posts = postsList.slice(0, 3);
   const wrap = isMobile ? {
@@ -15,10 +16,19 @@ const BlogTeaser = ({
     margin: '0 auto',
     padding: '0 32px'
   };
+  const BLOG_CAT_KEY_MAP_LOCAL = {
+    'همه': 'blog.filter.all',
+    'مدیریت کارگاه': 'blog.cat.workshop',
+    'فروش و بازاریابی': 'blog.cat.sales',
+    'آموزش نرم‌افزار': 'blog.cat.software',
+    'حسابداری': 'blog.cat.accounting'
+  };
   const Card = ({
     p
   }) => {
     const imageUrl = p.featured_image ? p.featured_image.startsWith('/') || p.featured_image.startsWith('http') ? p.featured_image : `/uploads/${p.featured_image}` : '';
+    const catRaw = p.category || p.cat;
+    const catLabel = BLOG_CAT_KEY_MAP_LOCAL[catRaw] ? window.t(BLOG_CAT_KEY_MAP_LOCAL[catRaw]) : catRaw;
     return /*#__PURE__*/React.createElement("a", {
       href: `/blog?post=${p.slug}`,
       style: {
@@ -53,7 +63,7 @@ const BlogTeaser = ({
         padding: '5px 11px',
         borderRadius: 999
       }
-    }, p.category || p.cat), !imageUrl && /*#__PURE__*/React.createElement("svg", {
+    }, catLabel), !imageUrl && /*#__PURE__*/React.createElement("svg", {
       style: {
         position: 'absolute',
         bottom: -10,
@@ -141,7 +151,7 @@ const BlogTeaser = ({
       borderRadius: 999,
       marginBottom: isMobile ? 14 : 20
     }
-  }, "بلاگ مگراز"), /*#__PURE__*/React.createElement("h2", {
+  }, window.t('blog.teaser.label')), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: isMobile ? 29 : 50,
       fontWeight: 800,
@@ -149,14 +159,14 @@ const BlogTeaser = ({
       margin: 0,
       lineHeight: 1.1
     }
-  }, "راهنماهایی برای رشد کارگاه شما"), /*#__PURE__*/React.createElement("p", {
+  }, window.t('blog.teaser.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: isMobile ? 14.5 : 16,
       color: BRAND.muted,
       marginTop: 12,
       lineHeight: 1.7
     }
-  }, "نکته‌های کاربردی درباره‌ی مدیریت، فروش و حسابداری کارگاه خیاطی.")), /*#__PURE__*/React.createElement("a", {
+  }, window.t('blog.teaser.sub'))), /*#__PURE__*/React.createElement("a", {
     href: "/blog",
     style: {
       background: BRAND.ink,
@@ -173,7 +183,7 @@ const BlogTeaser = ({
       alignSelf: isMobile ? 'stretch' : 'auto',
       justifyContent: 'center'
     }
-  }, "مشاهده‌ی همه‌ی مقاله‌ها ", /*#__PURE__*/React.createElement(Icon, {
+  }, window.t('blog.teaser.viewall'), " ", /*#__PURE__*/React.createElement(Icon, {
     name: "arrow",
     size: 16
   }))), /*#__PURE__*/React.createElement("div", {

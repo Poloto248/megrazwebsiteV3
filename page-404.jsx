@@ -1,6 +1,8 @@
 // 404 Page — matches Megraz design language
 const Page404 = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
 
   const brandName = (window.SEED && window.SEED.brand && window.SEED.brand.name) || 'مگراز';
 
@@ -92,14 +94,11 @@ const Page404 = () => {
   return (
     <React.Fragment>
       <SiteHeader active="" />
-      <main style={wrap}>
+      <main style={{ ...wrap, direction: dir }}>
         <ScissorDeco />
         <div style={numStyle}>۴۰۴</div>
-        <div style={titleStyle}>این صفحه پیدا نشد</div>
-        <p style={descStyle}>
-          آدرسی که وارد کردید وجود ندارد یا حذف شده است.
-          اگر فکر می‌کنید اشتباهی رخ داده، با پشتیبانی تماس بگیرید.
-        </p>
+        <div style={titleStyle}>{window.t('404.title')}</div>
+        <p style={descStyle}>{window.t('404.desc')}</p>
         <div style={btnRow}>
           <a href="/" style={btnPrimary}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -107,7 +106,7 @@ const Page404 = () => {
               <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            برگشت به صفحه اصلی
+            {window.t('404.home')}
           </a>
           <a href="/support" style={btnSecondary}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -116,7 +115,7 @@ const Page404 = () => {
               <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/>
               <line x1="12" y1="17" x2="12.01" y2="17"/>
             </svg>
-            مرکز پشتیبانی
+            {window.t('404.support')}
           </a>
         </div>
       </main>

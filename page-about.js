@@ -1,19 +1,22 @@
 // ABOUT PAGE — story, values, stats, team placeholders. Responsive.
 
 const AboutPage = () => {
+  const lang = useMegrazLang();
   const isMobile = useIsMobileSite();
+  const dir = window.getLangDir(lang);
   const wrap = {
     maxWidth: 1100,
     margin: '0 auto',
     padding: isMobile ? '0 20px' : '0 32px'
   };
 
-  // Load dynamic data from window.SEED
-  const aboutData = window.SEED && window.SEED.page_about || {
-    heroTitle: 'ساخته‌شده برای خیاط‌ها، در کنار خیاط‌ها',
-    heroDesc: 'مگراز با یک هدف ساده شروع شد: کاری کنیم که مدیریت یک کارگاه خیاطی به‌اندازه‌ی دوختن یک لباس، لذت‌بخش و دقیق باشد.',
-    story: 'مگراز در سال ۱۴۰۰ با هدف ساده‌سازی روند کاری کارگاه‌های خیاطی متولد شد. تیم ما متشکل از طراحان، توسعه‌دهندگان و خیاطان حرفه‌ای است که سال‌ها در این صنعت فعالیت کرده‌اند. تصمیم گرفتیم ابزاری بسازیم که خیاط‌ها واقعاً دوستش داشته باشند — ساده، سریع و متناسب با فرهنگ و زبان‌های مختلف ایران. امروز مگراز در کنار هزاران کارگاه در پنج کشور است.',
-    team: [{
+  // Load dynamic data from window.SEED; fall back to translated strings
+  const seed = window.SEED && window.SEED.page_about || {};
+  const aboutData = {
+    heroTitle: seed.heroTitle || window.t('about.hero.title'),
+    heroDesc: seed.heroDesc || window.t('about.hero.desc'),
+    story: seed.story || window.t('about.story.heading'),
+    team: seed.team || [{
       id: 't1',
       name: 'علی محمدی',
       role: 'هم‌بنیان‌گذار و مدیرعامل',
@@ -34,7 +37,7 @@ const AboutPage = () => {
       role: 'نویسندهٔ ارشد محتوا',
       bio: 'تخصص در آموزش‌های گام‌به‌گام نرم‌افزاری'
     }],
-    values: [{
+    values: seed.values || [{
       id: 'v1',
       t: 'سادگی',
       d: 'پیچیدگی را پشت پرده نگه می‌داریم.'
@@ -53,7 +56,7 @@ const AboutPage = () => {
       width: '100%',
       background: '#fff',
       fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif',
-      direction: 'rtl',
+      direction: dir,
       color: BRAND.ink,
       letterSpacing: '-0.01em',
       overflowX: 'hidden'
@@ -61,7 +64,7 @@ const AboutPage = () => {
   }, /*#__PURE__*/React.createElement(SiteHeader, {
     active: "about"
   }), /*#__PURE__*/React.createElement(PageHero, {
-    eyebrow: "درباره مگراز",
+    eyebrow: window.t('about.eyebrow'),
     title: aboutData.heroTitle,
     subtitle: aboutData.heroDesc,
     isMobile: isMobile
@@ -89,7 +92,7 @@ const AboutPage = () => {
       borderRadius: 999,
       marginBottom: 18
     }
-  }, "داستان ما"), /*#__PURE__*/React.createElement("h2", {
+  }, window.t('about.story.eyebrow')), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: isMobile ? 28 : 40,
       fontWeight: 800,
@@ -97,7 +100,7 @@ const AboutPage = () => {
       lineHeight: 1.15,
       margin: '0 0 18px'
     }
-  }, "از یک دفتر کاغذی تا یک پلتفرم کامل"), /*#__PURE__*/React.createElement("p", {
+  }, window.t('about.story.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: isMobile ? 15.5 : 17,
       color: BRAND.muted,
@@ -205,7 +208,7 @@ const AboutPage = () => {
       letterSpacing: '-0.035em',
       margin: 0
     }
-  }, "به چه چیزهایی باور داریم")), /*#__PURE__*/React.createElement("div", {
+  }, window.t('about.values.heading'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
@@ -268,7 +271,7 @@ const AboutPage = () => {
       letterSpacing: '-0.035em',
       margin: 0
     }
-  }, "اعضای تیم ما")), /*#__PURE__*/React.createElement("div", {
+  }, window.t('about.team.heading'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isMobile ? '1fr' : 'repeat(4,1fr)',
@@ -368,7 +371,7 @@ const AboutPage = () => {
       borderRadius: 13,
       textDecoration: 'none'
     }
-  }, "دانلود رایگان"), /*#__PURE__*/React.createElement("a", {
+  }, window.t('header.download')), /*#__PURE__*/React.createElement("a", {
     href: "/contact",
     className: "mg-cta-glass",
     style: {
@@ -381,6 +384,6 @@ const AboutPage = () => {
       textDecoration: 'none',
       border: '1px solid rgba(255,255,255,.25)'
     }
-  }, "تماس با ما")))), /*#__PURE__*/React.createElement(SiteFooter, null));
+  }, window.t('nav.contact'))))), /*#__PURE__*/React.createElement(SiteFooter, null));
 };
 window.AboutPage = AboutPage;
