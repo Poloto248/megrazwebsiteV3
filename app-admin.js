@@ -446,16 +446,23 @@ const App = () => {
   const [route, setRoute] = React.useState(getHashRoute);
   const [routeArg, setRouteArg] = React.useState(null);
   React.useEffect(() => {
+    let adminPhone = '';
     // Auth check first
     fetch('/api/admin/check').then(r => r.json()).then(d => {
       if (!d.authenticated) {
         window.location.replace('/admin-login');
         return;
       }
+      adminPhone = d.phone || '';
       return fetch('/api/data').then(r => r.json());
     }).then(data => {
       if (!data) return;
       window.SEED = data;
+      const users = data.users || [];
+      window.SEED.currentAdmin = users.find(u => u.phone && u.phone === adminPhone)
+        || users.find(u => u.role === 'صاحب امتیاز')
+        || users[0]
+        || null;
       setLoading(false);
     }).catch(err => {
       console.error("Error loading admin data from backend:", err);

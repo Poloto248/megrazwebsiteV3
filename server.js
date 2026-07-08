@@ -2142,6 +2142,7 @@ app.post('/api/admin/verify-otp', async (req, res) => {
     }
     req.session.adminAuthenticated = true;
     req.session.adminPhone = maskPhone(phone);
+    req.session.adminPhoneRaw = phone;
     req.session.loginAt = new Date().toISOString();
     console.log(`[Auth] Admin logged in from IP: ${req.ip}`);
     res.json({ success: true });
@@ -2257,7 +2258,7 @@ app.post('/api/admin/logout', (req, res) => {
 // GET /api/admin/check — check if current user is authenticated
 app.get('/api/admin/check', (req, res) => {
   const ok = !!(req.session && req.session.adminAuthenticated === true);
-  res.json({ authenticated: ok });
+  res.json({ authenticated: ok, phone: ok ? (req.session.adminPhoneRaw || '') : '' });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

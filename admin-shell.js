@@ -935,25 +935,30 @@ const Topbar = ({
       border: `1px solid ${A.line}`,
       cursor: 'pointer'
     }
-  }, !isMobile && /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: 'end'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12.5,
-      fontWeight: 800,
-      color: A.ink
-    }
-  }, "مدیر سیستم"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      color: A.muted
-    }
-  }, "ادمین")), /*#__PURE__*/React.createElement(Avatar, {
-    name: "مدیر",
-    size: 30
-  })), /*#__PURE__*/React.createElement("button", {
+  }, (() => {
+    const adminUser = window.SEED && window.SEED.currentAdmin;
+    const adminName = adminUser && adminUser.name || 'مدیر سیستم';
+    const adminRole = adminUser && adminUser.role || 'ادمین';
+    return /*#__PURE__*/React.createElement(React.Fragment, null, !isMobile && /*#__PURE__*/React.createElement("div", {
+      style: {
+        textAlign: 'end'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12.5,
+        fontWeight: 800,
+        color: A.ink
+      }
+    }, adminName), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10.5,
+        color: A.muted
+      }
+    }, adminRole)), /*#__PURE__*/React.createElement(Avatar, {
+      name: adminName,
+      size: 30
+    }));
+  })()), /*#__PURE__*/React.createElement("button", {
     title: "خروج از پنل",
     onClick: async () => {
       if (!window.confirm('آیا می‌خواهید از پنل مدیریت خارج شوید؟')) return;

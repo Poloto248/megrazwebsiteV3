@@ -2160,391 +2160,7 @@ const AdminUsers = () => {
       color: A.muted,
       lineHeight: 1.6
     }
-  }, r.perms.join('، ')))))), /*#__PURE__*/React.createElement(Card, {
-    padding: 0
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: '18px 22px',
-      borderBottom: `1px solid ${A.line2}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 38,
-      height: 38,
-      borderRadius: 10,
-      background: 'rgba(61,111,245,.1)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center'
-    }
-  }, /*#__PURE__*/React.createElement(AI, {
-    n: "bell",
-    size: 18,
-    color: A.blue
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      fontWeight: 800,
-      color: A.ink
-    }
-  }, "تنظیمات پیامک و کاوه‌نگار"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11.5,
-      color: A.muted,
-      marginTop: 2
-    }
-  }, "تنظیمات ارسال کد OTP از طریق سرویس کاوه‌نگار")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: 22,
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 0
-    }
-  }, smsToast && /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: '11px 14px',
-      borderRadius: 10,
-      marginBottom: 18,
-      fontSize: 13,
-      background: smsToast.tone === 'green' ? 'rgba(21,163,106,.1)' : 'rgba(209,55,59,.09)',
-      border: `1px solid ${smsToast.tone === 'green' ? 'rgba(21,163,106,.25)' : 'rgba(209,55,59,.25)'}`,
-      color: smsToast.tone === 'green' ? A.green : A.red,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement(AI, {
-    n: smsToast.tone === 'green' ? 'check' : 'warn',
-    size: 15
-  }), smsToast.msg), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'grid',
-      gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-      gap: 18
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      gridColumn: isMobile ? '1' : '1 / -1'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: A.ink2,
-      marginBottom: 6
-    }
-  }, "شماره موبایل دریافت کد OTP", /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 400,
-      color: A.muted,
-      marginRight: 6
-    }
-  }, "— کدی که برای ورود به پنل ارسال می‌شود")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "tel",
-    dir: "ltr",
-    value: smsConfig.login_phone,
-    onChange: e => setSmsConfig(s => ({
-      ...s,
-      login_phone: e.target.value
-    })),
-    placeholder: "09XXXXXXXXX",
-    style: {
-      flex: 1,
-      height: 42,
-      padding: '0 14px',
-      background: A.bg,
-      border: `1px solid ${A.line}`,
-      borderRadius: 10,
-      fontSize: 14,
-      color: A.ink,
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-      outline: 'none',
-      letterSpacing: 1
-    },
-    onFocus: e => {
-      e.target.style.borderColor = A.blue;
-      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
-    },
-    onBlur: e => {
-      e.target.style.borderColor = A.line;
-      e.target.style.boxShadow = 'none';
-    }
-  }), SEED.users && SEED.users.filter(u => u.phone).length > 0 && /*#__PURE__*/React.createElement("select", {
-    onChange: e => {
-      if (e.target.value) setSmsConfig(s => ({
-        ...s,
-        login_phone: e.target.value
-      }));
-      e.target.value = '';
-    },
-    defaultValue: "",
-    style: {
-      height: 42,
-      padding: '0 10px',
-      background: A.bg,
-      border: `1px solid ${A.line}`,
-      borderRadius: 10,
-      fontSize: 12.5,
-      color: A.ink,
-      cursor: 'pointer',
-      outline: 'none'
-    }
-  }, /*#__PURE__*/React.createElement("option", {
-    value: ""
-  }, "انتخاب از کاربران"), SEED.users.filter(u => u.phone).map(u => /*#__PURE__*/React.createElement("option", {
-    key: u.id,
-    value: u.phone
-  }, u.name, " (", u.phone, ")"))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: A.ink2,
-      marginBottom: 6
-    }
-  }, "کلید API کاوه‌نگار", smsApiKeySet && /*#__PURE__*/React.createElement("span", {
-    style: {
-      marginRight: 8,
-      fontSize: 10.5,
-      fontWeight: 600,
-      color: A.green,
-      background: 'rgba(21,163,106,.1)',
-      padding: '2px 8px',
-      borderRadius: 99
-    }
-  }, "● تنظیم شده")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: 'relative'
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "password",
-    dir: "ltr",
-    value: smsApiKeyInput,
-    onChange: e => setSmsApiKeyInput(e.target.value),
-    placeholder: smsApiKeySet ? '••••••••••••••• (برای تغییر تایپ کنید)' : 'کلید API از پنل کاوه‌نگار',
-    style: {
-      width: '100%',
-      height: 42,
-      padding: '0 14px',
-      background: A.bg,
-      border: `1px solid ${A.line}`,
-      borderRadius: 10,
-      fontSize: 13,
-      color: A.ink,
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-      outline: 'none'
-    },
-    onFocus: e => {
-      e.target.style.borderColor = A.blue;
-      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
-    },
-    onBlur: e => {
-      e.target.style.borderColor = A.line;
-      e.target.style.boxShadow = 'none';
-    }
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: A.muted,
-      marginTop: 4
-    }
-  }, "از منوی API در پنل ", /*#__PURE__*/React.createElement("span", {
-    dir: "ltr"
-  }, "app.kavenegar.com"), " دریافت کنید")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: A.ink2,
-      marginBottom: 6
-    }
-  }, "خط ارسال (Sender)"), /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    dir: "ltr",
-    value: smsConfig.kavenegar_sender,
-    onChange: e => setSmsConfig(s => ({
-      ...s,
-      kavenegar_sender: e.target.value
-    })),
-    placeholder: "10004346",
-    style: {
-      width: '100%',
-      height: 42,
-      padding: '0 14px',
-      background: A.bg,
-      border: `1px solid ${A.line}`,
-      borderRadius: 10,
-      fontSize: 13,
-      color: A.ink,
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-      outline: 'none'
-    },
-    onFocus: e => {
-      e.target.style.borderColor = A.blue;
-      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
-    },
-    onBlur: e => {
-      e.target.style.borderColor = A.line;
-      e.target.style.boxShadow = 'none';
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: A.muted,
-      marginTop: 4
-    }
-  }, "خط پیش‌فرض کاوه‌نگار: 10004346")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      gridColumn: isMobile ? '1' : '1 / -1'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 700,
-      color: A.ink2,
-      marginBottom: 6
-    }
-  }, "پترن Lookup (اختیاری)", /*#__PURE__*/React.createElement("span", {
-    style: {
-      marginRight: 8,
-      fontSize: 11,
-      color: A.muted,
-      fontWeight: 400
-    }
-  }, "برای ارسال با قالب تأیید‌شده")), /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    dir: "ltr",
-    value: smsConfig.kavenegar_pattern,
-    onChange: e => setSmsConfig(s => ({
-      ...s,
-      kavenegar_pattern: e.target.value
-    })),
-    placeholder: "نام پترن در پنل کاوه‌نگار (اگر خالی باشد از Send معمولی استفاده می‌شود)",
-    style: {
-      width: '100%',
-      height: 42,
-      padding: '0 14px',
-      background: A.bg,
-      border: `1px solid ${A.line}`,
-      borderRadius: 10,
-      fontSize: 13,
-      color: A.ink,
-      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-      outline: 'none'
-    },
-    onFocus: e => {
-      e.target.style.borderColor = A.blue;
-      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
-    },
-    onBlur: e => {
-      e.target.style.borderColor = A.line;
-      e.target.style.boxShadow = 'none';
-    }
-  }))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 24,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 12,
-      flexWrap: 'wrap',
-      justifyContent: 'space-between'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement(Btn, {
-    kind: "primary",
-    icon: "check",
-    onClick: saveSmsConfig,
-    disabled: smsSaving
-  }, smsSaving ? 'در حال ذخیره...' : 'ذخیره تنظیمات'), /*#__PURE__*/React.createElement(Btn, {
-    kind: "outline",
-    icon: "bell",
-    onClick: testSms,
-    disabled: smsTesting
-  }, smsTesting ? 'در حال ارسال...' : 'ارسال پیامک آزمایشی')), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11.5,
-      color: A.muted,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement(AI, {
-    n: "info",
-    size: 13
-  }), "پیامک آزمایشی به شماره OTP بالا ارسال می‌شود")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 20,
-      display: 'grid',
-      gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
-      gap: 12
-    }
-  }, [{
-    icon: 'send',
-    title: 'روش Send',
-    desc: 'اگر پترن خالی باشد، متن پیامک مستقیم ارسال می‌شود.'
-  }, {
-    icon: 'check',
-    title: 'روش Lookup',
-    desc: 'با پترن، از قالب تأیید‌شده کاوه‌نگار استفاده می‌شود.'
-  }, {
-    icon: 'lock',
-    title: 'امنیت',
-    desc: 'کلید API رمزنگاری‌شده در پایگاه داده ذخیره می‌شود.'
-  }].map(item => /*#__PURE__*/React.createElement("div", {
-    key: item.title,
-    style: {
-      padding: 14,
-      background: A.bg,
-      borderRadius: 12,
-      border: `1px solid ${A.line}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      width: 26,
-      height: 26,
-      borderRadius: 7,
-      background: A.blueSft,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center'
-    }
-  }, /*#__PURE__*/React.createElement(AI, {
-    n: item.icon,
-    size: 13,
-    color: A.blue
-  })), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 12.5,
-      fontWeight: 700,
-      color: A.ink
-    }
-  }, item.title)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11.5,
-      color: A.muted,
-      lineHeight: 1.6
-    }
-  }, item.desc)))))), modalOpen && /*#__PURE__*/React.createElement("div", {
+  }, r.perms.join('، ')))))), modalOpen && /*#__PURE__*/React.createElement("div", {
     onClick: () => setModalOpen(false),
     style: {
       position: 'fixed',
@@ -3163,7 +2779,391 @@ const AdminSettings = () => {
     checked: true,
     label: "ارسال پیامک تأیید",
     hint: "کد یکبارمصرف برای ورود کاربران."
-  }))), tab === 'security' && /*#__PURE__*/React.createElement(Card, {
+  })), /*#__PURE__*/React.createElement(Card, {
+    padding: 0
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '18px 22px',
+      borderBottom: `1px solid ${A.line2}`
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 38,
+      height: 38,
+      borderRadius: 10,
+      background: 'rgba(61,111,245,.1)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "bell",
+    size: 18,
+    color: A.blue
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 800,
+      color: A.ink
+    }
+  }, "تنظیمات پیامک و کاوه‌نگار"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: A.muted,
+      marginTop: 2
+    }
+  }, "تنظیمات ارسال کد OTP از طریق سرویس کاوه‌نگار")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 22,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 0
+    }
+  }, smsToast && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '11px 14px',
+      borderRadius: 10,
+      marginBottom: 18,
+      fontSize: 13,
+      background: smsToast.tone === 'green' ? 'rgba(21,163,106,.1)' : 'rgba(209,55,59,.09)',
+      border: `1px solid ${smsToast.tone === 'green' ? 'rgba(21,163,106,.25)' : 'rgba(209,55,59,.25)'}`,
+      color: smsToast.tone === 'green' ? A.green : A.red,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: smsToast.tone === 'green' ? 'check' : 'warn',
+    size: 15
+  }), smsToast.msg), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+      gap: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      gridColumn: isMobile ? '1' : '1 / -1'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: A.ink2,
+      marginBottom: 6
+    }
+  }, "شماره موبایل دریافت کد OTP", /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 400,
+      color: A.muted,
+      marginRight: 6
+    }
+  }, "— کدی که برای ورود به پنل ارسال می‌شود")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "tel",
+    dir: "ltr",
+    value: smsConfig.login_phone,
+    onChange: e => setSmsConfig(s => ({
+      ...s,
+      login_phone: e.target.value
+    })),
+    placeholder: "09XXXXXXXXX",
+    style: {
+      flex: 1,
+      height: 42,
+      padding: '0 14px',
+      background: A.bg,
+      border: `1px solid ${A.line}`,
+      borderRadius: 10,
+      fontSize: 14,
+      color: A.ink,
+      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      outline: 'none',
+      letterSpacing: 1
+    },
+    onFocus: e => {
+      e.target.style.borderColor = A.blue;
+      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
+    },
+    onBlur: e => {
+      e.target.style.borderColor = A.line;
+      e.target.style.boxShadow = 'none';
+    }
+  }), SEED.users && SEED.users.filter(u => u.phone).length > 0 && /*#__PURE__*/React.createElement("select", {
+    onChange: e => {
+      if (e.target.value) setSmsConfig(s => ({
+        ...s,
+        login_phone: e.target.value
+      }));
+      e.target.value = '';
+    },
+    defaultValue: "",
+    style: {
+      height: 42,
+      padding: '0 10px',
+      background: A.bg,
+      border: `1px solid ${A.line}`,
+      borderRadius: 10,
+      fontSize: 12.5,
+      color: A.ink,
+      cursor: 'pointer',
+      outline: 'none'
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "انتخاب از کاربران"), SEED.users.filter(u => u.phone).map(u => /*#__PURE__*/React.createElement("option", {
+    key: u.id,
+    value: u.phone
+  }, u.name, " (", u.phone, ")"))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: A.ink2,
+      marginBottom: 6
+    }
+  }, "کلید API کاوه‌نگار", smsApiKeySet && /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginRight: 8,
+      fontSize: 10.5,
+      fontWeight: 600,
+      color: A.green,
+      background: 'rgba(21,163,106,.1)',
+      padding: '2px 8px',
+      borderRadius: 99
+    }
+  }, "● تنظیم شده")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    dir: "ltr",
+    value: smsApiKeyInput,
+    onChange: e => setSmsApiKeyInput(e.target.value),
+    placeholder: smsApiKeySet ? '••••••••••••••• (برای تغییر تایپ کنید)' : 'کلید API از پنل کاوه‌نگار',
+    style: {
+      width: '100%',
+      height: 42,
+      padding: '0 14px',
+      background: A.bg,
+      border: `1px solid ${A.line}`,
+      borderRadius: 10,
+      fontSize: 13,
+      color: A.ink,
+      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      outline: 'none'
+    },
+    onFocus: e => {
+      e.target.style.borderColor = A.blue;
+      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
+    },
+    onBlur: e => {
+      e.target.style.borderColor = A.line;
+      e.target.style.boxShadow = 'none';
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: A.muted,
+      marginTop: 4
+    }
+  }, "از منوی API در پنل ", /*#__PURE__*/React.createElement("span", {
+    dir: "ltr"
+  }, "app.kavenegar.com"), " دریافت کنید")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: A.ink2,
+      marginBottom: 6
+    }
+  }, "خط ارسال (Sender)"), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    dir: "ltr",
+    value: smsConfig.kavenegar_sender,
+    onChange: e => setSmsConfig(s => ({
+      ...s,
+      kavenegar_sender: e.target.value
+    })),
+    placeholder: "10004346",
+    style: {
+      width: '100%',
+      height: 42,
+      padding: '0 14px',
+      background: A.bg,
+      border: `1px solid ${A.line}`,
+      borderRadius: 10,
+      fontSize: 13,
+      color: A.ink,
+      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      outline: 'none'
+    },
+    onFocus: e => {
+      e.target.style.borderColor = A.blue;
+      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
+    },
+    onBlur: e => {
+      e.target.style.borderColor = A.line;
+      e.target.style.boxShadow = 'none';
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: A.muted,
+      marginTop: 4
+    }
+  }, "خط پیش‌فرض کاوه‌نگار: 10004346")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      gridColumn: isMobile ? '1' : '1 / -1'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: A.ink2,
+      marginBottom: 6
+    }
+  }, "پترن Lookup (اختیاری)", /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginRight: 8,
+      fontSize: 11,
+      color: A.muted,
+      fontWeight: 400
+    }
+  }, "برای ارسال با قالب تأیید‌شده")), /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    dir: "ltr",
+    value: smsConfig.kavenegar_pattern,
+    onChange: e => setSmsConfig(s => ({
+      ...s,
+      kavenegar_pattern: e.target.value
+    })),
+    placeholder: "نام پترن در پنل کاوه‌نگار (اگر خالی باشد از Send معمولی استفاده می‌شود)",
+    style: {
+      width: '100%',
+      height: 42,
+      padding: '0 14px',
+      background: A.bg,
+      border: `1px solid ${A.line}`,
+      borderRadius: 10,
+      fontSize: 13,
+      color: A.ink,
+      fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+      outline: 'none'
+    },
+    onFocus: e => {
+      e.target.style.borderColor = A.blue;
+      e.target.style.boxShadow = `0 0 0 3px ${A.blueSft}`;
+    },
+    onBlur: e => {
+      e.target.style.borderColor = A.line;
+      e.target.style.boxShadow = 'none';
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 24,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12,
+      flexWrap: 'wrap',
+      justifyContent: 'space-between'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    kind: "primary",
+    icon: "check",
+    onClick: saveSmsConfig,
+    disabled: smsSaving
+  }, smsSaving ? 'در حال ذخیره...' : 'ذخیره تنظیمات'), /*#__PURE__*/React.createElement(Btn, {
+    kind: "outline",
+    icon: "bell",
+    onClick: testSms,
+    disabled: smsTesting
+  }, smsTesting ? 'در حال ارسال...' : 'ارسال پیامک آزمایشی')), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: A.muted,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "info",
+    size: 13
+  }), "پیامک آزمایشی به شماره OTP بالا ارسال می‌شود")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 20,
+      display: 'grid',
+      gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
+      gap: 12
+    }
+  }, [{
+    icon: 'send',
+    title: 'روش Send',
+    desc: 'اگر پترن خالی باشد، متن پیامک مستقیم ارسال می‌شود.'
+  }, {
+    icon: 'check',
+    title: 'روش Lookup',
+    desc: 'با پترن، از قالب تأیید‌شده کاوه‌نگار استفاده می‌شود.'
+  }, {
+    icon: 'lock',
+    title: 'امنیت',
+    desc: 'کلید API رمزنگاری‌شده در پایگاه داده ذخیره می‌شود.'
+  }].map(item => /*#__PURE__*/React.createElement("div", {
+    key: item.title,
+    style: {
+      padding: 14,
+      background: A.bg,
+      borderRadius: 12,
+      border: `1px solid ${A.line}`
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 26,
+      height: 26,
+      borderRadius: 7,
+      background: A.blueSft,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: item.icon,
+    size: 13,
+    color: A.blue
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      fontWeight: 700,
+      color: A.ink
+    }
+  }, item.title)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: A.muted,
+      lineHeight: 1.6
+    }
+  }, item.desc))))))), tab === 'security' && /*#__PURE__*/React.createElement(Card, {
     header: "ورود و امنیت حساب"
   }, /*#__PURE__*/React.createElement(Field, {
     label: "ورود دو مرحله‌ای"

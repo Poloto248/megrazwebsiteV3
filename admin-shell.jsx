@@ -499,15 +499,22 @@ const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet, go }) => {
       </div>
 
       {/* User */}
-      <div style={{ display:'flex', alignItems:'center', gap: 10, padding: '4px 4px 4px 10px', borderRadius: 999, border: `1px solid ${A.line}`, cursor:'pointer' }}>
-        {!isMobile && (
-          <div style={{ textAlign:'end' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: A.ink }}>مدیر سیستم</div>
-            <div style={{ fontSize: 10.5, color: A.muted }}>ادمین</div>
+      {(() => {
+        const adminUser = window.SEED?.currentAdmin;
+        const adminName = adminUser?.name || 'مدیر سیستم';
+        const adminRole = adminUser?.role || 'ادمین';
+        return (
+          <div style={{ display:'flex', alignItems:'center', gap: 10, padding: '4px 4px 4px 10px', borderRadius: 999, border: `1px solid ${A.line}`, cursor:'pointer' }}>
+            {!isMobile && (
+              <div style={{ textAlign:'end' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 800, color: A.ink }}>{adminName}</div>
+                <div style={{ fontSize: 10.5, color: A.muted }}>{adminRole}</div>
+              </div>
+            )}
+            <Avatar name={adminName} size={30} />
           </div>
-        )}
-        <Avatar name="مدیر" size={30} />
-      </div>
+        );
+      })()}
 
       {/* Logout */}
       <button
