@@ -45,15 +45,15 @@ const AboutPage = () => {
       {/* stats */}
       <section style={{ ...wrap, paddingTop: isMobile ? 44 : 72, paddingBottom: isMobile ? 44 : 72 }}>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: isMobile ? 12 : 20 }}>
-          {[
-            [fa('۲٬۴۰۰') + '+', 'کارگاه فعال'],
-            [fa('۵'), 'کشور'],
-            [fa('۵'), 'زبان پشتیبانی'],
-            [fa('۴٫۸'), 'امتیاز کاربران'],
-          ].map(([v, l]) => (
-            <div key={l} style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: isMobile ? '20px 16px' : '28px 24px', textAlign: 'center' }}>
-              <div style={{ fontSize: isMobile ? 30 : 44, fontWeight: 800, letterSpacing: '-0.03em', color: BRAND.blue }}>{v}</div>
-              <div style={{ fontSize: isMobile ? 12.5 : 14, color: BRAND.muted, marginTop: 6, fontWeight: 600 }}>{l}</div>
+          {(aboutData.stats || [
+            { id: 'as1', value: fa('۲٬۴۰۰') + '+', label: 'کارگاه فعال' },
+            { id: 'as2', value: fa('۵'), label: 'کشور' },
+            { id: 'as3', value: fa('۵'), label: 'زبان پشتیبانی' },
+            { id: 'as4', value: fa('۴٫۸'), label: 'امتیاز کاربران' },
+          ]).map((s) => (
+            <div key={s.id || s.label} className="mg-card sr" style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: isMobile ? '20px 16px' : '28px 24px', textAlign: 'center' }}>
+              <div style={{ fontSize: isMobile ? 30 : 44, fontWeight: 800, letterSpacing: '-0.03em', color: BRAND.blue }}>{s.value}</div>
+              <div style={{ fontSize: isMobile ? 12.5 : 14, color: BRAND.muted, marginTop: 6, fontWeight: 600 }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -67,8 +67,8 @@ const AboutPage = () => {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 14 : 24 }}>
             {aboutData.values && aboutData.values.map((v) => (
-              <div key={v.t || v.id} style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: isMobile ? '22px 20px' : '30px 28px' }}>
-                <div style={{ width: 48, height: 48, borderRadius: 13, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}><Icon name={v.i || 'spark'} size={24} /></div>
+              <div key={v.t || v.id} className="mg-tool-card sr" style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: isMobile ? '22px 20px' : '30px 28px' }}>
+                <div className="mg-tool-icon" style={{ width: 48, height: 48, borderRadius: 13, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}><Icon name={v.i || 'spark'} size={24} /></div>
                 <h3 style={{ fontSize: 19, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 10px' }}>{v.t}</h3>
                 <p style={{ fontSize: 14.5, color: BRAND.muted, lineHeight: 1.75, margin: 0 }}>{v.d}</p>
               </div>
@@ -84,7 +84,7 @@ const AboutPage = () => {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4,1fr)', gap: 20 }}>
           {aboutData.team && aboutData.team.map((m) => (
-            <div key={m.id} style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: '28px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div key={m.id} className="mg-card sr" style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, padding: '28px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{ width: 56, height: 56, borderRadius: '50%', background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 800, marginBottom: 14 }}>
                 {m.name ? m.name.charAt(0) : 'م'}
               </div>
@@ -102,8 +102,8 @@ const AboutPage = () => {
           <h2 style={{ fontSize: isMobile ? 26 : 38, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>به جمع هزاران خیاط بپیوندید</h2>
           <p style={{ fontSize: 15.5, opacity: .9, margin: '14px 0 24px', lineHeight: 1.7 }}>همین امروز کارگاه‌تان را با مگراز دیجیتال کنید.</p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="/#download" style={{ background: '#fff', color: BRAND.blue, fontSize: 15, fontWeight: 800, padding: '14px 28px', borderRadius: 13, textDecoration: 'none' }}>دانلود رایگان</a>
-            <a href="/contact" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', fontSize: 15, fontWeight: 700, padding: '14px 28px', borderRadius: 13, textDecoration: 'none', border: '1px solid rgba(255,255,255,.25)' }}>تماس با ما</a>
+            <a href="/#download" className="mg-cta-white" style={{ background: '#fff', color: BRAND.blue, fontSize: 15, fontWeight: 800, padding: '14px 28px', borderRadius: 13, textDecoration: 'none' }}>دانلود رایگان</a>
+            <a href="/contact" className="mg-cta-glass" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', fontSize: 15, fontWeight: 700, padding: '14px 28px', borderRadius: 13, textDecoration: 'none', border: '1px solid rgba(255,255,255,.25)' }}>تماس با ما</a>
           </div>
         </div>
       </section>

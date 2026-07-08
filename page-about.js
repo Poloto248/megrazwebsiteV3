@@ -145,8 +145,25 @@ const AboutPage = () => {
       gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)',
       gap: isMobile ? 12 : 20
     }
-  }, [[fa('۲٬۴۰۰') + '+', 'کارگاه فعال'], [fa('۵'), 'کشور'], [fa('۵'), 'زبان پشتیبانی'], [fa('۴٫۸'), 'امتیاز کاربران']].map(([v, l]) => /*#__PURE__*/React.createElement("div", {
-    key: l,
+  }, (aboutData.stats || [{
+    id: 'as1',
+    value: fa('۲٬۴۰۰') + '+',
+    label: 'کارگاه فعال'
+  }, {
+    id: 'as2',
+    value: fa('۵'),
+    label: 'کشور'
+  }, {
+    id: 'as3',
+    value: fa('۵'),
+    label: 'زبان پشتیبانی'
+  }, {
+    id: 'as4',
+    value: fa('۴٫۸'),
+    label: 'امتیاز کاربران'
+  }]).map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.id || s.label,
+    className: "mg-card sr",
     style: {
       background: '#fff',
       border: `1px solid ${BRAND.line}`,
@@ -161,14 +178,14 @@ const AboutPage = () => {
       letterSpacing: '-0.03em',
       color: BRAND.blue
     }
-  }, v), /*#__PURE__*/React.createElement("div", {
+  }, s.value), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: isMobile ? 12.5 : 14,
       color: BRAND.muted,
       marginTop: 6,
       fontWeight: 600
     }
-  }, l))))), /*#__PURE__*/React.createElement("section", {
+  }, s.label))))), /*#__PURE__*/React.createElement("section", {
     style: {
       background: '#FAFBFD',
       borderBlock: `1px solid ${BRAND.line}`,
@@ -196,6 +213,7 @@ const AboutPage = () => {
     }
   }, aboutData.values && aboutData.values.map(v => /*#__PURE__*/React.createElement("div", {
     key: v.t || v.id,
+    className: "mg-tool-card sr",
     style: {
       background: '#fff',
       border: `1px solid ${BRAND.line}`,
@@ -203,6 +221,7 @@ const AboutPage = () => {
       padding: isMobile ? '22px 20px' : '30px 28px'
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "mg-tool-icon",
     style: {
       width: 48,
       height: 48,
@@ -257,6 +276,7 @@ const AboutPage = () => {
     }
   }, aboutData.team && aboutData.team.map(m => /*#__PURE__*/React.createElement("div", {
     key: m.id,
+    className: "mg-card sr",
     style: {
       background: '#fff',
       border: `1px solid ${BRAND.line}`,
@@ -338,6 +358,7 @@ const AboutPage = () => {
     }
   }, /*#__PURE__*/React.createElement("a", {
     href: "/#download",
+    className: "mg-cta-white",
     style: {
       background: '#fff',
       color: BRAND.blue,
@@ -349,6 +370,7 @@ const AboutPage = () => {
     }
   }, "دانلود رایگان"), /*#__PURE__*/React.createElement("a", {
     href: "/contact",
+    className: "mg-cta-glass",
     style: {
       background: 'rgba(255,255,255,.12)',
       color: '#fff',

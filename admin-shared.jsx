@@ -202,7 +202,7 @@ const Btn = ({ kind = 'ghost', size = 'md', icon, iconRight, children, onClick, 
   );
 };
 
-const Card = ({ children, padding = 20, style, header, headerExtra, footer }) => (
+const Card = ({ children, padding = 20, style, header, headerExtra, footer, bodyFill }) => (
   <section style={{
     background: A.card,
     borderRadius: 14,
@@ -215,6 +215,7 @@ const Card = ({ children, padding = 20, style, header, headerExtra, footer }) =>
       <header style={{
         display:'flex', alignItems:'center', justifyContent:'space-between', gap: 12,
         padding: '14px 20px', borderBottom: `1px solid ${A.line2}`,
+        flexShrink: 0,
       }}>
         <div style={{ display:'flex', alignItems:'center', gap: 10 }}>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, letterSpacing: '-0.01em', color: A.ink }}>{header}</h3>
@@ -222,9 +223,9 @@ const Card = ({ children, padding = 20, style, header, headerExtra, footer }) =>
         {headerExtra}
       </header>
     )}
-    <div style={{ padding }}>{children}</div>
+    <div style={{ padding, ...(bodyFill ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } : {}) }}>{children}</div>
     {footer && (
-      <footer style={{ padding: '12px 20px', borderTop: `1px solid ${A.line2}`, background: A.bg }}>{footer}</footer>
+      <footer style={{ padding: '12px 20px', borderTop: `1px solid ${A.line2}`, background: A.bg, flexShrink: 0 }}>{footer}</footer>
     )}
   </section>
 );
@@ -421,6 +422,13 @@ const SEED = {
     ctaPrimary: 'دانلود رایگان',
     ctaSecondary: 'مشاهده ویدیو',
     showHero: true,
+    stats: [
+      { id: 'hs1', value: '۴٫۸', label: 'امتیاز کاربران', icon: 'star', on: true },
+      { id: 'hs2', value: '۲٬۴۰۰+', label: 'خیاطی فعال', icon: 'users', on: true },
+      { id: 'hs3', value: '۵', label: 'کشور', icon: 'globe', on: true },
+      { id: 'hs4', value: '۱۵+', label: 'ابزار حرفه‌ای', icon: 'grid', on: true },
+      { id: 'hs5', value: '۹۸٪', label: 'رضایت مشتریان', icon: 'thumb', on: true },
+    ],
   },
   key_points: [
     { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },

@@ -94,6 +94,10 @@ const SiteFooter = () => {
   
   const description = footerSettings.description || "نرم‌افزار جامع مدیریت کارگاه‌های خیاطی. از اندازه‌گیری تا تحویل، با شما در هر مرحله.";
   const demoBtn = footerSettings.demo_btn || { text: "درخواست دموی رایگان", link: "/contact", show: true, new_tab: false };
+  const copyright = footerSettings.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.";
+  const creditText = footerSettings.credit_text || "شرکت چابک پرداز میران";
+  const creditLink = footerSettings.credit_link || "https://cpmiran.ir";
+  const creditShow = footerSettings.credit_show !== false;
   
   const defaultMenus = [
     {
@@ -204,7 +208,12 @@ const SiteFooter = () => {
               </div>
             )}
           </div>
-          <div style={{ marginTop: 24, fontSize: 12, opacity: .8 }}>© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.</div>
+          <div style={{ marginTop: 24, fontSize: 12, opacity: .8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+            <span>{copyright}</span>
+            {creditShow && creditText && (
+              <a href={creditLink} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,.5)', textDecoration: 'none', fontSize: 11 }}>{creditText}</a>
+            )}
+          </div>
         </div>
       </footer>
     );
@@ -296,9 +305,11 @@ const SiteFooter = () => {
             </div>
           </div>
         </div>
-        <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5 }}>
-          <span>© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.</span>
-          <span style={{ display: 'flex', gap: 22 }}><span>قوانین استفاده</span><span>حریم خصوصی</span><span>کوکی‌ها</span></span>
+        <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, flexWrap: 'wrap', gap: 8 }}>
+          <span>{copyright}</span>
+          {creditShow && creditText && (
+            <a href={creditLink} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,.45)', textDecoration: 'none', fontSize: 12 }}>{creditText}</a>
+          )}
         </div>
       </div>
     </footer>

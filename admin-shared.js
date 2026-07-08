@@ -680,7 +680,8 @@ const Card = ({
   style,
   header,
   headerExtra,
-  footer
+  footer,
+  bodyFill
 }) => /*#__PURE__*/React.createElement("section", {
   style: {
     background: A.card,
@@ -697,7 +698,8 @@ const Card = ({
     justifyContent: 'space-between',
     gap: 12,
     padding: '14px 20px',
-    borderBottom: `1px solid ${A.line2}`
+    borderBottom: `1px solid ${A.line2}`,
+    flexShrink: 0
   }
 }, /*#__PURE__*/React.createElement("div", {
   style: {
@@ -715,13 +717,20 @@ const Card = ({
   }
 }, header)), headerExtra), /*#__PURE__*/React.createElement("div", {
   style: {
-    padding
+    padding,
+    ...(bodyFill ? {
+      flex: 1,
+      minHeight: 0,
+      display: 'flex',
+      flexDirection: 'column'
+    } : {})
   }
 }, children), footer && /*#__PURE__*/React.createElement("footer", {
   style: {
     padding: '12px 20px',
     borderTop: `1px solid ${A.line2}`,
-    background: A.bg
+    background: A.bg,
+    flexShrink: 0
   }
 }, footer));
 const Field = ({
@@ -1103,7 +1112,38 @@ const SEED = {
     subtitle: 'مگراز همه‌چیز را برای کارگاه خیاطی شما در یک‌جا جمع می‌کند: مشتری‌ها، سفارش‌ها، حسابداری و وب‌سایت اختصاصی.',
     ctaPrimary: 'دانلود رایگان',
     ctaSecondary: 'مشاهده ویدیو',
-    showHero: true
+    showHero: true,
+    stats: [{
+      id: 'hs1',
+      value: '۴٫۸',
+      label: 'امتیاز کاربران',
+      icon: 'star',
+      on: true
+    }, {
+      id: 'hs2',
+      value: '۲٬۴۰۰+',
+      label: 'خیاطی فعال',
+      icon: 'users',
+      on: true
+    }, {
+      id: 'hs3',
+      value: '۵',
+      label: 'کشور',
+      icon: 'globe',
+      on: true
+    }, {
+      id: 'hs4',
+      value: '۱۵+',
+      label: 'ابزار حرفه‌ای',
+      icon: 'grid',
+      on: true
+    }, {
+      id: 'hs5',
+      value: '۹۸٪',
+      label: 'رضایت مشتریان',
+      icon: 'thumb',
+      on: true
+    }]
   },
   key_points: [{
     icon: 'tag',

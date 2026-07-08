@@ -95,6 +95,8 @@ const AdminPageHome = () => {
   const [toolsTitle, setToolsTitle] = React.useState(SEED.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.');
   const [toolsSubtitle, setToolsSubtitle] = React.useState(SEED.tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.');
   const [editingTool, setEditingTool] = React.useState(null);
+  const [heroStats, setHeroStats] = React.useState(SEED.hero?.stats || []);
+  const [editingHeroStat, setEditingHeroStat] = React.useState(null);
   const [keyPoints, setKeyPoints] = React.useState(SEED.key_points || [
     { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
     { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
@@ -165,6 +167,7 @@ const AdminPageHome = () => {
 
   const TABS = [
     { k: 'hero',        label: 'هیرو',           icon: 'home' },
+    { k: 'stats',       label: 'آمار هیرو',      icon: 'chart' },
     { k: 'keypoints',   label: 'نکات کلیدی',     icon: 'tag' },
     { k: 'features',    label: 'فیچرها',         icon: 'grid' },
     { k: 'tools',       label: 'ابزارهای حرفه‌ای', icon: 'grid' },
@@ -174,7 +177,7 @@ const AdminPageHome = () => {
 
   const handlePublish = () => {
     window.saveData('/api/pages/home', {
-      hero,
+      hero: { ...hero, stats: heroStats },
       sections,
       seo: { title: seoTitle, description: seoDesc, keywords: seoKeys, ogImage, canonical, robots: seoRobots },
       features,
@@ -184,8 +187,7 @@ const AdminPageHome = () => {
     }, (err) => {
       if (!err) {
         alert('تغییرات صفحه اصلی با موفقیت منتشر شد.');
-        // Update local SEED structure
-        window.SEED.hero = hero;
+        window.SEED.hero = { ...hero, stats: heroStats };
         window.SEED.sections = sections;
         window.SEED.seo = { title: seoTitle, description: seoDesc, keywords: seoKeys, ogImage, canonical, robots: seoRobots };
         window.SEED.features = features;
@@ -196,6 +198,33 @@ const AdminPageHome = () => {
         alert('خطا در ثبت تغییرات.');
       }
     });
+  };
+
+  const handleSaveHeroStat = () => {
+    if (!editingHeroStat.value || !editingHeroStat.label) {
+      alert('عدد و برچسب آمار الزامی هستند.');
+      return;
+    }
+    if (editingHeroStat.isNew) {
+      const newId = 'hs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+      setHeroStats([...heroStats, { ...editingHeroStat, id: newId, isNew: undefined }]);
+    } else {
+      setHeroStats(heroStats.map(x => x.id === editingHeroStat.id ? { ...editingHeroStat } : x));
+    }
+    setEditingHeroStat(null);
+  };
+
+  const handleDeleteHeroStat = (id) => {
+    if (!confirm('آیا از حذف این آمار اطمینان دارید؟')) return;
+    setHeroStats(heroStats.filter(x => x.id !== id));
+  };
+
+  const moveHeroStat = (index, direction) => {
+    const arr = [...heroStats];
+    const target = index + direction;
+    if (target < 0 || target >= arr.length) return;
+    [arr[index], arr[target]] = [arr[target], arr[index]];
+    setHeroStats(arr);
   };
 
   const handleSaveFeature = () => {
@@ -381,6 +410,76 @@ const AdminPageHome = () => {
                 />
               </Field>
             </div>
+          </Card>
+        )}
+
+        {tab === 'stats' && (
+          <Card padding={6}>
+            <div style={{ padding: '16px 16px 8px' }}>
+              <SectionHead
+                title="آمار و ارقام بخش هیرو"
+                hint="این اعداد به‌عنوان social proof در بخش هیرو سایت نمایش داده می‌شوند."
+                right={<Btn kind="primary" size="sm" icon="plus" onClick={() => setEditingHeroStat({ isNew: true, value: '', label: '', icon: 'star', on: true })}>آمار جدید</Btn>}
+              />
+            </div>
+
+            {/* Preview banner */}
+            <div style={{
+              margin: '0 16px 16px',
+              background: 'linear-gradient(135deg, #0E1530 0%, #1A2550 100%)',
+              borderRadius: 12, padding: '18px 20px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              gap: isMobile ? 12 : 28, flexWrap: 'wrap',
+            }}>
+              {heroStats.filter(s => s.on).map((s) => (
+                <div key={s.id} style={{ textAlign: 'center', color: '#fff' }}>
+                  <div className="num" style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{s.value}</div>
+                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.6)', marginTop: 3, fontWeight: 600 }}>{s.label}</div>
+                </div>
+              ))}
+              {heroStats.filter(s => s.on).length === 0 && (
+                <div style={{ color: 'rgba(255,255,255,.4)', fontSize: 12 }}>هیچ آماری فعال نیست</div>
+              )}
+            </div>
+            <div style={{ padding: '0 16px 6px', fontSize: 11, color: A.muted }}>پیش‌نمایش نمایش آمار در هیرو سایت</div>
+
+            {heroStats.map((s, i) => (
+              <div key={s.id} style={{
+                display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px',
+                borderTop: `1px solid ${A.line2}`,
+                background: s.on ? '#fff' : '#FAFBFD',
+              }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <button disabled={i === 0} onClick={() => moveHeroStat(i, -1)} style={{ background: 'none', border: 'none', cursor: i === 0 ? 'not-allowed' : 'pointer', color: i === 0 ? A.faint : A.body, padding: 2 }} title="انتقال به بالا">
+                    <AI n="chev-d" size={12} style={{ transform: 'rotate(180deg)' }} />
+                  </button>
+                  <button disabled={i === heroStats.length - 1} onClick={() => moveHeroStat(i, 1)} style={{ background: 'none', border: 'none', cursor: i === heroStats.length - 1 ? 'not-allowed' : 'pointer', color: i === heroStats.length - 1 ? A.faint : A.body, padding: 2 }} title="انتقال به پایین">
+                    <AI n="chev-d" size={12} />
+                  </button>
+                </div>
+
+                <div style={{ width: 44, height: 44, borderRadius: 12, background: A.blueSft, color: A.blue, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div className="num" style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.1 }}>{s.value}</div>
+                </div>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 800, color: s.on ? A.ink : A.muted }}>{s.label}</div>
+                  <div style={{ fontSize: 11.5, color: A.muted, marginTop: 2 }}>عدد: {s.value} · آیکون: {s.icon}</div>
+                </div>
+
+                <Toggle checked={s.on} onChange={(v) => setHeroStats(heroStats.map(x => x.id === s.id ? { ...x, on: v } : x))} />
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button title="ویرایش" style={iconRowBtn()} onClick={() => setEditingHeroStat({ ...s })}><AI n="pen" size={14} /></button>
+                  <button title="حذف" style={iconRowBtn(A.red)} onClick={() => handleDeleteHeroStat(s.id)}><AI n="trash" size={14} /></button>
+                </div>
+              </div>
+            ))}
+
+            {heroStats.length === 0 && (
+              <div style={{ padding: '32px 16px', textAlign: 'center', color: A.muted, fontSize: 13 }}>
+                هیچ آماری تعریف نشده. برای شروع دکمه «آمار جدید» را بزنید.
+              </div>
+            )}
           </Card>
         )}
 
@@ -965,6 +1064,86 @@ const AdminPageHome = () => {
         }}
         mediaList={SEED.media}
       />
+
+      {/* Hero Stat Edit Modal */}
+      {editingHeroStat && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 2000,
+          background: 'rgba(11,16,32,.55)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 24,
+        }}>
+          <Card style={{ width: '100%', maxWidth: 440 }} padding={0}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: `1px solid ${A.line2}` }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: A.ink }}>
+                {editingHeroStat.isNew ? 'افزودن آمار جدید' : 'ویرایش آمار'}
+              </span>
+              <button onClick={() => setEditingHeroStat(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16, color: A.muted }}>✕</button>
+            </div>
+
+            <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="عدد / مقدار" required>
+                  <Input
+                    value={editingHeroStat.value || ''}
+                    onChange={(v) => setEditingHeroStat({ ...editingHeroStat, value: v })}
+                    placeholder="مثال: ۲٬۴۰۰+"
+                  />
+                </Field>
+                <Field label="آیکون">
+                  <Select
+                    value={editingHeroStat.icon || 'star'}
+                    options={[
+                      { value: 'star',     label: '⭐ ستاره (امتیاز)' },
+                      { value: 'users',    label: '👥 کاربران' },
+                      { value: 'globe',    label: '🌍 جهانی (کشور)' },
+                      { value: 'grid',     label: '⚙️ ابزار / فیچر' },
+                      { value: 'thumb',    label: '👍 رضایت' },
+                      { value: 'download', label: '📥 دانلود' },
+                      { value: 'eye',      label: '👁 بازدید' },
+                      { value: 'chart',    label: '📊 رشد' },
+                      { value: 'tag',      label: '🏷️ برچسب' },
+                      { value: 'spark',    label: '✨ موفقیت' },
+                    ]}
+                    onChange={(v) => setEditingHeroStat({ ...editingHeroStat, icon: v })}
+                  />
+                </Field>
+              </div>
+
+              <Field label="برچسب (توضیح زیر عدد)" required>
+                <Input
+                  value={editingHeroStat.label || ''}
+                  onChange={(v) => setEditingHeroStat({ ...editingHeroStat, label: v })}
+                  placeholder="مثال: خیاطی فعال"
+                />
+              </Field>
+
+              <Field label="وضعیت نمایش">
+                <Toggle
+                  checked={editingHeroStat.on}
+                  onChange={(v) => setEditingHeroStat({ ...editingHeroStat, on: v })}
+                  label="نمایش در سایت"
+                />
+              </Field>
+
+              {/* Preview */}
+              <div style={{ padding: '14px 20px', borderRadius: 12, background: '#0E1530', textAlign: 'center' }}>
+                <div className="num" style={{ fontSize: 24, fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
+                  {editingHeroStat.value || '—'}
+                </div>
+                <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,.55)', marginTop: 4, fontWeight: 600 }}>
+                  {editingHeroStat.label || 'برچسب'}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: `1px solid ${A.line2}`, background: A.bg }}>
+              <Btn kind="ghost" onClick={() => setEditingHeroStat(null)}>انصراف</Btn>
+              <Btn kind="primary" onClick={handleSaveHeroStat}>ذخیره</Btn>
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   );
 };
@@ -990,8 +1169,16 @@ const AdminPageAbout = () => {
     { id: 'v3', t: 'پشتیبانی واقعی', d: 'تیکت‌های شما کمتر از ۱ ساعت پاسخ داده می‌شود.' },
   ]);
 
+  const defaultAboutStats = [
+    { id: 'as1', value: '۲٬۴۰۰+', label: 'کارگاه فعال' },
+    { id: 'as2', value: '۵', label: 'کشور' },
+    { id: 'as3', value: '۵', label: 'زبان پشتیبانی' },
+    { id: 'as4', value: '۴٫۸', label: 'امتیاز کاربران' },
+  ];
+  const [stats, setStats] = React.useState(aboutData.stats || defaultAboutStats);
   const [editingMember, setEditingMember] = React.useState(null);
   const [editingValue, setEditingValue] = React.useState(null);
+  const [editingAboutStat, setEditingAboutStat] = React.useState(null);
 
   const handleSaveMember = () => {
     if (!editingMember.name || !editingMember.role) {
@@ -1031,13 +1218,32 @@ const AdminPageAbout = () => {
     setValues(values.filter(x => x.id !== id));
   };
 
+  const handleSaveAboutStat = () => {
+    if (!editingAboutStat.value || !editingAboutStat.label) {
+      alert('عدد و برچسب آمار الزامی هستند.');
+      return;
+    }
+    if (editingAboutStat.isNew) {
+      const newId = 'as_' + Date.now();
+      setStats([...stats, { ...editingAboutStat, id: newId, isNew: undefined }]);
+    } else {
+      setStats(stats.map(x => x.id === editingAboutStat.id ? { ...editingAboutStat } : x));
+    }
+    setEditingAboutStat(null);
+  };
+
+  const handleDeleteAboutStat = (id) => {
+    if (!confirm('آیا از حذف این آمار اطمینان دارید؟')) return;
+    setStats(stats.filter(x => x.id !== id));
+  };
+
   const handlePublish = () => {
     window.saveData('/api/pages/about', {
-      heroTitle, heroDesc, story, team, values
+      heroTitle, heroDesc, story, team, values, stats
     }, (err) => {
       if (!err) {
         alert('تغییرات درباره ما با موفقیت منتشر شد.');
-        window.SEED.page_about = { heroTitle, heroDesc, story, team, values };
+        window.SEED.page_about = { heroTitle, heroDesc, story, team, values, stats };
       } else {
         alert('خطا در ثبت تغییرات.');
       }
@@ -1063,10 +1269,28 @@ const AdminPageAbout = () => {
           <Field label="متن داستان" hint="در پشتیبانی از ساده‌نویسی و پاراگراف‌های کوتاه.">
             <Textarea rows={7} value={story} onChange={setStory} />
           </Field>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 12 }}>
-            <NumberStat label="کارگاه فعال" value="۲٬۸۴۰" />
-            <NumberStat label="شهر تحت پوشش" value="۱۴" />
-            <NumberStat label="سال فعالیت" value="۴" />
+        </Card>
+
+        <Card
+          header="آمار و ارقام"
+          headerExtra={<Btn size="sm" kind="primary" icon="plus" onClick={() => setEditingAboutStat({ isNew: true, value: '', label: '' })}>آمار جدید</Btn>}
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 12 }}>
+            {stats.map((s) => (
+              <div key={s.id} style={{ padding: 14, borderRadius: 12, background: A.blueTnt, border: `1px solid ${A.line}`, position: 'relative' }}>
+                <div className="num" style={{ fontSize: 22, fontWeight: 800, color: A.blue, letterSpacing: '-0.02em' }}>{s.value}</div>
+                <div style={{ fontSize: 12, color: A.body, marginTop: 4, fontWeight: 600 }}>{s.label}</div>
+                <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 4 }}>
+                  <button title="ویرایش" style={{ ...iconRowBtn(), width: 22, height: 22, borderRadius: 5 }} onClick={() => setEditingAboutStat({ ...s })}><AI n="pen" size={11} /></button>
+                  <button title="حذف" style={{ ...iconRowBtn(A.red), width: 22, height: 22, borderRadius: 5 }} onClick={() => handleDeleteAboutStat(s.id)}><AI n="trash" size={11} /></button>
+                </div>
+              </div>
+            ))}
+            {stats.length === 0 && (
+              <div style={{ gridColumn: '1 / -1', padding: '28px 16px', textAlign: 'center', color: A.muted, fontSize: 13 }}>
+                هیچ آماری تعریف نشده. برای شروع دکمه «آمار جدید» را بزنید.
+              </div>
+            )}
           </div>
         </Card>
 
@@ -1131,15 +1355,15 @@ const AdminPageAbout = () => {
 
             <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
               <Field label="نام و نام خانوادگی">
-                <Input value={editingMember.name || ''} onChange={(e) => setEditingMember({ ...editingMember, name: e.target.value })} placeholder="مثال: علی محمدی" />
+                <Input value={editingMember.name || ''} onChange={(v) => setEditingMember({ ...editingMember, name: v })} placeholder="مثال: علی محمدی" />
               </Field>
 
               <Field label="سمت / نقش">
-                <Input value={editingMember.role || ''} onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value })} placeholder="مثال: هم‌بنیان‌گذار و مدیرعامل" />
+                <Input value={editingMember.role || ''} onChange={(v) => setEditingMember({ ...editingMember, role: v })} placeholder="مثال: هم‌بنیان‌گذار و مدیرعامل" />
               </Field>
 
               <Field label="بیوگرافی کوتاه / توضیحات">
-                <Textarea rows={3} value={editingMember.bio || ''} onChange={(e) => setEditingMember({ ...editingMember, bio: e.target.value })} placeholder="مثال: با ۱۲ سال تجربه در توسعهٔ نرم‌افزار B2B" />
+                <Textarea rows={3} value={editingMember.bio || ''} onChange={(v) => setEditingMember({ ...editingMember, bio: v })} placeholder="مثال: با ۱۲ سال تجربه در توسعهٔ نرم‌افزار B2B" />
               </Field>
 
               <div style={{ display:'flex', gap: 10, justifyContent:'flex-end', marginTop: 8 }}>
@@ -1169,16 +1393,56 @@ const AdminPageAbout = () => {
 
             <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
               <Field label="عنوان ارزش">
-                <Input value={editingValue.t || ''} onChange={(e) => setEditingValue({ ...editingValue, t: e.target.value })} placeholder="مثال: سادگی پیش از همه" />
+                <Input value={editingValue.t || ''} onChange={(v) => setEditingValue({ ...editingValue, t: v })} placeholder="مثال: سادگی پیش از همه" />
               </Field>
 
               <Field label="توضیح کوتاه">
-                <Textarea rows={3} value={editingValue.d || ''} onChange={(e) => setEditingValue({ ...editingValue, d: e.target.value })} placeholder="مثال: پیچیدگی را پشت پرده نگه می‌داریم." />
+                <Textarea rows={3} value={editingValue.d || ''} onChange={(v) => setEditingValue({ ...editingValue, d: v })} placeholder="مثال: پیچیدگی را پشت پرده نگه می‌داریم." />
               </Field>
 
               <div style={{ display:'flex', gap: 10, justifyContent:'flex-end', marginTop: 8 }}>
                 <Btn kind="outline" onClick={() => setEditingValue(null)}>انصراف</Btn>
                 <Btn onClick={handleSaveValue}>تایید و اعمال</Btn>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Editing About Stat Modal */}
+      {editingAboutStat && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 2000,
+          background: 'rgba(11,16,32,.55)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: 24,
+        }}>
+          <Card style={{ width: '100%', maxWidth: 400 }} padding={20}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: A.ink }}>
+                {editingAboutStat.isNew ? 'افزودن آمار جدید' : 'ویرایش آمار'}
+              </span>
+              <button onClick={() => setEditingAboutStat(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16, color: A.muted }}>✕</button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <Field label="عدد / مقدار" required>
+                <Input value={editingAboutStat.value || ''} onChange={(v) => setEditingAboutStat({ ...editingAboutStat, value: v })} placeholder="مثال: ۲٬۴۰۰+" />
+              </Field>
+              <Field label="برچسب (توضیح)" required>
+                <Input value={editingAboutStat.label || ''} onChange={(v) => setEditingAboutStat({ ...editingAboutStat, label: v })} placeholder="مثال: کارگاه فعال" />
+              </Field>
+              <div style={{ padding: '16px 20px', borderRadius: 12, background: A.blueTnt, textAlign: 'center', border: `1px solid ${A.line}` }}>
+                <div className="num" style={{ fontSize: 30, fontWeight: 800, color: A.blue, letterSpacing: '-0.03em' }}>
+                  {editingAboutStat.value || '—'}
+                </div>
+                <div style={{ fontSize: 13, color: A.body, marginTop: 4, fontWeight: 600 }}>
+                  {editingAboutStat.label || 'برچسب'}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
+                <Btn kind="outline" onClick={() => setEditingAboutStat(null)}>انصراف</Btn>
+                <Btn kind="primary" onClick={handleSaveAboutStat}>ذخیره</Btn>
               </div>
             </div>
           </Card>
@@ -1204,22 +1468,37 @@ const AdminPageContact = () => {
   const [supportEmail, setSupportEmail] = React.useState(contactData.email || "support@megraz.com");
   const [salesEmail, setSalesEmail] = React.useState(contactData.salesEmail || "sales@megraz.com");
   const [phone, setPhone] = React.useState(contactData.phone || "۰۲۱ ۲۸۴۲ ۸۴۴۸");
+  const [whatsapp, setWhatsapp] = React.useState(contactData.whatsapp || "۰۹۱۲۰۰۰۰۰۰۰");
   const [hours, setHours] = React.useState(contactData.hours || "شنبه تا چهارشنبه · ۹ تا ۱۸");
   const [address, setAddress] = React.useState(contactData.address || "تهران، خیابان ولیعصر، نرسیده به میدان ونک، پلاک ۲۱۴۰، طبقه ۴");
   const [coordinates, setCoordinates] = React.useState(contactData.coordinates || "35.7575, 51.4097");
 
-  // Default channels if not found in db
+  // Form settings from DB
+  const formData = contactData.form || {};
+  const [formTitle, setFormTitle] = React.useState(formData.title || "با ما در ارتباط باشید");
+  const [formDesc, setFormDesc] = React.useState(formData.description || "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم.");
+  const [inboxEmail, setInboxEmail] = React.useState(formData.inboxEmail || "inbox@megraz.com");
+  const [autoReply, setAutoReply] = React.useState(formData.autoReply !== false);
+  const [formSubjectsText, setFormSubjectsText] = React.useState(
+    (formData.subjects || ["مشاوره و خرید", "درخواست وب‌سایت اختصاصی", "پشتیبانی فنی", "همکاری و نمایندگی", "سایر"]).join('\n')
+  );
+
+  // Channels
   const defaultChannels = [
-    { key: 'phone', ic: 'phone', label: 'تلفن گویا', val: '۰۲۱ ۲۸۴۲ ۸۴۴۸', on: true },
-    { key: 'mail',  ic: 'mail',  label: 'ایمیل پشتیبانی', val: 'support@megraz.com', on: true },
-    { key: 'telegram', ic: 'chat',  label: 'تلگرام',    val: '@megraz_support', on: true },
-    { key: 'instagram', ic: 'chat',  label: 'اینستاگرام', val: 'megraz_official', on: true },
-    { key: 'whatsapp', ic: 'chat',  label: 'واتساپ',    val: '+98 21 2842 8448', on: true },
-    { key: 'youtube', ic: 'video',  label: 'یوتیوب',    val: 'megraz_channel', on: true },
-    { key: 'eitaa',  ic: 'send',  label: 'ایتا',      val: '@megraz', on: false },
-    { key: 'bale',   ic: 'send',  label: 'بله',       val: '@megraz', on: false },
+    { key: 'phone',     ic: 'phone', label: 'تلفن گویا',       val: '۰۲۱ ۲۸۴۲ ۸۴۴۸',    on: true },
+    { key: 'mail',      ic: 'mail',  label: 'ایمیل پشتیبانی',  val: 'support@megraz.com', on: true },
+    { key: 'telegram',  ic: 'chat',  label: 'تلگرام',           val: '@megraz_support',    on: true },
+    { key: 'instagram', ic: 'chat',  label: 'اینستاگرام',      val: 'megraz_official',    on: true },
+    { key: 'whatsapp',  ic: 'chat',  label: 'واتساپ',           val: '+98 21 2842 8448',   on: true },
+    { key: 'youtube',   ic: 'video', label: 'یوتیوب',           val: 'megraz_channel',     on: true },
+    { key: 'eitaa',     ic: 'send',  label: 'ایتا',             val: '@megraz',            on: false },
+    { key: 'bale',      ic: 'send',  label: 'بله',              val: '@megraz',            on: false },
   ];
-  const [channels, setChannels] = React.useState(contactData.channels || defaultChannels);
+  const [channels, setChannels] = React.useState(
+    (contactData.channels && contactData.channels.length > 0) ? contactData.channels : defaultChannels
+  );
+  const [addingChannel, setAddingChannel] = React.useState(false);
+  const [newChannel, setNewChannel] = React.useState({ key: '', ic: 'chat', label: '', val: '', on: true });
 
   const handleChannelValChange = (key, val) => {
     setChannels(prev => prev.map(c => c.key === key ? { ...c, val } : c));
@@ -1229,24 +1508,55 @@ const AdminPageContact = () => {
     setChannels(prev => prev.map(c => c.key === key ? { ...c, on } : c));
   };
 
+  const handleDeleteChannel = (key) => {
+    if (!confirm('آیا از حذف این کانال اطمینان دارید؟')) return;
+    setChannels(prev => prev.filter(c => c.key !== key));
+  };
+
+  const handleAddChannel = () => {
+    if (!newChannel.key || !newChannel.label) {
+      alert('کلید یکتا و نام کانال الزامی هستند.');
+      return;
+    }
+    if (channels.find(c => c.key === newChannel.key)) {
+      alert('کلید کانال تکراری است. یک کلید یکتا انتخاب کنید.');
+      return;
+    }
+    setChannels(prev => [...prev, { ...newChannel }]);
+    setNewChannel({ key: '', ic: 'chat', label: '', val: '', on: true });
+    setAddingChannel(false);
+  };
+
   const handlePublish = () => {
-    window.saveData('/api/pages/contact', {
-      phone, email: supportEmail, salesEmail, hours, address, coordinates, channels
-    }, (err) => {
+    const formSubjects = formSubjectsText.split('\n').map(s => s.trim()).filter(Boolean);
+    const contactPayload = {
+      phone, email: supportEmail, whatsapp, salesEmail, hours, address, coordinates, channels,
+      form: { title: formTitle, description: formDesc, inboxEmail, autoReply, subjects: formSubjects }
+    };
+    window.saveData('/api/pages/contact', contactPayload, (err) => {
       if (!err) {
         alert('تغییرات تماس با ما با موفقیت منتشر شد.');
-        window.SEED.contact = {
-          phone, email: supportEmail, salesEmail, hours, address, coordinates, channels
-        };
+        window.SEED.contact = contactPayload;
       } else {
         alert('خطا در ثبت تغییرات.');
       }
     });
   };
 
+  const channelIconOptions = [
+    { value: 'phone', label: 'تلفن' },
+    { value: 'mail',  label: 'ایمیل' },
+    { value: 'chat',  label: 'چت / شبکه اجتماعی' },
+    { value: 'send',  label: 'ارسال / پیام' },
+    { value: 'video', label: 'ویدیو' },
+    { value: 'globe', label: 'وب / اینترنت' },
+  ];
+
   return (
     <div style={{ display:'grid', gridTemplateColumns: isMobile || isTablet ? '1fr' : '1fr 360px', gap: 18, alignItems:'start' }}>
       <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+
+        {/* Basic contact info */}
         <Card header="اطلاعات اصلی تماس">
           <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
             <Field label="ایمیل پشتیبانی" required>
@@ -1257,6 +1567,9 @@ const AdminPageContact = () => {
             </Field>
             <Field label="تلفن پشتیبانی">
               <Input value={phone} onChange={setPhone} dir="rtl" />
+            </Field>
+            <Field label="واتساپ">
+              <Input value={whatsapp} onChange={setWhatsapp} dir="ltr" monospace />
             </Field>
             <Field label="ساعات کاری">
               <Input value={hours} onChange={setHours} />
@@ -1270,11 +1583,17 @@ const AdminPageContact = () => {
           </Field>
         </Card>
 
-        <Card header="کانال‌های ارتباطی (شبکه‌های اجتماعی و تماس)" padding={6}>
+        {/* Channels */}
+        <Card
+          header="کانال‌های ارتباطی"
+          headerExtra={<Btn size="sm" kind="outline" icon="plus" onClick={() => setAddingChannel(true)}>کانال جدید</Btn>}
+          padding={6}
+        >
           {channels.map((c, i) => (
             <div key={c.key} style={{
               display:'flex', alignItems:'center', gap: 14, padding:'14px 16px',
               borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`,
+              background: c.on ? '#fff' : '#FAFBFD',
             }}>
               <div style={{ width: 36, height: 36, borderRadius: 10, background: A.blueSft, color: A.blue, display:'flex', alignItems:'center', justifyContent:'center', flexShrink: 0 }}>
                 <AI n={c.ic} size={18} />
@@ -1283,32 +1602,79 @@ const AdminPageContact = () => {
                 <div style={{ fontSize: 13, fontWeight: 700, color: A.ink, marginBottom: 4 }}>{c.label}</div>
                 <Input value={c.val} onChange={(newVal) => handleChannelValChange(c.key, newVal)} dir="ltr" monospace />
               </div>
-              <div style={{ flexShrink: 0 }}>
+              <div style={{ display:'flex', alignItems:'center', gap: 8, flexShrink: 0 }}>
                 <Toggle checked={c.on} onChange={(newOn) => handleChannelToggle(c.key, newOn)} label="فعال" />
+                <button title="حذف کانال" style={iconRowBtn(A.red)} onClick={() => handleDeleteChannel(c.key)}>
+                  <AI n="trash" size={14} />
+                </button>
               </div>
             </div>
           ))}
+          {channels.length === 0 && (
+            <div style={{ padding: '24px 16px', textAlign: 'center', color: A.muted, fontSize: 13 }}>
+              هیچ کانالی تعریف نشده. با دکمه «کانال جدید» اضافه کنید.
+            </div>
+          )}
         </Card>
 
+        {/* Contact form settings */}
         <Card header="فرم تماس">
           <Field label="عنوان بالای فرم">
-            <Input value="با ما در ارتباط باشید" />
+            <Input value={formTitle} onChange={setFormTitle} placeholder="با ما در ارتباط باشید" />
           </Field>
           <Field label="توضیح کوتاه">
-            <Textarea rows={2} value="هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم." />
+            <Textarea rows={2} value={formDesc} onChange={setFormDesc} placeholder="هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم." />
           </Field>
           <Field label="ایمیل دریافت پیام‌ها" hint="پیام‌های ثبت‌شده در این آدرس نسخه‌برداری می‌شود.">
-            <Input value="inbox@megraz.com" dir="ltr" monospace />
+            <Input value={inboxEmail} onChange={setInboxEmail} dir="ltr" monospace />
           </Field>
           <Field label="پاسخ خودکار">
-            <Toggle checked={true} label="ارسال ایمیل اتوماتیک" hint="«پیام شما دریافت شد و در صف بررسی است.»" />
+            <Toggle checked={autoReply} onChange={setAutoReply} label="ارسال ایمیل اتوماتیک" hint="«پیام شما دریافت شد و در صف بررسی است.»" />
           </Field>
           <Field label="گزینه‌های موضوع پیام" hint="هر مورد را در یک خط بنویسید.">
-            <Textarea rows={4} value={'پشتیبانی\nسوال فنی\nمشاوره خرید\nگزارش باگ\nهمکاری'} />
+            <Textarea rows={5} value={formSubjectsText} onChange={setFormSubjectsText} />
           </Field>
         </Card>
+
       </div>
       <SidePreview onPublish={handlePublish} />
+
+      {/* Add Channel Modal */}
+      {addingChannel && (
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 2000,
+          background: 'rgba(11,16,32,.55)', backdropFilter: 'blur(4px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
+        }}>
+          <Card style={{ width: '100%', maxWidth: 440 }} padding={0}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding: '16px 20px', borderBottom: `1px solid ${A.line2}` }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: A.ink }}>افزودن کانال جدید</span>
+              <button onClick={() => setAddingChannel(false)} style={{ border:'none', background:'none', cursor:'pointer', fontSize: 16, color: A.muted }}>✕</button>
+            </div>
+            <div style={{ padding: 20, display:'flex', flexDirection:'column', gap: 14 }}>
+              <div style={{ display:'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="کلید یکتا (key)" required hint="مثال: linkedin">
+                  <Input value={newChannel.key} onChange={(v) => setNewChannel({ ...newChannel, key: v.toLowerCase().replace(/\s/g, '_') })} dir="ltr" placeholder="linkedin" />
+                </Field>
+                <Field label="آیکون">
+                  <Select value={newChannel.ic} options={channelIconOptions} onChange={(v) => setNewChannel({ ...newChannel, ic: v })} />
+                </Field>
+              </div>
+              <Field label="نام نمایشی" required>
+                <Input value={newChannel.label} onChange={(v) => setNewChannel({ ...newChannel, label: v })} placeholder="لینکدین" />
+              </Field>
+              <Field label="مقدار (آدرس / شناسه)">
+                <Input value={newChannel.val} onChange={(v) => setNewChannel({ ...newChannel, val: v })} dir="ltr" placeholder="megraz_official" />
+              </Field>
+              <Toggle checked={newChannel.on} onChange={(v) => setNewChannel({ ...newChannel, on: v })} label="فعال از همان ابتدا" />
+            </div>
+            <div style={{ display:'flex', justifyContent:'flex-end', gap: 10, padding: '16px 20px', borderTop: `1px solid ${A.line2}`, background: A.bg }}>
+              <Btn kind="ghost" onClick={() => setAddingChannel(false)}>انصراف</Btn>
+              <Btn kind="primary" onClick={handleAddChannel}>افزودن کانال</Btn>
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   );
 };
@@ -1325,6 +1691,11 @@ const AdminPageFooter = () => {
   const [demoNewTab, setDemoNewTab] = React.useState(footerData.demo_btn?.new_tab || false);
   const [demoShow, setDemoShow] = React.useState(footerData.demo_btn?.show !== false);
 
+  const [copyright, setCopyright] = React.useState(footerData.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.");
+  const [creditText, setCreditText] = React.useState(footerData.credit_text || "شرکت چابک پرداز میران");
+  const [creditLink, setCreditLink] = React.useState(footerData.credit_link || "https://cpmiran.ir");
+  const [creditShow, setCreditShow] = React.useState(footerData.credit_show !== false);
+
   const [menus, setMenus] = React.useState(footerData.menus || []);
 
   const handlePublish = () => {
@@ -1336,6 +1707,10 @@ const AdminPageFooter = () => {
         new_tab: demoNewTab,
         show: demoShow
       },
+      copyright,
+      credit_text: creditText,
+      credit_link: creditLink,
+      credit_show: creditShow,
       menus
     };
     window.saveData('/api/settings/footer', { footer_settings: updatedFooter }, (err) => {
@@ -1389,6 +1764,23 @@ const AdminPageFooter = () => {
           <Field label="توضیحات فوتر" hint="متن کوتاهی که در ستون اول فوتر زیر لوگو نمایش داده می‌شود.">
             <Textarea rows={3} value={description} onChange={setDescription} />
           </Field>
+        </Card>
+
+        <Card header="نوشته پایین فوتر (کپی‌رایت و اعتبار)">
+          <Field label="متن کپی‌رایت" hint="جمله‌ای که در پایین‌ترین قسمت فوتر نمایش داده می‌شود.">
+            <Input value={copyright} onChange={setCopyright} />
+          </Field>
+          <div style={{ marginTop: 12 }}>
+            <Field label="نام شرکت/سازنده (اعتبار)" hint="در کنار کپی‌رایت با لینک نمایش داده می‌شود.">
+              <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+                <Input value={creditText} onChange={setCreditText} placeholder="شرکت چابک پرداز میران" />
+                <Input value={creditLink} onChange={setCreditLink} dir="ltr" placeholder="https://cpmiran.ir" />
+              </div>
+            </Field>
+            <div style={{ marginTop: 10 }}>
+              <Toggle checked={creditShow} onChange={setCreditShow} label="نمایش نام شرکت/سازنده در فوتر" />
+            </div>
+          </div>
         </Card>
 
         <Card header="تنظیمات دکمه درخواست دمو">

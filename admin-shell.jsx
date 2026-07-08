@@ -25,10 +25,14 @@ const NAV = [
     { key: 'downloads', icon: 'download', label: 'دانلودها' },
     { key: 'languages', icon: 'globe',    label: 'زبان‌ها' },
   ]},
+  { group: 'مرکز کمک', items: [
+    { key: 'help-categories',     icon: 'tag',  label: 'دسته‌بندی‌های راهنما' },
+    { key: 'help-articles',       icon: 'page', label: 'مقالات راهنما', badge: 'plus' },
+    { key: 'support',             icon: 'chat', label: 'FAQ و هیرو' },
+  ]},
   { group: 'ارتباط با کاربر', items: [
     { key: 'tickets',  icon: 'help',  label: 'تیکت‌های پشتیبانی', badgeCount: 4 },
     { key: 'messages', icon: 'inbox', label: 'پیام‌های تماس',     badgeCount: 2 },
-    { key: 'support',  icon: 'chat',  label: 'مرکز کمک و FAQ' },
   ]},
   { group: 'سیستم', items: [
     { key: 'media',    icon: 'image', label: 'کتابخانهٔ رسانه' },
@@ -108,7 +112,8 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
             )}
             {g.items.map((it) => {
               const isActive = route === it.key
-                || (it.key === 'blog-posts' && route === 'blog-editor');
+                || (it.key === 'blog-posts' && route === 'blog-editor')
+                || (it.key === 'help-articles' && route === 'help-article-editor');
               let badgeCount = it.badgeCount;
               if (it.key === 'messages') {
                 badgeCount = window.SEED?.messages?.filter(m => m.unread).length || 0;
@@ -192,10 +197,221 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
   );
 };
 
+// ---- Notification Dropdown ---------------------------------------------
+const NotifDropdown = ({ go, onClose }) => {
+  const messages = (window.SEED?.messages || []).filter(m => m.unread);
+  const tickets = (window.SEED?.tickets || []).filter(t => t.status === 'باز');
+
+  const total = messages.length + tickets.length;
+
+  const handleMsgClick = (msgId) => {
+    onClose();
+    go('messages');
+  };
+
+  const handleTicketClick = (ticketId) => {
+    onClose();
+    go('tickets');
+  };
+
+  return (
+    <div style={{
+      position: 'absolute', top: 'calc(100% + 8px)', insetInlineEnd: 0,
+      width: 360, maxHeight: 480,
+      background: '#fff',
+      border: `1px solid ${A.line}`,
+      borderRadius: 16,
+      boxShadow: '0 20px 48px -8px rgba(11,16,32,.18), 0 4px 16px -4px rgba(11,16,32,.10)',
+      zIndex: 200,
+      display: 'flex', flexDirection: 'column',
+      overflow: 'hidden',
+    }}>
+      {/* Header */}
+      <div style={{
+        padding: '14px 18px',
+        borderBottom: `1px solid ${A.line2}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 30, height: 30, borderRadius: 8, background: A.blueSft, color: A.blue, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <AI n="bell" size={15} />
+          </div>
+          <span style={{ fontSize: 14, fontWeight: 800, color: A.ink }}>اعلانات</span>
+          {total > 0 && (
+            <span style={{
+              background: A.red, color: '#fff', fontSize: 10.5, fontWeight: 800,
+              padding: '2px 8px', borderRadius: 999, minWidth: 20, textAlign: 'center',
+            }}>{faNum(total)}</span>
+          )}
+        </div>
+        <button onClick={onClose} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: A.muted, padding: 4, borderRadius: 6 }}>
+          <AI n="close" size={16} />
+        </button>
+      </div>
+
+      {/* List */}
+      <div style={{ overflowY: 'auto', flex: 1 }}>
+        {total === 0 ? (
+          <div style={{ padding: '40px 20px', textAlign: 'center', color: A.muted }}>
+            <div style={{ width: 48, height: 48, borderRadius: '50%', background: A.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+              <AI n="bell" size={22} color={A.faint} />
+            </div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: A.ink2, marginBottom: 4 }}>اعلان جدیدی ندارید</div>
+            <div style={{ fontSize: 12, color: A.muted }}>وقتی پیام یا تیکت جدیدی برسد اینجا می‌بینید.</div>
+          </div>
+        ) : (
+          <div>
+            {/* Unread messages */}
+            {messages.length > 0 && (
+              <div>
+                <div style={{ padding: '10px 18px 6px', fontSize: 10.5, fontWeight: 700, color: A.muted, letterSpacing: '0.04em' }}>
+                  پیام‌های تماس خوانده‌نشده
+                </div>
+                {messages.map((m, i) => (
+                  <button
+                    key={m.id}
+                    onClick={() => handleMsgClick(m.id)}
+                    style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 12,
+                      width: '100%', padding: '12px 18px',
+                      border: 'none', background: 'transparent',
+                      cursor: 'pointer', fontFamily: 'inherit', textAlign: 'start',
+                      borderTop: i === 0 ? `1px solid ${A.line2}` : `1px solid ${A.line2}`,
+                      transition: 'background .12s',
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = A.blueTnt}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <div style={{ position: 'relative', flexShrink: 0 }}>
+                      <Avatar name={m.name} size={36} />
+                      <span style={{
+                        position: 'absolute', bottom: -2, insetInlineEnd: -2,
+                        width: 14, height: 14, borderRadius: '50%',
+                        background: A.blue, border: '2px solid #fff',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <AI n="mail" size={7} color="#fff" />
+                      </span>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: A.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
+                        <span style={{ fontSize: 10.5, color: A.muted, flexShrink: 0 }}>{m.ago}</span>
+                      </div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.subject}</div>
+                      <div style={{ fontSize: 11.5, color: A.muted, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.preview}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Open tickets */}
+            {tickets.length > 0 && (
+              <div>
+                <div style={{ padding: '10px 18px 6px', fontSize: 10.5, fontWeight: 700, color: A.muted, letterSpacing: '0.04em', borderTop: messages.length > 0 ? `1px solid ${A.line2}` : 'none' }}>
+                  تیکت‌های پشتیبانی باز
+                </div>
+                {tickets.map((t, i) => (
+                  <button
+                    key={t.id}
+                    onClick={() => handleTicketClick(t.id)}
+                    style={{
+                      display: 'flex', alignItems: 'flex-start', gap: 12,
+                      width: '100%', padding: '12px 18px',
+                      border: 'none', background: 'transparent',
+                      cursor: 'pointer', fontFamily: 'inherit', textAlign: 'start',
+                      borderTop: `1px solid ${A.line2}`,
+                      transition: 'background .12s',
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = '#FFF8F0'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <div style={{ position: 'relative', flexShrink: 0 }}>
+                      <Avatar name={t.user} size={36} />
+                      <span style={{
+                        position: 'absolute', bottom: -2, insetInlineEnd: -2,
+                        width: 14, height: 14, borderRadius: '50%',
+                        background: A.red, border: '2px solid #fff',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <AI n="help" size={7} color="#fff" />
+                      </span>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: A.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.user}</span>
+                        <span style={{ fontSize: 10, fontWeight: 800, background: '#FEE2E2', color: A.red, padding: '2px 7px', borderRadius: 999, flexShrink: 0 }}>باز</span>
+                      </div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: A.ink2, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.subject}</div>
+                      <div style={{ fontSize: 11.5, color: A.muted, marginTop: 2, fontFamily: '"JetBrains Mono", monospace' }}>{t.id}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      {total > 0 && (
+        <div style={{ borderTop: `1px solid ${A.line2}`, display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+          <button
+            onClick={() => { onClose(); go('messages'); }}
+            style={{
+              padding: '12px 16px', border: 'none', borderInlineEnd: `1px solid ${A.line2}`,
+              background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
+              fontSize: 12.5, fontWeight: 700, color: A.blue,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              transition: 'background .12s',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = A.blueSft}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <AI n="inbox" size={14} /> پیام‌ها
+          </button>
+          <button
+            onClick={() => { onClose(); go('tickets'); }}
+            style={{
+              padding: '12px 16px', border: 'none',
+              background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
+              fontSize: 12.5, fontWeight: 700, color: A.red,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              transition: 'background .12s',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = '#FFF5F5'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <AI n="help" size={14} /> تیکت‌ها
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ---- Topbar ------------------------------------------------------------
 const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet, go }) => {
   const [search, setSearch] = React.useState('');
-  const unreadMessagesCount = window.SEED?.messages?.filter(m => m.unread).length || 0;
+  const [notifOpen, setNotifOpen] = React.useState(false);
+  const notifRef = React.useRef(null);
+
+  const unreadMessages = (window.SEED?.messages || []).filter(m => m.unread);
+  const openTickets = (window.SEED?.tickets || []).filter(t => t.status === 'باز');
+  const totalNotif = unreadMessages.length + openTickets.length;
+
+  React.useEffect(() => {
+    if (!notifOpen) return;
+    const handler = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [notifOpen]);
+
   return (
     <header style={{
       height: 64, flexShrink: 0,
@@ -251,23 +467,36 @@ const Topbar = ({ title, crumb, onToggleNav, isMobile, isTablet, go }) => {
       <a href="/" target="_blank" rel="noopener noreferrer" title="مشاهده وبسایت" style={iconBtn()}>
         <AI n="ext" size={18} />
       </a>
-      <button 
-        onClick={() => go && go('messages')}
-        title={unreadMessagesCount > 0 ? `شما ${faNum(unreadMessagesCount)} پیام خوانده‌نشده دارید` : 'پیام جدیدی ندارید'} 
-        style={{ ...iconBtn(), position:'relative' }}
-      >
-        <AI n="bell" size={18} />
-        {unreadMessagesCount > 0 && (
-          <span style={{
-            position:'absolute', top: -3, insetInlineEnd: -3,
-            background: A.red, color:'#fff', fontSize: 10, fontWeight: 800,
-            width: 16, height: 16, borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
-            border: '2px solid #fff',
-          }}>
-            {faNum(unreadMessagesCount)}
-          </span>
+
+      {/* Bell / Notification dropdown */}
+      <div ref={notifRef} style={{ position: 'relative' }}>
+        <button
+          onClick={() => setNotifOpen(o => !o)}
+          title={totalNotif > 0 ? `${faNum(totalNotif)} اعلان جدید دارید` : 'اعلانات'}
+          style={{
+            ...iconBtn(),
+            background: notifOpen ? A.blueSft : '#fff',
+            borderColor: notifOpen ? A.blue : A.line,
+            color: notifOpen ? A.blue : A.ink2,
+          }}
+        >
+          <AI n="bell" size={18} />
+          {totalNotif > 0 && (
+            <span style={{
+              position: 'absolute', top: -3, insetInlineEnd: -3,
+              background: A.red, color: '#fff', fontSize: 10, fontWeight: 800,
+              width: 16, height: 16, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '2px solid #fff',
+              pointerEvents: 'none',
+            }}>
+              {faNum(totalNotif > 9 ? 9 : totalNotif)}{totalNotif > 9 ? '+' : ''}
+            </span>
+          )}
+        </button>
+        {notifOpen && (
+          <NotifDropdown go={go} onClose={() => setNotifOpen(false)} />
         )}
-      </button>
+      </div>
 
       {/* User */}
       <div style={{ display:'flex', alignItems:'center', gap: 10, padding: '4px 4px 4px 10px', borderRadius: 999, border: `1px solid ${A.line}`, cursor:'pointer' }}>

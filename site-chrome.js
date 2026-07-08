@@ -288,6 +288,10 @@ const SiteFooter = () => {
     show: true,
     new_tab: false
   };
+  const copyright = footerSettings.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.";
+  const creditText = footerSettings.credit_text || "شرکت چابک پرداز میران";
+  const creditLink = footerSettings.credit_link || "https://cpmiran.ir";
+  const creditShow = footerSettings.credit_show !== false;
   const defaultMenus = [{
     title: 'محصول',
     items: [['امکانات نرم‌افزار', '/#features'], ['دانلود', '/#download'], ['تغییرات نسخه‌ها', '/changelog'], ['بلاگ', '/blog'], ['نقشه‌ی راه', '/changelog#roadmap']].map(([label, link]) => ({
@@ -507,9 +511,23 @@ const SiteFooter = () => {
       style: {
         marginTop: 24,
         fontSize: 12,
-        opacity: .8
+        opacity: .8,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 6
       }
-    }, "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.")));
+    }, /*#__PURE__*/React.createElement("span", null, copyright), creditShow && creditText && /*#__PURE__*/React.createElement("a", {
+      href: creditLink,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      style: {
+        color: 'rgba(255,255,255,.5)',
+        textDecoration: 'none',
+        fontSize: 11
+      }
+    }, creditText))));
   }
 
   // Grid system dynamically adjusts template columns depending on the number of menus
@@ -679,14 +697,20 @@ const SiteFooter = () => {
       display: 'flex',
       justifyContent: 'space-between',
       alignItems: 'center',
-      fontSize: 12.5
+      fontSize: 12.5,
+      flexWrap: 'wrap',
+      gap: 8
     }
-  }, /*#__PURE__*/React.createElement("span", null, "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است."), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, copyright), creditShow && creditText && /*#__PURE__*/React.createElement("a", {
+    href: creditLink,
+    target: "_blank",
+    rel: "noopener noreferrer",
     style: {
-      display: 'flex',
-      gap: 22
+      color: 'rgba(255,255,255,.45)',
+      textDecoration: 'none',
+      fontSize: 12
     }
-  }, /*#__PURE__*/React.createElement("span", null, "قوانین استفاده"), /*#__PURE__*/React.createElement("span", null, "حریم خصوصی"), /*#__PURE__*/React.createElement("span", null, "کوکی‌ها")))));
+  }, creditText))));
 };
 
 // === PAGE HERO (shared header band for secondary pages) ====================

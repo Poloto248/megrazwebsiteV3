@@ -324,6 +324,9 @@ async function initDB() {
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS printer_guide JSONB");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS prereq_guide JSONB");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS key_points JSONB");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS about_stats JSONB");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS contact_form JSONB");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS support_page JSONB");
 
     // Ensure toolsGrid is present in settings JSONB sections
     try {
@@ -429,6 +432,73 @@ async function initDB() {
     await pool.query("CREATE INDEX IF NOT EXISTS idx_messages_created_at ON messages(created_at DESC)");
     await pool.query("CREATE INDEX IF NOT EXISTS idx_faqs_display_order ON faqs(display_order ASC)");
 
+    // ── Help Center tables ────────────────────────────────────────────────────
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS help_categories (
+        id VARCHAR(50) PRIMARY KEY,
+        icon VARCHAR(50) DEFAULT 'cube',
+        slug VARCHAR(100) UNIQUE,
+        title VARCHAR(255) NOT NULL,
+        description TEXT,
+        titles JSONB DEFAULT '{}',
+        descriptions JSONB DEFAULT '{}',
+        display_order INT DEFAULT 0,
+        is_visible BOOLEAN DEFAULT TRUE
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS help_articles (
+        id SERIAL PRIMARY KEY,
+        category_id VARCHAR(50) REFERENCES help_categories(id) ON DELETE SET NULL,
+        slug VARCHAR(255) UNIQUE NOT NULL,
+        status VARCHAR(50) DEFAULT 'پیش‌نویس',
+        display_order INT DEFAULT 0,
+        views INT DEFAULT 0,
+        featured_image TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS help_article_translations (
+        article_id INT REFERENCES help_articles(id) ON DELETE CASCADE,
+        lang_code VARCHAR(10) NOT NULL,
+        title VARCHAR(255),
+        excerpt TEXT,
+        body JSONB DEFAULT '[]',
+        seo_title VARCHAR(255),
+        seo_description TEXT,
+        seo_keywords VARCHAR(255),
+        PRIMARY KEY (article_id, lang_code)
+      )
+    `);
+
+    await pool.query("CREATE INDEX IF NOT EXISTS idx_help_articles_category ON help_articles(category_id)");
+    await pool.query("CREATE INDEX IF NOT EXISTS idx_help_articles_status ON help_articles(status)");
+    await pool.query("CREATE INDEX IF NOT EXISTS idx_help_article_translations_article ON help_article_translations(article_id)");
+
+    // Seed default help categories if empty
+    const helpCatCheck = await pool.query('SELECT 1 FROM help_categories LIMIT 1');
+    if (helpCatCheck.rowCount === 0) {
+      console.log("Seeding help categories...");
+      const helpCats = [
+        { id: 'hc1', icon: 'cube',  slug: 'getting-started', title: 'شروع به کار',           description: 'نصب، ورود و اولین سفارش',             order: 1 },
+        { id: 'hc2', icon: 'ruler', slug: 'measurement',     title: 'اندازه‌گیری و مشتریان', description: 'ثبت اندازه، پروفایل و تاریخچه',        order: 2 },
+        { id: 'hc3', icon: 'box',   slug: 'inventory',       title: 'فروشگاه و موجودی',       description: 'فروش پارچه و مدیریت انبار',            order: 3 },
+        { id: 'hc4', icon: 'chart', slug: 'accounting',      title: 'حسابداری و گزارش‌ها',    description: 'درآمد، بدهی و فاکتور',                  order: 4 },
+        { id: 'hc5', icon: 'globe', slug: 'website',         title: 'رهگیری و وب‌سایت',       description: 'صفحه اختصاصی و سفارش آنلاین',         order: 5 },
+        { id: 'hc6', icon: 'bell',  slug: 'notifications',   title: 'پیامک و اعلان‌ها',       description: 'تنظیم پیامک خودکار',                    order: 6 },
+      ];
+      for (const c of helpCats) {
+        await pool.query(
+          `INSERT INTO help_categories (id, icon, slug, title, description, display_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, TRUE)`,
+          [c.id, c.icon, c.slug, c.title, c.description, c.order]
+        );
+      }
+    }
+
     // Seed default SVGs if null
     const defaultLogoSvg = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path d="M19 50 L31.5 14 M45 50 L32.5 14" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -460,6 +530,10 @@ async function initDB() {
         new_tab: false,
         show: true
       },
+      copyright: "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.",
+      credit_text: "شرکت چابک پرداز میران",
+      credit_link: "https://cpmiran.ir",
+      credit_show: true,
       menus: [
         {
           title: "محصول",
@@ -497,6 +571,21 @@ async function initDB() {
     await pool.query("UPDATE settings SET contact_channels = $1 WHERE contact_channels IS NULL", [JSON.stringify(defaultChannels)]);
     await pool.query("UPDATE settings SET footer_settings = $1 WHERE footer_settings IS NULL", [JSON.stringify(defaultFooterSettings)]);
     await pool.query("UPDATE settings SET contact_sales_email = 'sales@megraz.com' WHERE contact_sales_email IS NULL");
+    const defaultAboutStats = JSON.stringify([
+      { id: 'as1', value: '۲٬۴۰۰+', label: 'کارگاه فعال' },
+      { id: 'as2', value: '۵', label: 'کشور' },
+      { id: 'as3', value: '۵', label: 'زبان پشتیبانی' },
+      { id: 'as4', value: '۴٫۸', label: 'امتیاز کاربران' },
+    ]);
+    await pool.query("UPDATE settings SET about_stats = $1 WHERE about_stats IS NULL", [defaultAboutStats]);
+    const defaultContactForm = JSON.stringify({
+      title: "با ما در ارتباط باشید",
+      description: "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم.",
+      inboxEmail: "inbox@megraz.com",
+      autoReply: true,
+      subjects: ["مشاوره و خرید", "درخواست وب‌سایت اختصاصی", "پشتیبانی فنی", "همکاری و نمایندگی", "سایر"]
+    });
+    await pool.query("UPDATE settings SET contact_form = $1 WHERE contact_form IS NULL", [defaultContactForm]);
   } catch (err) {
     console.error("Error setting up database tables:", err.message, err.position || err.stack || err);
   }

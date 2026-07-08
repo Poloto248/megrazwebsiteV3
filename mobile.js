@@ -134,6 +134,7 @@ const VarBMobile = () => {
     }
   }, /*#__PURE__*/React.createElement("a", {
     href: "#download",
+    className: "mg-btn-blue",
     style: {
       background: BRAND.blue,
       color: '#fff',
@@ -205,6 +206,7 @@ const VarBMobile = () => {
     key: t,
     href: href,
     onClick: () => setMenuOpen(false),
+    className: "mg-nav-link",
     style: {
       color: BRAND.ink2,
       textDecoration: 'none',
@@ -220,7 +222,9 @@ const VarBMobile = () => {
       marginTop: 10
     }
   }, /*#__PURE__*/React.createElement("a", {
-    href: "/admin",
+    href: "https://admin.megraz.com/manager/login",
+    target: "_blank",
+    rel: "noopener noreferrer",
     style: {
       flex: 1,
       textAlign: 'center',
@@ -352,6 +356,7 @@ const VarBMobile = () => {
     }
   }, /*#__PURE__*/React.createElement("a", {
     href: "#download",
+    className: "mg-btn-primary",
     style: {
       background: BRAND.ink,
       color: '#fff',
@@ -499,6 +504,7 @@ const VarBMobile = () => {
       display: 'block'
     }
   }) : /*#__PURE__*/React.createElement(RealAppHome, null)), /*#__PURE__*/React.createElement("div", {
+    className: "mg-float",
     style: {
       position: 'absolute',
       top: 60,
@@ -514,6 +520,7 @@ const VarBMobile = () => {
       minWidth: 168
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "mg-pulse",
     style: {
       width: 30,
       height: 30,
@@ -568,6 +575,7 @@ const VarBMobile = () => {
     const i = it.icon || it.i;
     return /*#__PURE__*/React.createElement("div", {
       key: it.t,
+      className: "mg-keypoint",
       style: {
         display: 'flex',
         alignItems: 'center',
@@ -578,6 +586,7 @@ const VarBMobile = () => {
         borderRadius: 14
       }
     }, /*#__PURE__*/React.createElement("div", {
+      className: "mg-keypoint-icon",
       style: {
         width: 42,
         height: 42,
@@ -700,6 +709,7 @@ const VarBMobile = () => {
     size: 17,
     color: BRAND.blue
   }), " ", b))), /*#__PURE__*/React.createElement("div", {
+    className: "mg-feature-img",
     style: {
       marginTop: 22,
       borderRadius: 22,
@@ -949,11 +959,13 @@ const VarBMobile = () => {
     title: 'تعریف مدل سفارش'
   }]).map((f, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
+    className: "mg-tool-card",
     style: {
       background: '#fff',
       padding: 16
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "mg-tool-icon",
     style: {
       width: 34,
       height: 34,
@@ -1048,76 +1060,90 @@ const VarBMobile = () => {
       c: '#FFF1C2',
       t: 'مانتو و شومیز'
     }];
-  })().map(c => /*#__PURE__*/React.createElement("div", {
-    key: c.id || c.n,
-    style: {
-      background: '#fff',
-      border: `1px solid ${BRAND.line}`,
-      borderRadius: 16,
-      overflow: 'hidden'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      height: 104,
-      background: c.c,
-      padding: '14px 14px',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between'
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 32,
-      height: 32,
-      borderRadius: 9,
-      background: '#fff',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontWeight: 800,
-      fontSize: 13,
+  })().map(c => {
+    const siteUrl = c.url || (c.d ? 'https://' + c.d : null);
+    return /*#__PURE__*/React.createElement("a", {
+      key: c.id || c.n,
+      href: siteUrl || undefined,
+      target: siteUrl ? "_blank" : undefined,
+      rel: siteUrl ? "noopener noreferrer" : undefined,
+      className: "mg-customer-card",
+      style: {
+        textDecoration: 'none',
+        color: 'inherit',
+        display: 'block',
+        background: '#fff',
+        border: `1px solid ${BRAND.line}`,
+        borderRadius: 16,
+        overflow: 'hidden',
+        cursor: siteUrl ? 'pointer' : 'default'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 104,
+        background: c.c,
+        padding: '14px 14px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 32,
+        height: 32,
+        borderRadius: 9,
+        background: '#fff',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 800,
+        fontSize: 13,
+        color: BRAND.ink
+      }
+    }, c.n.split(' ').pop()[0]), /*#__PURE__*/React.createElement(Icon, {
+      name: "arrow",
+      size: 15,
       color: BRAND.ink
-    }
-  }, c.n.split(' ').pop()[0]), /*#__PURE__*/React.createElement(Icon, {
-    name: "arrow",
-    size: 15,
-    color: BRAND.ink
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 16,
-      fontWeight: 800,
-      letterSpacing: '-0.02em'
-    }
-  }, c.n), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: BRAND.ink2,
-      marginTop: 2,
-      fontFamily: 'ui-monospace,monospace',
-      direction: 'ltr',
-      textAlign: 'right'
-    }
-  }, c.d))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: '10px 14px',
-      display: 'flex',
-      justifyContent: 'space-between',
-      fontSize: 11,
-      color: BRAND.muted
-    }
-  }, /*#__PURE__*/React.createElement("span", null, c.city), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 700,
-      color: BRAND.ink2
-    }
-  }, c.t))))), /*#__PURE__*/React.createElement("a", {
-    href: "#",
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 16,
+        fontWeight: 800,
+        letterSpacing: '-0.02em'
+      }
+    }, c.n), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        color: BRAND.ink2,
+        marginTop: 2,
+        fontFamily: 'ui-monospace,monospace',
+        direction: 'ltr',
+        textAlign: 'right'
+      }
+    }, c.d))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: '10px 14px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        fontSize: 11,
+        color: BRAND.muted
+      }
+    }, /*#__PURE__*/React.createElement("span", null, c.city), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontWeight: 700,
+        color: BRAND.ink2
+      }
+    }, c.t)));
+  })), /*#__PURE__*/React.createElement("a", {
+    href: "https://admin.megraz.com/register",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    className: "mg-btn-dark",
     style: {
       marginTop: 18,
       background: BRAND.ink,
@@ -1174,6 +1200,7 @@ const VarBMobile = () => {
       overflow: 'hidden'
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "mg-faq-row",
     style: {
       padding: '16px 16px',
       display: 'flex',
@@ -1199,22 +1226,32 @@ const VarBMobile = () => {
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
-      transition: 'all .2s'
+      transition: 'all .25s cubic-bezier(.16,1,.3,1)'
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 17,
       fontWeight: 700,
-      lineHeight: 1
+      lineHeight: 1,
+      transition: 'transform .25s ease',
+      transform: openFaq === i ? 'rotate(180deg)' : 'none',
+      display: 'inline-block'
     }
-  }, openFaq === i ? '−' : '+'))), openFaq === i && /*#__PURE__*/React.createElement("div", {
+  }, openFaq === i ? '−' : '+'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxHeight: openFaq === i ? '400px' : 0,
+      overflow: 'hidden',
+      transition: 'max-height 0.32s cubic-bezier(.16,1,.3,1), opacity 0.22s ease',
+      opacity: openFaq === i ? 1 : 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '0 16px 18px',
       fontSize: 13.5,
       color: BRAND.muted,
       lineHeight: 1.75
     }
-  }, a))))), sections.downloads && /*#__PURE__*/React.createElement("section", {
+  }, a)))))), sections.downloads && /*#__PURE__*/React.createElement("section", {
     id: "download",
     style: {
       padding: '52px 0',
@@ -1297,6 +1334,7 @@ const VarBMobile = () => {
       } : undefined,
       target: isAndroid ? undefined : "_blank",
       rel: isAndroid ? undefined : "noopener noreferrer",
+      className: d.soon ? '' : 'mg-dl-card',
       style: {
         background: d.soon ? 'rgba(255,255,255,.08)' : '#fff',
         color: d.soon ? '#fff' : BRAND.ink,
@@ -1611,6 +1649,7 @@ const VarBMobile = () => {
       href: item.link,
       target: item.new_tab ? "_blank" : "_self",
       rel: item.new_tab ? "noopener noreferrer" : undefined,
+      className: "mg-footer-link",
       style: {
         color: 'inherit',
         textDecoration: 'none'

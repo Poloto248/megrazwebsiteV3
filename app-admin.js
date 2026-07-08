@@ -391,9 +391,24 @@ const ROUTES = {
     crumb: 'محصول · زبان‌ها',
     Comp: window.AdminLanguages
   },
+  'help-categories': {
+    title: 'دسته‌بندی‌های راهنما',
+    crumb: 'مرکز کمک · دسته‌بندی‌ها',
+    Comp: window.AdminHelpCategories
+  },
+  'help-articles': {
+    title: 'مقالات راهنما',
+    crumb: 'مرکز کمک · راهنماها',
+    Comp: window.AdminHelpArticles
+  },
+  'help-article-editor': {
+    title: 'ویرایش راهنما',
+    crumb: 'مرکز کمک · ویرایش مقاله',
+    Comp: window.AdminHelpArticleEditor
+  },
   support: {
     title: 'پشتیبانی و سوالات متداول',
-    crumb: 'پشتیبانی · مرکز کمک',
+    crumb: 'پشتیبانی · FAQ و هیرو',
     Comp: window.AdminSupport
   },
   tickets: {

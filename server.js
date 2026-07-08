@@ -111,6 +111,14 @@ app.get('/support', (req, res) => {
   res.sendFile(path.join(__dirname, 'support.html'));
 });
 
+app.get('/help', (req, res) => {
+  res.sendFile(path.join(__dirname, 'help-article.html'));
+});
+
+app.get('/help/:slug', (req, res) => {
+  res.sendFile(path.join(__dirname, 'help-article.html'));
+});
+
 app.get('/changelog', (req, res) => {
   res.sendFile(path.join(__dirname, 'changelog.html'));
 });
@@ -504,7 +512,7 @@ app.get('/api/data', async (req, res) => {
     }));
 
     // 12. Fetch media
-    const mediaRes = await db.query('SELECT * FROM media ORDER BY id ASC');
+    const mediaRes = await db.query('SELECT * FROM media ORDER BY id DESC');
     const media = mediaRes.rows;
 
     // 13. Fetch tools
@@ -519,6 +527,7 @@ app.get('/api/data', async (req, res) => {
 
     // 14. Fetch customers
     const customersRes = await db.query('SELECT * FROM customers ORDER BY display_order ASC');
+
     const customers = customersRes.rows.map(cust => ({
       id: cust.id,
       n: cust.n,
@@ -530,6 +539,54 @@ app.get('/api/data', async (req, res) => {
       on: cust.on_status,
       order: cust.display_order
     }));
+
+    // 15. Fetch help categories with article count
+    let helpCategoriesData = [];
+    let helpArticlesSummaryData = [];
+    try {
+      const hcRes = await db.query(`
+        SELECT hc.*,
+          COUNT(ha.id) FILTER (WHERE ha.status = 'منتشر شده') AS article_count
+        FROM help_categories hc
+        LEFT JOIN help_articles ha ON ha.category_id = hc.id
+        GROUP BY hc.id
+        ORDER BY hc.display_order ASC
+      `);
+      helpCategoriesData = hcRes.rows.map(r => ({
+        id: r.id,
+        icon: r.icon,
+        slug: r.slug,
+        title: r.title,
+        description: r.description,
+        titles: r.titles || {},
+        descriptions: r.descriptions || {},
+        display_order: r.display_order,
+        is_visible: r.is_visible,
+        article_count: parseInt(r.article_count) || 0
+      }));
+
+      const hasRes = await db.query(`
+        SELECT ha.id, ha.slug, ha.category_id, ha.status, ha.views, ha.created_at,
+          hat.title, hc.title AS category_title
+        FROM help_articles ha
+        LEFT JOIN help_article_translations hat ON hat.article_id = ha.id AND hat.lang_code = 'fa'
+        LEFT JOIN help_categories hc ON hc.id = ha.category_id
+        ORDER BY ha.display_order ASC, ha.id DESC
+      `);
+      helpArticlesSummaryData = hasRes.rows.map(r => ({
+        id: r.id,
+        slug: r.slug,
+        category_id: r.category_id,
+        status: r.status,
+        views: r.views,
+        created_at: r.created_at,
+        title: r.title || '',
+        category_title: r.category_title || ''
+      }));
+    } catch (e) {
+      // tables may not exist yet on first run
+      console.warn('Help center tables not ready yet:', e.message);
+    }
 
     const data = {
       brand: {
@@ -554,7 +611,8 @@ app.get('/api/data', async (req, res) => {
         heroDesc: settings.about_hero_desc,
         story: settings.about_story,
         team: settings.about_team,
-        values: settings.about_values
+        values: settings.about_values,
+        stats: settings.about_stats
       },
       contact: {
         phone: settings.contact_phone,
@@ -564,7 +622,14 @@ app.get('/api/data', async (req, res) => {
         address: settings.contact_address,
         coordinates: settings.contact_coordinates,
         salesEmail: settings.contact_sales_email || "sales@megraz.com",
-        channels: settings.contact_channels || []
+        channels: settings.contact_channels || [],
+        form: settings.contact_form || {
+          title: "با ما در ارتباط باشید",
+          description: "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم.",
+          inboxEmail: "inbox@megraz.com",
+          autoReply: true,
+          subjects: ["مشاوره و خرید", "درخواست وب‌سایت اختصاصی", "پشتیبانی فنی", "همکاری و نمایندگی", "سایر"]
+        }
       },
       seo: {
         title: settings.seo_title,
@@ -591,6 +656,11 @@ app.get('/api/data', async (req, res) => {
         { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
         { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
       ],
+      support_page: settings.support_page || {
+        heroTitle: 'چطور می‌توانیم کمک‌تان کنیم؟',
+        heroDesc: 'پاسخ سوالات متداول، مرکز کمک و راه‌های ارتباط مستقیم',
+        searchPlaceholder: 'جستجو در راهنماها...',
+      },
       posts,
       categories,
       changelog,
@@ -601,7 +671,9 @@ app.get('/api/data', async (req, res) => {
       messages,
       users,
       media,
-      customers
+      customers,
+      help_categories: helpCategoriesData,
+      help_articles_summary: helpArticlesSummaryData
     };
 
     res.json(data);
@@ -706,14 +778,14 @@ app.post('/api/pages/home', async (req, res) => {
 
 // Save About Page settings
 app.post('/api/pages/about', async (req, res) => {
-  const { heroTitle, heroDesc, story, team, values } = req.body;
+  const { heroTitle, heroDesc, story, team, values, stats } = req.body;
   const db = getDB();
   try {
     await db.query(`
       UPDATE settings
-      SET about_hero_title = $1, about_hero_desc = $2, about_story = $3, about_team = $4, about_values = $5
+      SET about_hero_title = $1, about_hero_desc = $2, about_story = $3, about_team = $4, about_values = $5, about_stats = $6
       WHERE id = 1
-    `, [heroTitle, heroDesc, story, JSON.stringify(team), JSON.stringify(values)]);
+    `, [heroTitle, heroDesc, story, JSON.stringify(team), JSON.stringify(values), JSON.stringify(stats)]);
     res.json({ success: true });
   } catch (err) {
     console.error("Error updating about page config:", err);
@@ -759,16 +831,16 @@ app.post('/api/pages/prereq-guide', async (req, res) => {
 
 // Save Contact Page settings
 app.post('/api/pages/contact', async (req, res) => {
-  const { phone, email, whatsapp, hours, address, coordinates, salesEmail, channels } = req.body;
+  const { phone, email, whatsapp, hours, address, coordinates, salesEmail, channels, form } = req.body;
   const db = getDB();
   try {
     await db.query(`
       UPDATE settings
       SET contact_phone = $1, contact_email = $2, contact_whatsapp = $3,
           contact_hours = $4, contact_address = $5, contact_coordinates = $6,
-          contact_sales_email = $7, contact_channels = $8
+          contact_sales_email = $7, contact_channels = $8, contact_form = $9
       WHERE id = 1
-    `, [phone, email, whatsapp, hours, address, coordinates, salesEmail, JSON.stringify(channels)]);
+    `, [phone, email, whatsapp, hours, address, coordinates, salesEmail, JSON.stringify(channels), JSON.stringify(form)]);
     res.json({ success: true });
   } catch (err) {
     console.error("Error updating contact page settings:", err);
@@ -1315,6 +1387,257 @@ app.put('/api/messages/:id', async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error("Error updating message status:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Delete a contact message
+app.delete('/api/messages/:id', async (req, res) => {
+  const { id } = req.params;
+  const db = getDB();
+  const numericId = parseInt(id.replace('m', ''), 10);
+  try {
+    await db.query('DELETE FROM messages WHERE id = $1', [numericId]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error deleting message:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Delete a support ticket (and its messages via CASCADE)
+app.delete('/api/tickets/:id', async (req, res) => {
+  const { id } = req.params;
+  const db = getDB();
+  try {
+    await db.query('DELETE FROM tickets WHERE id = $1', [decodeURIComponent(id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error deleting ticket:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================================
+// Help Center API
+// ============================================================================
+
+// GET all help categories with article count
+app.get('/api/help-categories', async (req, res) => {
+  const db = getDB();
+  try {
+    const r = await db.query(`
+      SELECT hc.*,
+        COUNT(ha.id) FILTER (WHERE ha.status = 'منتشر شده') AS article_count
+      FROM help_categories hc
+      LEFT JOIN help_articles ha ON ha.category_id = hc.id
+      GROUP BY hc.id
+      ORDER BY hc.display_order ASC
+    `);
+    res.json(r.rows.map(row => ({
+      id: row.id, icon: row.icon, slug: row.slug,
+      title: row.title, description: row.description,
+      titles: row.titles || {}, descriptions: row.descriptions || {},
+      display_order: row.display_order, is_visible: row.is_visible,
+      article_count: parseInt(row.article_count) || 0
+    })));
+  } catch (err) {
+    console.error('Error fetching help categories:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST upsert help category
+app.post('/api/help-categories', async (req, res) => {
+  const { id, icon, slug, title, description, titles, descriptions, display_order, is_visible } = req.body;
+  const db = getDB();
+  try {
+    let catId = id;
+    if (!catId) {
+      catId = 'hc_' + Date.now();
+    }
+    // Check if exists
+    const existing = await db.query('SELECT id FROM help_categories WHERE id = $1', [catId]);
+    if (existing.rowCount > 0) {
+      await db.query(`
+        UPDATE help_categories SET icon=$2, slug=$3, title=$4, description=$5,
+          titles=$6, descriptions=$7, display_order=$8, is_visible=$9
+        WHERE id=$1
+      `, [catId, icon||'cube', slug||'', title||'', description||'',
+          JSON.stringify(titles||{}), JSON.stringify(descriptions||{}),
+          display_order||0, is_visible !== false]);
+    } else {
+      await db.query(`
+        INSERT INTO help_categories (id, icon, slug, title, description, titles, descriptions, display_order, is_visible)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `, [catId, icon||'cube', slug||'', title||'', description||'',
+          JSON.stringify(titles||{}), JSON.stringify(descriptions||{}),
+          display_order||0, is_visible !== false]);
+    }
+    const r = await db.query('SELECT * FROM help_categories WHERE id=$1', [catId]);
+    res.json({ success: true, category: r.rows[0] });
+  } catch (err) {
+    console.error('Error upserting help category:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE help category
+app.delete('/api/help-categories/:id', async (req, res) => {
+  const db = getDB();
+  try {
+    await db.query('DELETE FROM help_categories WHERE id=$1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting help category:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT reorder help categories
+app.put('/api/help-categories/reorder', async (req, res) => {
+  const db = getDB();
+  try {
+    const items = req.body; // [{ id, display_order }]
+    await db.query('BEGIN');
+    for (const item of items) {
+      await db.query('UPDATE help_categories SET display_order=$1 WHERE id=$2', [item.display_order, item.id]);
+    }
+    await db.query('COMMIT');
+    res.json({ success: true });
+  } catch (err) {
+    await db.query('ROLLBACK');
+    console.error('Error reordering help categories:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET help articles (list)
+app.get('/api/help-articles', async (req, res) => {
+  const db = getDB();
+  try {
+    const { category, status, q } = req.query;
+    let where = [];
+    let params = [];
+    if (category) { params.push(category); where.push(`ha.category_id = $${params.length}`); }
+    if (status) { params.push(status); where.push(`ha.status = $${params.length}`); }
+    if (q) { params.push('%' + q + '%'); where.push(`hat.title ILIKE $${params.length}`); }
+    const whereClause = where.length > 0 ? 'WHERE ' + where.join(' AND ') : '';
+    const r = await db.query(`
+      SELECT ha.*, hat.title, hat.excerpt, hc.title AS category_title
+      FROM help_articles ha
+      LEFT JOIN help_article_translations hat ON hat.article_id = ha.id AND hat.lang_code = 'fa'
+      LEFT JOIN help_categories hc ON hc.id = ha.category_id
+      ${whereClause}
+      ORDER BY ha.display_order ASC, ha.id DESC
+    `, params);
+    res.json(r.rows);
+  } catch (err) {
+    console.error('Error fetching help articles:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET single help article by id or slug
+app.get('/api/help-articles/:idOrSlug', async (req, res) => {
+  const db = getDB();
+  const { idOrSlug } = req.params;
+  const isId = /^\d+$/.test(idOrSlug);
+  try {
+    const r = await db.query(
+      `SELECT * FROM help_articles WHERE ${isId ? 'id=$1' : 'slug=$1'}`,
+      [idOrSlug]
+    );
+    if (r.rowCount === 0) return res.status(404).json({ error: 'not found' });
+    const article = r.rows[0];
+
+    if (req.query.view === '1') {
+      await db.query('UPDATE help_articles SET views = views + 1 WHERE id=$1', [article.id]);
+      article.views = (article.views || 0) + 1;
+    }
+
+    const transRes = await db.query(
+      'SELECT * FROM help_article_translations WHERE article_id=$1', [article.id]
+    );
+    const translations = {};
+    for (const t of transRes.rows) {
+      translations[t.lang_code] = {
+        title: t.title, excerpt: t.excerpt,
+        body: t.body || [], seo_title: t.seo_title,
+        seo_description: t.seo_description, seo_keywords: t.seo_keywords
+      };
+    }
+    res.json({ ...article, translations });
+  } catch (err) {
+    console.error('Error fetching help article:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST upsert help article + translations
+app.post('/api/help-articles', async (req, res) => {
+  const { id, slug, category_id, status, display_order, featured_image, translations } = req.body;
+  const db = getDB();
+  try {
+    let articleId = id;
+    if (articleId) {
+      await db.query(`
+        UPDATE help_articles SET slug=$2, category_id=$3, status=$4, display_order=$5,
+          featured_image=$6, updated_at=NOW()
+        WHERE id=$1
+      `, [articleId, slug, category_id||null, status||'پیش‌نویس', display_order||0, featured_image||null]);
+    } else {
+      const ins = await db.query(`
+        INSERT INTO help_articles (slug, category_id, status, display_order, featured_image)
+        VALUES ($1,$2,$3,$4,$5) RETURNING id
+      `, [slug, category_id||null, status||'پیش‌نویس', display_order||0, featured_image||null]);
+      articleId = ins.rows[0].id;
+    }
+
+    if (translations && typeof translations === 'object') {
+      for (const [lang, t] of Object.entries(translations)) {
+        if (!t || (!t.title && !t.body)) continue;
+        await db.query(`
+          INSERT INTO help_article_translations (article_id, lang_code, title, excerpt, body, seo_title, seo_description, seo_keywords)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+          ON CONFLICT (article_id, lang_code) DO UPDATE SET
+            title=$3, excerpt=$4, body=$5, seo_title=$6, seo_description=$7, seo_keywords=$8
+        `, [articleId, lang, t.title||'', t.excerpt||'',
+            JSON.stringify(t.body||[]), t.seo_title||'', t.seo_description||'', t.seo_keywords||'']);
+      }
+    }
+
+    res.json({ success: true, id: articleId });
+  } catch (err) {
+    console.error('Error upserting help article:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE help article
+app.delete('/api/help-articles/:id', async (req, res) => {
+  const db = getDB();
+  try {
+    await db.query('DELETE FROM help_articles WHERE id=$1', [req.params.id]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting help article:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Save Support Page hero settings
+app.post('/api/pages/support', async (req, res) => {
+  const { heroTitle, heroDesc, searchPlaceholder } = req.body;
+  const db = getDB();
+  try {
+    await db.query(
+      'UPDATE settings SET support_page = $1 WHERE id = 1',
+      [JSON.stringify({ heroTitle, heroDesc, searchPlaceholder })]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error updating support page settings:", err);
     res.status(500).json({ error: err.message });
   }
 });

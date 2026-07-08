@@ -31,7 +31,7 @@ const ContactPage = () => {
                   { i: 'mail', t: 'ایمیل', v: email, d: 'پاسخ در کمتر از ۲۴ ساعت' },
                   { i: 'sms', t: 'پشتیبانی واتساپ', v: fa(whatsapp), d: 'پاسخ سریع در ساعات کاری' },
                 ].map((c) => (
-                  <div key={c.t} style={{ display: 'flex', gap: 14, padding: '18px 18px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 16 }}>
+                  <div key={c.t} className="mg-card" style={{ display: 'flex', gap: 14, padding: '18px 18px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 16 }}>
                     <div style={{ width: 46, height: 46, borderRadius: 12, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={c.i} size={22} /></div>
                     <div>
                       <div style={{ fontSize: 13.5, color: BRAND.muted, fontWeight: 600 }}>{c.t}</div>
@@ -50,7 +50,11 @@ const ContactPage = () => {
 
           {/* form */}
           <div style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 22, padding: isMobile ? '24px 20px' : '36px 36px', boxShadow: '0 18px 50px -28px rgba(11,16,32,.18)' }}>
-            {sent ? (
+            {(() => {
+            const formCfg = window.SEED?.contact?.form || {};
+            const formHeading = formCfg.title || 'فرم تماس';
+            const formSubjects = formCfg.subjects || ['مشاوره و خرید', 'درخواست وب‌سایت اختصاصی', 'پشتیبانی فنی', 'همکاری و نمایندگی', 'سایر'];
+            return sent ? (
               <div style={{ textAlign: 'center', padding: '40px 10px' }}>
                 <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#DDF3E0', color: '#0E9E5C', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}><Icon name="check" size={34} /></div>
                 <h3 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 8px' }}>پیام شما ارسال شد</h3>
@@ -77,7 +81,7 @@ const ContactPage = () => {
                   setSent(true);
                 });
               }}>
-                <h3 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 22px' }}>فرم تماس</h3>
+                <h3 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, letterSpacing: '-0.02em', margin: '0 0 22px' }}>{formHeading}</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginBottom: 16 }}>
                   <div><label style={label}>نام و نام خانوادگی</label><input required style={field} placeholder="مثلاً نوید رضایی" /></div>
                   <div><label style={label}>شماره تماس</label><input required style={{ ...field, direction: 'ltr', textAlign: 'right' }} placeholder="۰۹۱۲ ..." /></div>
@@ -86,18 +90,15 @@ const ContactPage = () => {
                   <div><label style={label}>پست الکترونیک (ایمیل)</label><input type="email" required style={{ ...field, direction: 'ltr', textAlign: 'right' }} placeholder="name@domain.com" /></div>
                   <div><label style={label}>موضوع</label>
                     <select style={field}>
-                      <option>مشاوره و خرید</option>
-                      <option>درخواست وب‌سایت اختصاصی</option>
-                      <option>پشتیبانی فنی</option>
-                      <option>همکاری و نمایندگی</option>
-                      <option>سایر</option>
+                      {formSubjects.map((s, i) => <option key={i}>{s}</option>)}
                     </select>
                   </div>
                 </div>
                 <div style={{ marginBottom: 22 }}><label style={label}>پیام شما</label><textarea required rows={isMobile ? 4 : 5} style={{ ...field, resize: 'vertical' }} placeholder="پیام‌تان را بنویسید..." /></div>
-                <button type="submit" style={{ width: '100%', background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 13, padding: '15px 0', fontSize: 15.5, fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer' }}>ارسال پیام</button>
+                <button type="submit" className="mg-form-btn" style={{ width: '100%', background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 13, padding: '15px 0', fontSize: 15.5, fontWeight: 800, fontFamily: 'inherit', cursor: 'pointer' }}>ارسال پیام</button>
               </form>
-            )}
+            );
+          })()}
           </div>
         </div>
       </section>

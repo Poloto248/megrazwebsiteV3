@@ -988,6 +988,104 @@ if (typeof document !== 'undefined' && !document.getElementById('apk-anim')) {
   document.head.appendChild(st);
 }
 
+// === MICRO-INTERACTIONS + SCROLL REVEAL ====================================
+if (typeof document !== 'undefined' && !document.getElementById('mg-micro-style')) {
+  const st = document.createElement('style');
+  st.id = 'mg-micro-style';
+  st.textContent = `
+    /* CTA buttons */
+    .mg-btn-primary{transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease !important}
+    .mg-btn-primary:hover{transform:translateY(-2px) !important;box-shadow:0 14px 30px -6px rgba(61,111,245,.5) !important}
+    .mg-btn-secondary{transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease !important}
+    .mg-btn-secondary:hover{transform:translateY(-2px) !important;box-shadow:0 10px 24px -6px rgba(11,16,32,.16) !important}
+    .mg-btn-dark{transition:transform .2s ease,box-shadow .2s ease,filter .15s ease !important}
+    .mg-btn-dark:hover{transform:translateY(-2px) !important;box-shadow:0 12px 28px -8px rgba(11,16,32,.38) !important;filter:brightness(1.06) !important}
+    .mg-btn-blue{transition:transform .18s ease,box-shadow .18s ease,filter .15s ease !important}
+    .mg-btn-blue:hover{transform:translateY(-1px) !important;filter:brightness(1.1) !important;box-shadow:0 10px 22px -5px rgba(61,111,245,.55) !important}
+    /* Nav */
+    .mg-nav-link{transition:background .15s ease !important}
+    .mg-nav-link:hover{background:rgba(255,255,255,.88) !important}
+    .mg-login-link{transition:background .15s ease !important;border-radius:8px}
+    .mg-login-link:hover{background:#F4F6FB !important}
+    /* Platform badge */
+    .mg-platform-badge{transition:box-shadow .2s ease,transform .2s ease !important}
+    .mg-platform-badge:hover{box-shadow:0 10px 24px -6px rgba(11,16,32,.18) !important;transform:translateY(-1px) !important}
+    /* Key-points */
+    .mg-keypoint{transition:transform .2s cubic-bezier(.16,1,.3,1) !important;border-radius:14px}
+    .mg-keypoint:hover{transform:translateY(-2px) !important}
+    .mg-keypoint-icon{transition:background .2s ease,color .2s ease !important}
+    .mg-keypoint:hover .mg-keypoint-icon{background:#3D6FF5 !important;color:#fff !important}
+    /* Feature image */
+    .mg-feature-img{transition:transform .38s cubic-bezier(.16,1,.3,1) !important}
+    .mg-feature-img:hover{transform:scale(1.022) !important}
+    /* Tools grid */
+    .mg-tool-card{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease,background .15s ease !important;position:relative}
+    .mg-tool-card:hover{transform:translateY(-5px) !important;box-shadow:0 16px 32px -8px rgba(11,16,32,.13) !important;background:#FAFBFE !important;z-index:1}
+    .mg-tool-icon{transition:background .2s ease,color .2s ease !important}
+    .mg-tool-card:hover .mg-tool-icon{background:#3D6FF5 !important;color:#fff !important}
+    /* Customer cards */
+    .mg-customer-card{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease !important}
+    .mg-customer-card:hover{transform:translateY(-6px) !important;box-shadow:0 20px 40px -10px rgba(11,16,32,.18) !important}
+    /* FAQ row hover */
+    .mg-faq-row{transition:background .15s ease !important}
+    .mg-faq-row:hover{background:#F9FAFB !important}
+    /* Download cards on blue bg */
+    .mg-dl-card{transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease !important}
+    .mg-dl-card:hover{transform:translateY(-3px) !important;box-shadow:0 18px 36px -10px rgba(11,16,32,.32) !important}
+    /* Footer links */
+    .mg-footer-link{transition:color .15s ease,opacity .15s ease !important}
+    .mg-footer-link:hover{color:rgba(255,255,255,1) !important;opacity:1 !important}
+    /* Floating toast animation */
+    @keyframes mg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    .mg-float{animation:mg-float 3.6s ease-in-out infinite}
+    /* Pulse for online-order green dot */
+    @keyframes mg-pulse{0%{box-shadow:0 0 0 0 rgba(14,158,92,.45)}70%{box-shadow:0 0 0 9px rgba(14,158,92,0)}100%{box-shadow:0 0 0 0 rgba(14,158,92,0)}}
+    .mg-pulse{animation:mg-pulse 2.2s ease-out infinite}
+    /* Scroll reveal */
+    .sr{opacity:0;transform:translateY(22px);transition:opacity .62s cubic-bezier(.16,1,.3,1),transform .62s cubic-bezier(.16,1,.3,1);will-change:opacity,transform}
+    .sr-v{opacity:1 !important;transform:none !important}
+    .sr-d1{transition-delay:.07s}.sr-d2{transition-delay:.14s}.sr-d3{transition-delay:.21s}
+    .sr-d4{transition-delay:.28s}.sr-d5{transition-delay:.35s}.sr-d6{transition-delay:.42s}
+    /* Generic content cards (stats, values, team, contact info) */
+    .mg-card{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease !important}
+    .mg-card:hover{transform:translateY(-4px) !important;box-shadow:0 14px 30px -8px rgba(11,16,32,.12) !important}
+    /* Blog post cards */
+    .mg-blog-card{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease !important}
+    .mg-blog-card:hover{transform:translateY(-5px) !important;box-shadow:0 18px 36px -10px rgba(11,16,32,.16) !important}
+    /* Category filter pills in blog */
+    .mg-cat-btn{transition:all .15s ease !important}
+    .mg-cat-btn:not(.mg-cat-active):hover{background:#F4F6FB !important;border-color:rgba(11,16,32,.2) !important}
+    /* Support category cards */
+    .mg-support-cat{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s ease,border-color .15s ease !important}
+    .mg-support-cat:hover{transform:translateY(-4px) !important;box-shadow:0 12px 28px -6px rgba(61,111,245,.22) !important;border-color:rgba(61,111,245,.28) !important}
+    .mg-support-cat-icon{transition:background .2s ease,color .2s ease !important}
+    .mg-support-cat:hover .mg-support-cat-icon{background:#3D6FF5 !important;color:#fff !important}
+    /* CTA buttons inside colored/gradient banners */
+    .mg-cta-white{transition:transform .2s ease,box-shadow .2s ease,filter .15s ease !important}
+    .mg-cta-white:hover{transform:translateY(-2px) !important;box-shadow:0 10px 22px -4px rgba(0,0,0,.18) !important;filter:brightness(.96) !important}
+    .mg-cta-glass{transition:transform .2s ease,background .15s ease !important}
+    .mg-cta-glass:hover{transform:translateY(-2px) !important;background:rgba(255,255,255,.22) !important}
+    /* Form submit buttons */
+    .mg-form-btn{transition:filter .15s ease,transform .18s ease !important}
+    .mg-form-btn:hover{filter:brightness(1.09) !important;transform:translateY(-1px) !important}
+  `;
+  document.head.appendChild(st);
+}
+
+// Scroll-reveal IntersectionObserver — auto-wires to any .sr element React adds
+(() => {
+  if (typeof IntersectionObserver === 'undefined' || window._mgSrReady) return;
+  window._mgSrReady = true;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('sr-v'); io.unobserve(e.target); } });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  const sweep = () => { document.querySelectorAll('.sr:not(.sr-obs)').forEach(el => { el.classList.add('sr-obs'); io.observe(el); }); };
+  const mo = new MutationObserver(sweep);
+  const start = () => { sweep(); mo.observe(document.documentElement, { childList: true, subtree: true }); };
+  if (document.readyState !== 'loading') { requestAnimationFrame(() => requestAnimationFrame(start)); }
+  else { document.addEventListener('DOMContentLoaded', start); }
+})();
+
 // ── SKELETON LOADERS ───────────────────────────────────────────────────────────
 // Shared shimmer CSS — injected once, used by all page skeletons
 if (typeof document !== 'undefined' && !document.getElementById('sk-shimmer-style')) {

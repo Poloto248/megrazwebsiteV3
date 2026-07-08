@@ -5,14 +5,26 @@ const SupportPage = () => {
   const [openFaq, setOpenFaq] = React.useState(0);
   const wrap = { maxWidth: 1100, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
 
-  const categories = [
-    { i: 'design', t: 'شروع کار', d: 'نصب، ورود و اولین سفارش', n: fa(8) },
-    { i: 'ruler', t: 'اندازه‌گیری و مشتریان', d: 'ثبت اندازه، پروفایل و تاریخچه', n: fa(12) },
-    { i: 'shop', t: 'فروشگاه و موجودی', d: 'فروش پارچه و مدیریت انبار', n: fa(9) },
-    { i: 'wallet', t: 'حسابداری و گزارش‌ها', d: 'درآمد، بدهی و فاکتور', n: fa(11) },
-    { i: 'track', t: 'رهگیری و وب‌سایت', d: 'صفحه‌ی اختصاصی و سفارش آنلاین', n: fa(7) },
-    { i: 'sms', t: 'پیامک و اعلان‌ها', d: 'تنظیم پیامک خودکار', n: fa(6) },
+  const FALLBACK_CATS = [
+    { i: 'cube',  t: 'شروع به کار',             d: 'نصب، ورود و اولین سفارش',            n: fa(0), slug: 'getting-started' },
+    { i: 'ruler', t: 'اندازه‌گیری و مشتریان',   d: 'ثبت اندازه، پروفایل و تاریخچه',      n: fa(0), slug: 'measurement' },
+    { i: 'box',   t: 'فروشگاه و موجودی',        d: 'فروش پارچه و مدیریت انبار',           n: fa(0), slug: 'inventory' },
+    { i: 'chart', t: 'حسابداری و گزارش‌ها',     d: 'درآمد، بدهی و فاکتور',               n: fa(0), slug: 'accounting' },
+    { i: 'globe', t: 'رهگیری و وب‌سایت',        d: 'صفحه‌ی اختصاصی و سفارش آنلاین',      n: fa(0), slug: 'website' },
+    { i: 'bell',  t: 'پیامک و اعلان‌ها',        d: 'تنظیم پیامک خودکار',                  n: fa(0), slug: 'notifications' },
   ];
+  const categories = (window.SEED && window.SEED.help_categories && window.SEED.help_categories.length > 0)
+    ? window.SEED.help_categories
+        .filter(c => c.is_visible)
+        .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+        .map(c => ({
+          i: c.icon || 'cube',
+          t: c.title,
+          d: c.description || '',
+          n: fa(c.article_count || 0),
+          slug: c.slug,
+        }))
+    : FALLBACK_CATS;
 
   const faqs = (window.SEED && window.SEED.faqs)
     ? window.SEED.faqs.map(f => [f.q, f.a])
@@ -47,8 +59,8 @@ const SupportPage = () => {
         <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px' }}>موضوع راهنما را انتخاب کنید</h2>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: isMobile ? 14 : 20 }}>
           {categories.map((c) => (
-            <a key={c.t} href="#" style={{ display: 'flex', gap: 14, padding: isMobile ? '18px 18px' : '22px 22px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, textDecoration: 'none', color: BRAND.ink }}>
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={c.i} size={22} /></div>
+            <a key={c.t} href={'/help?cat=' + (c.slug || '')} className="mg-support-cat" style={{ display: 'flex', gap: 14, padding: isMobile ? '18px 18px' : '22px 22px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, textDecoration: 'none', color: BRAND.ink, boxShadow: '0 1px 3px rgba(11,16,32,.04)' }}>
+              <div className="mg-support-cat-icon" style={{ width: 46, height: 46, borderRadius: 12, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={c.i} size={22} /></div>
               <div>
                 <h3 style={{ fontSize: 16.5, fontWeight: 800, letterSpacing: '-0.01em', margin: 0 }}>{c.t}</h3>
                 <p style={{ fontSize: 13, color: BRAND.muted, margin: '5px 0 6px', lineHeight: 1.6 }}>{c.d}</p>
@@ -64,14 +76,16 @@ const SupportPage = () => {
         <div style={{ maxWidth: 820, margin: '0 auto' }}>
           <h2 style={{ fontSize: isMobile ? 24 : 32, fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 24px', textAlign: 'center' }}>پرسش‌های پرتکرار</h2>
           {faqs.map(([q, a], i) => (
-            <div key={i} onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{ background: '#fff', borderRadius: 14, border: `1px solid ${BRAND.line}`, marginBottom: 10, cursor: 'pointer', overflow: 'hidden' }}>
+            <div key={i} className="mg-faq-row" onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{ background: '#fff', borderRadius: 14, border: `1px solid ${BRAND.line}`, marginBottom: 10, cursor: 'pointer', overflow: 'hidden' }}>
               <div style={{ padding: isMobile ? '16px' : '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
                 <span style={{ fontSize: isMobile ? 14.5 : 16, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.4 }}>{q}</span>
                 <div style={{ width: 30, height: 30, borderRadius: 8, background: openFaq === i ? BRAND.ink : BRAND.blueSoft, color: openFaq === i ? '#fff' : BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all .2s' }}>
                   <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1 }}>{openFaq === i ? '−' : '+'}</span>
                 </div>
               </div>
-              {openFaq === i && <div style={{ padding: isMobile ? '0 16px 16px' : '0 22px 22px', fontSize: 14.5, color: BRAND.muted, lineHeight: 1.8 }}>{a}</div>}
+              <div style={{ maxHeight: openFaq === i ? '400px' : 0, opacity: openFaq === i ? 1 : 0, overflow: 'hidden', transition: 'max-height .38s cubic-bezier(.16,1,.3,1), opacity .28s ease' }}>
+                <div style={{ padding: isMobile ? '0 16px 16px' : '0 22px 22px', fontSize: 14.5, color: BRAND.muted, lineHeight: 1.8 }}>{a}</div>
+              </div>
             </div>
           ))}
         </div>
@@ -297,7 +311,7 @@ const UserTicketSystem = () => {
           <button
             type="submit"
             disabled={submitting}
-            style={{ background: BRAND.ink, color: '#fff', border: 'none', borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer', alignSelf: 'flex-start' }}
+            className="mg-btn-dark" style={{ background: BRAND.ink, color: '#fff', border: 'none', borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 700, cursor: submitting ? 'not-allowed' : 'pointer', alignSelf: 'flex-start' }}
           >
             {submitting ? 'در حال ثبت...' : 'ثبت و ارسال تیکت'}
           </button>

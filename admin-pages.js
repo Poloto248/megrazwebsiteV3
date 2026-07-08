@@ -130,6 +130,8 @@ const AdminPageHome = () => {
   const [toolsTitle, setToolsTitle] = React.useState(SEED.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.');
   const [toolsSubtitle, setToolsSubtitle] = React.useState(SEED.tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.');
   const [editingTool, setEditingTool] = React.useState(null);
+  const [heroStats, setHeroStats] = React.useState(SEED.hero?.stats || []);
+  const [editingHeroStat, setEditingHeroStat] = React.useState(null);
   const [keyPoints, setKeyPoints] = React.useState(SEED.key_points || [{
     icon: 'tag',
     t: 'وب‌سایت اختصاصی',
@@ -205,6 +207,10 @@ const AdminPageHome = () => {
     label: 'هیرو',
     icon: 'home'
   }, {
+    k: 'stats',
+    label: 'آمار هیرو',
+    icon: 'chart'
+  }, {
     k: 'keypoints',
     label: 'نکات کلیدی',
     icon: 'tag'
@@ -227,7 +233,10 @@ const AdminPageHome = () => {
   }];
   const handlePublish = () => {
     window.saveData('/api/pages/home', {
-      hero,
+      hero: {
+        ...hero,
+        stats: heroStats
+      },
       sections,
       seo: {
         title: seoTitle,
@@ -247,8 +256,10 @@ const AdminPageHome = () => {
     }, err => {
       if (!err) {
         alert('تغییرات صفحه اصلی با موفقیت منتشر شد.');
-        // Update local SEED structure
-        window.SEED.hero = hero;
+        window.SEED.hero = {
+          ...hero,
+          stats: heroStats
+        };
         window.SEED.sections = sections;
         window.SEED.seo = {
           title: seoTitle,
@@ -269,6 +280,36 @@ const AdminPageHome = () => {
         alert('خطا در ثبت تغییرات.');
       }
     });
+  };
+  const handleSaveHeroStat = () => {
+    if (!editingHeroStat.value || !editingHeroStat.label) {
+      alert('عدد و برچسب آمار الزامی هستند.');
+      return;
+    }
+    if (editingHeroStat.isNew) {
+      const newId = 'hs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+      setHeroStats([...heroStats, {
+        ...editingHeroStat,
+        id: newId,
+        isNew: undefined
+      }]);
+    } else {
+      setHeroStats(heroStats.map(x => x.id === editingHeroStat.id ? {
+        ...editingHeroStat
+      } : x));
+    }
+    setEditingHeroStat(null);
+  };
+  const handleDeleteHeroStat = id => {
+    if (!confirm('آیا از حذف این آمار اطمینان دارید؟')) return;
+    setHeroStats(heroStats.filter(x => x.id !== id));
+  };
+  const moveHeroStat = (index, direction) => {
+    const arr = [...heroStats];
+    const target = index + direction;
+    if (target < 0 || target >= arr.length) return;
+    [arr[index], arr[target]] = [arr[target], arr[index]];
+    setHeroStats(arr);
   };
   const handleSaveFeature = () => {
     if (!editingFeature.t || !editingFeature.d) {
@@ -662,7 +703,189 @@ const AdminPageHome = () => {
       if (e.target.files[0]) uploadHeroImage(e.target.files[0], 'imageMobile');
       e.target.value = '';
     }
-  })))), tab === 'keypoints' && /*#__PURE__*/React.createElement(Card, {
+  })))), tab === 'stats' && /*#__PURE__*/React.createElement(Card, {
+    padding: 6
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '16px 16px 8px'
+    }
+  }, /*#__PURE__*/React.createElement(SectionHead, {
+    title: "آمار و ارقام بخش هیرو",
+    hint: "این اعداد به‌عنوان social proof در بخش هیرو سایت نمایش داده می‌شوند.",
+    right: /*#__PURE__*/React.createElement(Btn, {
+      kind: "primary",
+      size: "sm",
+      icon: "plus",
+      onClick: () => setEditingHeroStat({
+        isNew: true,
+        value: '',
+        label: '',
+        icon: 'star',
+        on: true
+      })
+    }, "آمار جدید")
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      margin: '0 16px 16px',
+      background: 'linear-gradient(135deg, #0E1530 0%, #1A2550 100%)',
+      borderRadius: 12,
+      padding: '18px 20px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: isMobile ? 12 : 28,
+      flexWrap: 'wrap'
+    }
+  }, heroStats.filter(s => s.on).map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.id,
+    style: {
+      textAlign: 'center',
+      color: '#fff'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "num",
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      letterSpacing: '-0.02em'
+    }
+  }, s.value), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: 'rgba(255,255,255,.6)',
+      marginTop: 3,
+      fontWeight: 600
+    }
+  }, s.label))), heroStats.filter(s => s.on).length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: 'rgba(255,255,255,.4)',
+      fontSize: 12
+    }
+  }, "هیچ آماری فعال نیست")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '0 16px 6px',
+      fontSize: 11,
+      color: A.muted
+    }
+  }, "پیش‌نمایش نمایش آمار در هیرو سایت"), heroStats.map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: s.id,
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      padding: '14px 16px',
+      borderTop: `1px solid ${A.line2}`,
+      background: s.on ? '#fff' : '#FAFBFD'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 2
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    disabled: i === 0,
+    onClick: () => moveHeroStat(i, -1),
+    style: {
+      background: 'none',
+      border: 'none',
+      cursor: i === 0 ? 'not-allowed' : 'pointer',
+      color: i === 0 ? A.faint : A.body,
+      padding: 2
+    },
+    title: "انتقال به بالا"
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "chev-d",
+    size: 12,
+    style: {
+      transform: 'rotate(180deg)'
+    }
+  })), /*#__PURE__*/React.createElement("button", {
+    disabled: i === heroStats.length - 1,
+    onClick: () => moveHeroStat(i, 1),
+    style: {
+      background: 'none',
+      border: 'none',
+      cursor: i === heroStats.length - 1 ? 'not-allowed' : 'pointer',
+      color: i === heroStats.length - 1 ? A.faint : A.body,
+      padding: 2
+    },
+    title: "انتقال به پایین"
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "chev-d",
+    size: 12
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      background: A.blueSft,
+      color: A.blue,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "num",
+    style: {
+      fontSize: 13,
+      fontWeight: 800,
+      lineHeight: 1.1
+    }
+  }, s.value)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 800,
+      color: s.on ? A.ink : A.muted
+    }
+  }, s.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: A.muted,
+      marginTop: 2
+    }
+  }, "عدد: ", s.value, " · آیکون: ", s.icon)), /*#__PURE__*/React.createElement(Toggle, {
+    checked: s.on,
+    onChange: v => setHeroStats(heroStats.map(x => x.id === s.id ? {
+      ...x,
+      on: v
+    } : x))
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    title: "ویرایش",
+    style: iconRowBtn(),
+    onClick: () => setEditingHeroStat({
+      ...s
+    })
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "pen",
+    size: 14
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "حذف",
+    style: iconRowBtn(A.red),
+    onClick: () => handleDeleteHeroStat(s.id)
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "trash",
+    size: 14
+  }))))), heroStats.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '32px 16px',
+      textAlign: 'center',
+      color: A.muted,
+      fontSize: 13
+    }
+  }, "هیچ آماری تعریف نشده. برای شروع دکمه «آمار جدید» را بزنید.")), tab === 'keypoints' && /*#__PURE__*/React.createElement(Card, {
     padding: 22
   }, /*#__PURE__*/React.createElement(SectionHead, {
     title: "نکات کلیدی هیرو",
@@ -1946,7 +2169,166 @@ const AdminPageHome = () => {
       setPickerOpen(false);
     },
     mediaList: SEED.media
-  }));
+  }), editingHeroStat && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2000,
+      background: 'rgba(11,16,32,.55)',
+      backdropFilter: 'blur(4px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24
+    }
+  }, /*#__PURE__*/React.createElement(Card, {
+    style: {
+      width: '100%',
+      maxWidth: 440
+    },
+    padding: 0
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '16px 20px',
+      borderBottom: `1px solid ${A.line2}`
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: A.ink
+    }
+  }, editingHeroStat.isNew ? 'افزودن آمار جدید' : 'ویرایش آمار'), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setEditingHeroStat(null),
+    style: {
+      border: 'none',
+      background: 'none',
+      cursor: 'pointer',
+      fontSize: 16,
+      color: A.muted
+    }
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement(Field, {
+    label: "عدد / مقدار",
+    required: true
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: editingHeroStat.value || '',
+    onChange: v => setEditingHeroStat({
+      ...editingHeroStat,
+      value: v
+    }),
+    placeholder: "مثال: ۲٬۴۰۰+"
+  })), /*#__PURE__*/React.createElement(Field, {
+    label: "آیکون"
+  }, /*#__PURE__*/React.createElement(Select, {
+    value: editingHeroStat.icon || 'star',
+    options: [{
+      value: 'star',
+      label: '⭐ ستاره (امتیاز)'
+    }, {
+      value: 'users',
+      label: '👥 کاربران'
+    }, {
+      value: 'globe',
+      label: '🌍 جهانی (کشور)'
+    }, {
+      value: 'grid',
+      label: '⚙️ ابزار / فیچر'
+    }, {
+      value: 'thumb',
+      label: '👍 رضایت'
+    }, {
+      value: 'download',
+      label: '📥 دانلود'
+    }, {
+      value: 'eye',
+      label: '👁 بازدید'
+    }, {
+      value: 'chart',
+      label: '📊 رشد'
+    }, {
+      value: 'tag',
+      label: '🏷️ برچسب'
+    }, {
+      value: 'spark',
+      label: '✨ موفقیت'
+    }],
+    onChange: v => setEditingHeroStat({
+      ...editingHeroStat,
+      icon: v
+    })
+  }))), /*#__PURE__*/React.createElement(Field, {
+    label: "برچسب (توضیح زیر عدد)",
+    required: true
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: editingHeroStat.label || '',
+    onChange: v => setEditingHeroStat({
+      ...editingHeroStat,
+      label: v
+    }),
+    placeholder: "مثال: خیاطی فعال"
+  })), /*#__PURE__*/React.createElement(Field, {
+    label: "وضعیت نمایش"
+  }, /*#__PURE__*/React.createElement(Toggle, {
+    checked: editingHeroStat.on,
+    onChange: v => setEditingHeroStat({
+      ...editingHeroStat,
+      on: v
+    }),
+    label: "نمایش در سایت"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '14px 20px',
+      borderRadius: 12,
+      background: '#0E1530',
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "num",
+    style: {
+      fontSize: 24,
+      fontWeight: 800,
+      color: '#fff',
+      letterSpacing: '-0.02em'
+    }
+  }, editingHeroStat.value || '—'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: 'rgba(255,255,255,.55)',
+      marginTop: 4,
+      fontWeight: 600
+    }
+  }, editingHeroStat.label || 'برچسب'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: 10,
+      padding: '14px 20px',
+      borderTop: `1px solid ${A.line2}`,
+      background: A.bg
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    kind: "ghost",
+    onClick: () => setEditingHeroStat(null)
+  }, "انصراف"), /*#__PURE__*/React.createElement(Btn, {
+    kind: "primary",
+    onClick: handleSaveHeroStat
+  }, "ذخیره")))));
 };
 
 // ---------------------------------------------------------------------
@@ -1995,8 +2377,27 @@ const AdminPageAbout = () => {
     t: 'پشتیبانی واقعی',
     d: 'تیکت‌های شما کمتر از ۱ ساعت پاسخ داده می‌شود.'
   }]);
+  const defaultAboutStats = [{
+    id: 'as1',
+    value: '۲٬۴۰۰+',
+    label: 'کارگاه فعال'
+  }, {
+    id: 'as2',
+    value: '۵',
+    label: 'کشور'
+  }, {
+    id: 'as3',
+    value: '۵',
+    label: 'زبان پشتیبانی'
+  }, {
+    id: 'as4',
+    value: '۴٫۸',
+    label: 'امتیاز کاربران'
+  }];
+  const [stats, setStats] = React.useState(aboutData.stats || defaultAboutStats);
   const [editingMember, setEditingMember] = React.useState(null);
   const [editingValue, setEditingValue] = React.useState(null);
+  const [editingAboutStat, setEditingAboutStat] = React.useState(null);
   const handleSaveMember = () => {
     if (!editingMember.name || !editingMember.role) {
       alert('نام و نقش عضو تیم الزامی هستند.');
@@ -2044,13 +2445,37 @@ const AdminPageAbout = () => {
     if (!confirm('آیا از حذف این ارزش اطمینان دارید؟')) return;
     setValues(values.filter(x => x.id !== id));
   };
+  const handleSaveAboutStat = () => {
+    if (!editingAboutStat.value || !editingAboutStat.label) {
+      alert('عدد و برچسب آمار الزامی هستند.');
+      return;
+    }
+    if (editingAboutStat.isNew) {
+      const newId = 'as_' + Date.now();
+      setStats([...stats, {
+        ...editingAboutStat,
+        id: newId,
+        isNew: undefined
+      }]);
+    } else {
+      setStats(stats.map(x => x.id === editingAboutStat.id ? {
+        ...editingAboutStat
+      } : x));
+    }
+    setEditingAboutStat(null);
+  };
+  const handleDeleteAboutStat = id => {
+    if (!confirm('آیا از حذف این آمار اطمینان دارید؟')) return;
+    setStats(stats.filter(x => x.id !== id));
+  };
   const handlePublish = () => {
     window.saveData('/api/pages/about', {
       heroTitle,
       heroDesc,
       story,
       team,
-      values
+      values,
+      stats
     }, err => {
       if (!err) {
         alert('تغییرات درباره ما با موفقیت منتشر شد.');
@@ -2059,7 +2484,8 @@ const AdminPageAbout = () => {
           heroDesc,
           story,
           team,
-          values
+          values,
+          stats
         };
       } else {
         alert('خطا در ثبت تغییرات.');
@@ -2107,22 +2533,91 @@ const AdminPageAbout = () => {
     rows: 7,
     value: story,
     onChange: setStory
-  })), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement(Card, {
+    header: "آمار و ارقام",
+    headerExtra: /*#__PURE__*/React.createElement(Btn, {
+      size: "sm",
+      kind: "primary",
+      icon: "plus",
+      onClick: () => setEditingAboutStat({
+        isNew: true,
+        value: '',
+        label: ''
+      })
+    }, "آمار جدید")
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
-      gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
+      gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)',
       gap: 12
     }
-  }, /*#__PURE__*/React.createElement(NumberStat, {
-    label: "کارگاه فعال",
-    value: "۲٬۸۴۰"
-  }), /*#__PURE__*/React.createElement(NumberStat, {
-    label: "شهر تحت پوشش",
-    value: "۱۴"
-  }), /*#__PURE__*/React.createElement(NumberStat, {
-    label: "سال فعالیت",
-    value: "۴"
-  }))), /*#__PURE__*/React.createElement(Card, {
+  }, stats.map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.id,
+    style: {
+      padding: 14,
+      borderRadius: 12,
+      background: A.blueTnt,
+      border: `1px solid ${A.line}`,
+      position: 'relative'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "num",
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color: A.blue,
+      letterSpacing: '-0.02em'
+    }
+  }, s.value), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: A.body,
+      marginTop: 4,
+      fontWeight: 600
+    }
+  }, s.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'absolute',
+      top: 8,
+      left: 8,
+      display: 'flex',
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    title: "ویرایش",
+    style: {
+      ...iconRowBtn(),
+      width: 22,
+      height: 22,
+      borderRadius: 5
+    },
+    onClick: () => setEditingAboutStat({
+      ...s
+    })
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "pen",
+    size: 11
+  })), /*#__PURE__*/React.createElement("button", {
+    title: "حذف",
+    style: {
+      ...iconRowBtn(A.red),
+      width: 22,
+      height: 22,
+      borderRadius: 5
+    },
+    onClick: () => handleDeleteAboutStat(s.id)
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "trash",
+    size: 11
+  }))))), stats.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      gridColumn: '1 / -1',
+      padding: '28px 16px',
+      textAlign: 'center',
+      color: A.muted,
+      fontSize: 13
+    }
+  }, "هیچ آماری تعریف نشده. برای شروع دکمه «آمار جدید» را بزنید."))), /*#__PURE__*/React.createElement(Card, {
     header: "اعضای تیم",
     headerExtra: /*#__PURE__*/React.createElement(Btn, {
       size: "sm",
@@ -2322,18 +2817,18 @@ const AdminPageAbout = () => {
     label: "نام و نام خانوادگی"
   }, /*#__PURE__*/React.createElement(Input, {
     value: editingMember.name || '',
-    onChange: e => setEditingMember({
+    onChange: v => setEditingMember({
       ...editingMember,
-      name: e.target.value
+      name: v
     }),
     placeholder: "مثال: علی محمدی"
   })), /*#__PURE__*/React.createElement(Field, {
     label: "سمت / نقش"
   }, /*#__PURE__*/React.createElement(Input, {
     value: editingMember.role || '',
-    onChange: e => setEditingMember({
+    onChange: v => setEditingMember({
       ...editingMember,
-      role: e.target.value
+      role: v
     }),
     placeholder: "مثال: هم‌بنیان‌گذار و مدیرعامل"
   })), /*#__PURE__*/React.createElement(Field, {
@@ -2341,9 +2836,9 @@ const AdminPageAbout = () => {
   }, /*#__PURE__*/React.createElement(Textarea, {
     rows: 3,
     value: editingMember.bio || '',
-    onChange: e => setEditingMember({
+    onChange: v => setEditingMember({
       ...editingMember,
-      bio: e.target.value
+      bio: v
     }),
     placeholder: "مثال: با ۱۲ سال تجربه در توسعهٔ نرم‌افزار B2B"
   })), /*#__PURE__*/React.createElement("div", {
@@ -2408,9 +2903,9 @@ const AdminPageAbout = () => {
     label: "عنوان ارزش"
   }, /*#__PURE__*/React.createElement(Input, {
     value: editingValue.t || '',
-    onChange: e => setEditingValue({
+    onChange: v => setEditingValue({
       ...editingValue,
-      t: e.target.value
+      t: v
     }),
     placeholder: "مثال: سادگی پیش از همه"
   })), /*#__PURE__*/React.createElement(Field, {
@@ -2418,9 +2913,9 @@ const AdminPageAbout = () => {
   }, /*#__PURE__*/React.createElement(Textarea, {
     rows: 3,
     value: editingValue.d || '',
-    onChange: e => setEditingValue({
+    onChange: v => setEditingValue({
       ...editingValue,
-      d: e.target.value
+      d: v
     }),
     placeholder: "مثال: پیچیدگی را پشت پرده نگه می‌داریم."
   })), /*#__PURE__*/React.createElement("div", {
@@ -2435,7 +2930,109 @@ const AdminPageAbout = () => {
     onClick: () => setEditingValue(null)
   }, "انصراف"), /*#__PURE__*/React.createElement(Btn, {
     onClick: handleSaveValue
-  }, "تایید و اعمال"))))));
+  }, "تایید و اعمال"))))), editingAboutStat && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2000,
+      background: 'rgba(11,16,32,.55)',
+      backdropFilter: 'blur(4px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24
+    }
+  }, /*#__PURE__*/React.createElement(Card, {
+    style: {
+      width: '100%',
+      maxWidth: 400
+    },
+    padding: 20
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: A.ink
+    }
+  }, editingAboutStat.isNew ? 'افزودن آمار جدید' : 'ویرایش آمار'), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setEditingAboutStat(null),
+    style: {
+      border: 'none',
+      background: 'none',
+      cursor: 'pointer',
+      fontSize: 16,
+      color: A.muted
+    }
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement(Field, {
+    label: "عدد / مقدار",
+    required: true
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: editingAboutStat.value || '',
+    onChange: v => setEditingAboutStat({
+      ...editingAboutStat,
+      value: v
+    }),
+    placeholder: "مثال: ۲٬۴۰۰+"
+  })), /*#__PURE__*/React.createElement(Field, {
+    label: "برچسب (توضیح)",
+    required: true
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: editingAboutStat.label || '',
+    onChange: v => setEditingAboutStat({
+      ...editingAboutStat,
+      label: v
+    }),
+    placeholder: "مثال: کارگاه فعال"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '16px 20px',
+      borderRadius: 12,
+      background: A.blueTnt,
+      textAlign: 'center',
+      border: `1px solid ${A.line}`
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "num",
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      color: A.blue,
+      letterSpacing: '-0.03em'
+    }
+  }, editingAboutStat.value || '—'), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: A.body,
+      marginTop: 4,
+      fontWeight: 600
+    }
+  }, editingAboutStat.label || 'برچسب')), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10,
+      justifyContent: 'flex-end',
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    kind: "outline",
+    onClick: () => setEditingAboutStat(null)
+  }, "انصراف"), /*#__PURE__*/React.createElement(Btn, {
+    kind: "primary",
+    onClick: handleSaveAboutStat
+  }, "ذخیره"))))));
 };
 const NumberStat = ({
   label,
@@ -2476,11 +3073,20 @@ const AdminPageContact = () => {
   const [supportEmail, setSupportEmail] = React.useState(contactData.email || "support@megraz.com");
   const [salesEmail, setSalesEmail] = React.useState(contactData.salesEmail || "sales@megraz.com");
   const [phone, setPhone] = React.useState(contactData.phone || "۰۲۱ ۲۸۴۲ ۸۴۴۸");
+  const [whatsapp, setWhatsapp] = React.useState(contactData.whatsapp || "۰۹۱۲۰۰۰۰۰۰۰");
   const [hours, setHours] = React.useState(contactData.hours || "شنبه تا چهارشنبه · ۹ تا ۱۸");
   const [address, setAddress] = React.useState(contactData.address || "تهران، خیابان ولیعصر، نرسیده به میدان ونک، پلاک ۲۱۴۰، طبقه ۴");
   const [coordinates, setCoordinates] = React.useState(contactData.coordinates || "35.7575, 51.4097");
 
-  // Default channels if not found in db
+  // Form settings from DB
+  const formData = contactData.form || {};
+  const [formTitle, setFormTitle] = React.useState(formData.title || "با ما در ارتباط باشید");
+  const [formDesc, setFormDesc] = React.useState(formData.description || "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم.");
+  const [inboxEmail, setInboxEmail] = React.useState(formData.inboxEmail || "inbox@megraz.com");
+  const [autoReply, setAutoReply] = React.useState(formData.autoReply !== false);
+  const [formSubjectsText, setFormSubjectsText] = React.useState((formData.subjects || ["مشاوره و خرید", "درخواست وب‌سایت اختصاصی", "پشتیبانی فنی", "همکاری و نمایندگی", "سایر"]).join('\n'));
+
+  // Channels
   const defaultChannels = [{
     key: 'phone',
     ic: 'phone',
@@ -2530,7 +3136,15 @@ const AdminPageContact = () => {
     val: '@megraz',
     on: false
   }];
-  const [channels, setChannels] = React.useState(contactData.channels || defaultChannels);
+  const [channels, setChannels] = React.useState(contactData.channels && contactData.channels.length > 0 ? contactData.channels : defaultChannels);
+  const [addingChannel, setAddingChannel] = React.useState(false);
+  const [newChannel, setNewChannel] = React.useState({
+    key: '',
+    ic: 'chat',
+    label: '',
+    val: '',
+    on: true
+  });
   const handleChannelValChange = (key, val) => {
     setChannels(prev => prev.map(c => c.key === key ? {
       ...c,
@@ -2543,32 +3157,78 @@ const AdminPageContact = () => {
       on
     } : c));
   };
+  const handleDeleteChannel = key => {
+    if (!confirm('آیا از حذف این کانال اطمینان دارید؟')) return;
+    setChannels(prev => prev.filter(c => c.key !== key));
+  };
+  const handleAddChannel = () => {
+    if (!newChannel.key || !newChannel.label) {
+      alert('کلید یکتا و نام کانال الزامی هستند.');
+      return;
+    }
+    if (channels.find(c => c.key === newChannel.key)) {
+      alert('کلید کانال تکراری است. یک کلید یکتا انتخاب کنید.');
+      return;
+    }
+    setChannels(prev => [...prev, {
+      ...newChannel
+    }]);
+    setNewChannel({
+      key: '',
+      ic: 'chat',
+      label: '',
+      val: '',
+      on: true
+    });
+    setAddingChannel(false);
+  };
   const handlePublish = () => {
-    window.saveData('/api/pages/contact', {
+    const formSubjects = formSubjectsText.split('\n').map(s => s.trim()).filter(Boolean);
+    const contactPayload = {
       phone,
       email: supportEmail,
+      whatsapp,
       salesEmail,
       hours,
       address,
       coordinates,
-      channels
-    }, err => {
+      channels,
+      form: {
+        title: formTitle,
+        description: formDesc,
+        inboxEmail,
+        autoReply,
+        subjects: formSubjects
+      }
+    };
+    window.saveData('/api/pages/contact', contactPayload, err => {
       if (!err) {
         alert('تغییرات تماس با ما با موفقیت منتشر شد.');
-        window.SEED.contact = {
-          phone,
-          email: supportEmail,
-          salesEmail,
-          hours,
-          address,
-          coordinates,
-          channels
-        };
+        window.SEED.contact = contactPayload;
       } else {
         alert('خطا در ثبت تغییرات.');
       }
     });
   };
+  const channelIconOptions = [{
+    value: 'phone',
+    label: 'تلفن'
+  }, {
+    value: 'mail',
+    label: 'ایمیل'
+  }, {
+    value: 'chat',
+    label: 'چت / شبکه اجتماعی'
+  }, {
+    value: 'send',
+    label: 'ارسال / پیام'
+  }, {
+    value: 'video',
+    label: 'ویدیو'
+  }, {
+    value: 'globe',
+    label: 'وب / اینترنت'
+  }];
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -2612,6 +3272,13 @@ const AdminPageContact = () => {
     onChange: setPhone,
     dir: "rtl"
   })), /*#__PURE__*/React.createElement(Field, {
+    label: "واتساپ"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: whatsapp,
+    onChange: setWhatsapp,
+    dir: "ltr",
+    monospace: true
+  })), /*#__PURE__*/React.createElement(Field, {
     label: "ساعات کاری"
   }, /*#__PURE__*/React.createElement(Input, {
     value: hours,
@@ -2630,7 +3297,13 @@ const AdminPageContact = () => {
     dir: "ltr",
     monospace: true
   }))), /*#__PURE__*/React.createElement(Card, {
-    header: "کانال‌های ارتباطی (شبکه‌های اجتماعی و تماس)",
+    header: "کانال‌های ارتباطی",
+    headerExtra: /*#__PURE__*/React.createElement(Btn, {
+      size: "sm",
+      kind: "outline",
+      icon: "plus",
+      onClick: () => setAddingChannel(true)
+    }, "کانال جدید"),
     padding: 6
   }, channels.map((c, i) => /*#__PURE__*/React.createElement("div", {
     key: c.key,
@@ -2639,7 +3312,8 @@ const AdminPageContact = () => {
       alignItems: 'center',
       gap: 14,
       padding: '14px 16px',
-      borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`
+      borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`,
+      background: c.on ? '#fff' : '#FAFBFD'
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2675,45 +3349,186 @@ const AdminPageContact = () => {
     monospace: true
   })), /*#__PURE__*/React.createElement("div", {
     style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
       flexShrink: 0
     }
   }, /*#__PURE__*/React.createElement(Toggle, {
     checked: c.on,
     onChange: newOn => handleChannelToggle(c.key, newOn),
     label: "فعال"
-  }))))), /*#__PURE__*/React.createElement(Card, {
+  }), /*#__PURE__*/React.createElement("button", {
+    title: "حذف کانال",
+    style: iconRowBtn(A.red),
+    onClick: () => handleDeleteChannel(c.key)
+  }, /*#__PURE__*/React.createElement(AI, {
+    n: "trash",
+    size: 14
+  }))))), channels.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: '24px 16px',
+      textAlign: 'center',
+      color: A.muted,
+      fontSize: 13
+    }
+  }, "هیچ کانالی تعریف نشده. با دکمه «کانال جدید» اضافه کنید.")), /*#__PURE__*/React.createElement(Card, {
     header: "فرم تماس"
   }, /*#__PURE__*/React.createElement(Field, {
     label: "عنوان بالای فرم"
   }, /*#__PURE__*/React.createElement(Input, {
-    value: "با ما در ارتباط باشید"
+    value: formTitle,
+    onChange: setFormTitle,
+    placeholder: "با ما در ارتباط باشید"
   })), /*#__PURE__*/React.createElement(Field, {
     label: "توضیح کوتاه"
   }, /*#__PURE__*/React.createElement(Textarea, {
     rows: 2,
-    value: "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم."
+    value: formDesc,
+    onChange: setFormDesc,
+    placeholder: "هر پیامی برسد، در کمتر از ۱ ساعت کاری بررسی می‌کنیم."
   })), /*#__PURE__*/React.createElement(Field, {
     label: "ایمیل دریافت پیام‌ها",
     hint: "پیام‌های ثبت‌شده در این آدرس نسخه‌برداری می‌شود."
   }, /*#__PURE__*/React.createElement(Input, {
-    value: "inbox@megraz.com",
+    value: inboxEmail,
+    onChange: setInboxEmail,
     dir: "ltr",
     monospace: true
   })), /*#__PURE__*/React.createElement(Field, {
     label: "پاسخ خودکار"
   }, /*#__PURE__*/React.createElement(Toggle, {
-    checked: true,
+    checked: autoReply,
+    onChange: setAutoReply,
     label: "ارسال ایمیل اتوماتیک",
     hint: "«پیام شما دریافت شد و در صف بررسی است.»"
   })), /*#__PURE__*/React.createElement(Field, {
     label: "گزینه‌های موضوع پیام",
     hint: "هر مورد را در یک خط بنویسید."
   }, /*#__PURE__*/React.createElement(Textarea, {
-    rows: 4,
-    value: 'پشتیبانی\nسوال فنی\nمشاوره خرید\nگزارش باگ\nهمکاری'
+    rows: 5,
+    value: formSubjectsText,
+    onChange: setFormSubjectsText
   })))), /*#__PURE__*/React.createElement(SidePreview, {
     onPublish: handlePublish
-  }));
+  }), addingChannel && /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2000,
+      background: 'rgba(11,16,32,.55)',
+      backdropFilter: 'blur(4px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24
+    }
+  }, /*#__PURE__*/React.createElement(Card, {
+    style: {
+      width: '100%',
+      maxWidth: 440
+    },
+    padding: 0
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '16px 20px',
+      borderBottom: `1px solid ${A.line2}`
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: A.ink
+    }
+  }, "افزودن کانال جدید"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAddingChannel(false),
+    style: {
+      border: 'none',
+      background: 'none',
+      cursor: 'pointer',
+      fontSize: 16,
+      color: A.muted
+    }
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement(Field, {
+    label: "کلید یکتا (key)",
+    required: true,
+    hint: "مثال: linkedin"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: newChannel.key,
+    onChange: v => setNewChannel({
+      ...newChannel,
+      key: v.toLowerCase().replace(/\s/g, '_')
+    }),
+    dir: "ltr",
+    placeholder: "linkedin"
+  })), /*#__PURE__*/React.createElement(Field, {
+    label: "آیکون"
+  }, /*#__PURE__*/React.createElement(Select, {
+    value: newChannel.ic,
+    options: channelIconOptions,
+    onChange: v => setNewChannel({
+      ...newChannel,
+      ic: v
+    })
+  }))), /*#__PURE__*/React.createElement(Field, {
+    label: "نام نمایشی",
+    required: true
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: newChannel.label,
+    onChange: v => setNewChannel({
+      ...newChannel,
+      label: v
+    }),
+    placeholder: "لینکدین"
+  })), /*#__PURE__*/React.createElement(Field, {
+    label: "مقدار (آدرس / شناسه)"
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: newChannel.val,
+    onChange: v => setNewChannel({
+      ...newChannel,
+      val: v
+    }),
+    dir: "ltr",
+    placeholder: "megraz_official"
+  })), /*#__PURE__*/React.createElement(Toggle, {
+    checked: newChannel.on,
+    onChange: v => setNewChannel({
+      ...newChannel,
+      on: v
+    }),
+    label: "فعال از همان ابتدا"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      justifyContent: 'flex-end',
+      gap: 10,
+      padding: '16px 20px',
+      borderTop: `1px solid ${A.line2}`,
+      background: A.bg
+    }
+  }, /*#__PURE__*/React.createElement(Btn, {
+    kind: "ghost",
+    onClick: () => setAddingChannel(false)
+  }, "انصراف"), /*#__PURE__*/React.createElement(Btn, {
+    kind: "primary",
+    onClick: handleAddChannel
+  }, "افزودن کانال")))));
 };
 
 // ---------------------------------------------------------------------
@@ -2730,6 +3545,10 @@ const AdminPageFooter = () => {
   const [demoLink, setDemoLink] = React.useState(footerData.demo_btn?.link || "/contact");
   const [demoNewTab, setDemoNewTab] = React.useState(footerData.demo_btn?.new_tab || false);
   const [demoShow, setDemoShow] = React.useState(footerData.demo_btn?.show !== false);
+  const [copyright, setCopyright] = React.useState(footerData.copyright || "© ۱۴۰۴ مگراز — تمام حقوق محفوظ است.");
+  const [creditText, setCreditText] = React.useState(footerData.credit_text || "شرکت چابک پرداز میران");
+  const [creditLink, setCreditLink] = React.useState(footerData.credit_link || "https://cpmiran.ir");
+  const [creditShow, setCreditShow] = React.useState(footerData.credit_show !== false);
   const [menus, setMenus] = React.useState(footerData.menus || []);
   const handlePublish = () => {
     const updatedFooter = {
@@ -2740,6 +3559,10 @@ const AdminPageFooter = () => {
         new_tab: demoNewTab,
         show: demoShow
       },
+      copyright,
+      credit_text: creditText,
+      credit_link: creditLink,
+      credit_show: creditShow,
       menus
     };
     window.saveData('/api/settings/footer', {
@@ -2811,6 +3634,44 @@ const AdminPageFooter = () => {
     value: description,
     onChange: setDescription
   }))), /*#__PURE__*/React.createElement(Card, {
+    header: "نوشته پایین فوتر (کپی‌رایت و اعتبار)"
+  }, /*#__PURE__*/React.createElement(Field, {
+    label: "متن کپی‌رایت",
+    hint: "جمله‌ای که در پایین‌ترین قسمت فوتر نمایش داده می‌شود."
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: copyright,
+    onChange: setCopyright
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12
+    }
+  }, /*#__PURE__*/React.createElement(Field, {
+    label: "نام شرکت/سازنده (اعتبار)",
+    hint: "در کنار کپی‌رایت با لینک نمایش داده می‌شود."
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'grid',
+      gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement(Input, {
+    value: creditText,
+    onChange: setCreditText,
+    placeholder: "شرکت چابک پرداز میران"
+  }), /*#__PURE__*/React.createElement(Input, {
+    value: creditLink,
+    onChange: setCreditLink,
+    dir: "ltr",
+    placeholder: "https://cpmiran.ir"
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(Toggle, {
+    checked: creditShow,
+    onChange: setCreditShow,
+    label: "نمایش نام شرکت/سازنده در فوتر"
+  })))), /*#__PURE__*/React.createElement(Card, {
     header: "تنظیمات دکمه درخواست دمو"
   }, /*#__PURE__*/React.createElement("div", {
     style: {

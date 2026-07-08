@@ -8,37 +8,50 @@ const SupportPage = () => {
     margin: '0 auto',
     padding: isMobile ? '0 20px' : '0 32px'
   };
-  const categories = [{
-    i: 'design',
-    t: 'شروع کار',
+  const FALLBACK_CATS = [{
+    i: 'cube',
+    t: 'شروع به کار',
     d: 'نصب، ورود و اولین سفارش',
-    n: fa(8)
+    n: fa(0),
+    slug: 'getting-started'
   }, {
     i: 'ruler',
     t: 'اندازه‌گیری و مشتریان',
     d: 'ثبت اندازه، پروفایل و تاریخچه',
-    n: fa(12)
+    n: fa(0),
+    slug: 'measurement'
   }, {
-    i: 'shop',
+    i: 'box',
     t: 'فروشگاه و موجودی',
     d: 'فروش پارچه و مدیریت انبار',
-    n: fa(9)
+    n: fa(0),
+    slug: 'inventory'
   }, {
-    i: 'wallet',
+    i: 'chart',
     t: 'حسابداری و گزارش‌ها',
     d: 'درآمد، بدهی و فاکتور',
-    n: fa(11)
+    n: fa(0),
+    slug: 'accounting'
   }, {
-    i: 'track',
+    i: 'globe',
     t: 'رهگیری و وب‌سایت',
     d: 'صفحه‌ی اختصاصی و سفارش آنلاین',
-    n: fa(7)
+    n: fa(0),
+    slug: 'website'
   }, {
-    i: 'sms',
+    i: 'bell',
     t: 'پیامک و اعلان‌ها',
     d: 'تنظیم پیامک خودکار',
-    n: fa(6)
+    n: fa(0),
+    slug: 'notifications'
   }];
+  const categories = window.SEED && window.SEED.help_categories && window.SEED.help_categories.length > 0 ? window.SEED.help_categories.filter(c => c.is_visible).sort((a, b) => (a.display_order || 0) - (b.display_order || 0)).map(c => ({
+    i: c.icon || 'cube',
+    t: c.title,
+    d: c.description || '',
+    n: fa(c.article_count || 0),
+    slug: c.slug
+  })) : FALLBACK_CATS;
   const faqs = window.SEED && window.SEED.faqs ? window.SEED.faqs.map(f => [f.q, f.a]) : [['چطور مگراز را نصب کنم؟', 'برای ویندوز فایل نصب را از صفحه‌ی دانلود دریافت و اجرا کنید. برای اندروید فایل APK را نصب کنید. روی iOS کافی است وب‌اپ را در Safari باز کرده و به صفحه‌ی اصلی اضافه کنید.'], ['اطلاعاتم را چطور پشتیبان‌گیری کنم؟', 'تمام داده‌ها به‌صورت خودکار و روزانه روی فضای ابری امن پشتیبان‌گیری می‌شوند. نیازی به اقدام دستی نیست؛ اما در صورت نیاز می‌توانید نسخه‌ی خروجی هم بگیرید.'], ['چطور برای کارمندانم حساب بسازم؟', 'از بخش تنظیمات > کاربران، می‌توانید برای هر کارمند یک حساب با سطح دسترسی مشخص بسازید و عملکرد او را در گزارش‌ها ببینید.'], ['وب‌سایت اختصاصی‌ام چطور فعال می‌شود؟', 'از صفحه‌ی تماس با ما درخواست خود را ثبت کنید. تیم ما ظرف چند روز کاری زیردامنه و صفحه‌ی اختصاصی کارگاه‌تان را راه‌اندازی می‌کند.'], ['اگر به مشکل فنی خوردم چه کنم؟', 'می‌توانید از طریق واتساپ، تلفن یا ایمیل با پشتیبانی تماس بگیرید. تیم ما در ساعات کاری پاسخ‌گوی شماست.']];
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -172,7 +185,8 @@ const SupportPage = () => {
     }
   }, categories.map(c => /*#__PURE__*/React.createElement("a", {
     key: c.t,
-    href: "#",
+    href: '/help?cat=' + (c.slug || ''),
+    className: "mg-support-cat",
     style: {
       display: 'flex',
       gap: 14,
@@ -181,9 +195,11 @@ const SupportPage = () => {
       border: `1px solid ${BRAND.line}`,
       borderRadius: 18,
       textDecoration: 'none',
-      color: BRAND.ink
+      color: BRAND.ink,
+      boxShadow: '0 1px 3px rgba(11,16,32,.04)'
     }
   }, /*#__PURE__*/React.createElement("div", {
+    className: "mg-support-cat-icon",
     style: {
       width: 46,
       height: 46,
@@ -239,6 +255,7 @@ const SupportPage = () => {
     }
   }, "پرسش‌های پرتکرار"), faqs.map(([q, a], i) => /*#__PURE__*/React.createElement("div", {
     key: i,
+    className: "mg-faq-row",
     onClick: () => setOpenFaq(openFaq === i ? -1 : i),
     style: {
       background: '#fff',
@@ -282,14 +299,21 @@ const SupportPage = () => {
       fontWeight: 700,
       lineHeight: 1
     }
-  }, openFaq === i ? '−' : '+'))), openFaq === i && /*#__PURE__*/React.createElement("div", {
+  }, openFaq === i ? '−' : '+'))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxHeight: openFaq === i ? '400px' : 0,
+      opacity: openFaq === i ? 1 : 0,
+      overflow: 'hidden',
+      transition: 'max-height .38s cubic-bezier(.16,1,.3,1), opacity .28s ease'
+    }
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       padding: isMobile ? '0 16px 16px' : '0 22px 22px',
       fontSize: 14.5,
       color: BRAND.muted,
       lineHeight: 1.8
     }
-  }, a))))), /*#__PURE__*/React.createElement("section", {
+  }, a)))))), /*#__PURE__*/React.createElement("section", {
     style: {
       borderTop: `1px solid ${BRAND.line}`,
       padding: isMobile ? '48px 0' : '80px 0',
@@ -649,6 +673,7 @@ const UserTicketSystem = () => {
   })), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     disabled: submitting,
+    className: "mg-btn-dark",
     style: {
       background: BRAND.ink,
       color: '#fff',

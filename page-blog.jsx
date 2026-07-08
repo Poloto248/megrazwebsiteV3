@@ -3,7 +3,7 @@
 const BlogCard = ({ post, isMobile, large }) => {
   const imageUrl = post.featured_image ? (post.featured_image.startsWith('/') || post.featured_image.startsWith('http') ? post.featured_image : `/uploads/${post.featured_image}`) : '';
   return (
-    <a href={`/blog?post=${post.slug}`} style={{
+    <a href={`/blog?post=${post.slug}`} className="mg-blog-card" style={{
       display: 'flex', flexDirection: 'column', background: '#fff',
       border: `1px solid ${BRAND.line}`, borderRadius: 18, overflow: 'hidden',
       textDecoration: 'none', color: BRAND.ink, height: '100%',
@@ -107,7 +107,7 @@ const BlogListPage = () => {
       <div style={{ ...wrap, paddingTop: isMobile ? 28 : 44 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: isMobile ? 'flex-start' : 'center', overflowX: isMobile ? 'auto' : 'visible' }}>
           {categoriesList.map((c) => (
-            <button key={c} onClick={() => setCat(c)} style={{
+            <button key={c} onClick={() => setCat(c)} className={cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn'} style={{
               padding: '9px 16px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
               border: `1px solid ${cat === c ? BRAND.ink : BRAND.line}`,
               background: cat === c ? BRAND.ink : '#fff', color: cat === c ? '#fff' : BRAND.ink2,
@@ -140,7 +140,7 @@ const BlogListPage = () => {
           </div>
           <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
             <input placeholder="ایمیل شما" style={{ flex: 1, minWidth: isMobile ? 0 : 220, padding: '13px 16px', borderRadius: 12, border: `1px solid ${BRAND.line}`, fontFamily: 'inherit', fontSize: 14, direction: 'ltr', textAlign: 'right', background: '#fff' }} />
-            <button style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}>عضویت</button>
+            <button className="mg-form-btn" style={{ background: BRAND.blue, color: '#fff', border: 'none', borderRadius: 12, padding: '13px 22px', fontSize: 14, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}>عضویت</button>
           </div>
         </div>
       </div>

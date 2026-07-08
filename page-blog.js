@@ -8,6 +8,7 @@ const BlogCard = ({
   const imageUrl = post.featured_image ? post.featured_image.startsWith('/') || post.featured_image.startsWith('http') ? post.featured_image : `/uploads/${post.featured_image}` : '';
   return /*#__PURE__*/React.createElement("a", {
     href: `/blog?post=${post.slug}`,
+    className: "mg-blog-card",
     style: {
       display: 'flex',
       flexDirection: 'column',
@@ -215,6 +216,7 @@ const BlogListPage = () => {
   }, categoriesList.map(c => /*#__PURE__*/React.createElement("button", {
     key: c,
     onClick: () => setCat(c),
+    className: cat === c ? 'mg-cat-btn mg-cat-active' : 'mg-cat-btn',
     style: {
       padding: '9px 16px',
       borderRadius: 999,
@@ -308,6 +310,7 @@ const BlogListPage = () => {
       background: '#fff'
     }
   }), /*#__PURE__*/React.createElement("button", {
+    className: "mg-form-btn",
     style: {
       background: BRAND.blue,
       color: '#fff',

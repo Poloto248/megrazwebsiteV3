@@ -62,7 +62,7 @@ const VarB = () => {
                 ['پشتیبانی', '/support'],
                 ['تماس با ما', '/contact'],
               ].map(([t, href]) => (
-                <a key={t} href={href} style={{
+                <a key={t} href={href} className="mg-nav-link" style={{
                   color: BRAND.ink2,
                   textDecoration: 'none', padding: '10px 18px', borderRadius: 999,
                   background: 'transparent',
@@ -72,10 +72,10 @@ const VarB = () => {
             </nav>
           </div>
           <LangPill variant="b" />
-          <a href="https://admin.megraz.com/manager/login" target="_blank" rel="noopener noreferrer" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <a href="https://admin.megraz.com/manager/login" target="_blank" rel="noopener noreferrer" className="mg-login-link" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <Icon name="login" size={16} /> ورود به پنل
           </a>
-          <a href="#download" style={{
+          <a href="#download" className="mg-btn-blue" style={{
             background: BRAND.blue, color: '#fff', fontSize: 14, fontWeight: 700,
             textDecoration: 'none', padding: '12px 22px', borderRadius: 999,
             boxShadow: `0 6px 14px -4px ${BRAND.blue}80`,
@@ -99,7 +99,7 @@ const VarB = () => {
             {/* ---- COPY (right in RTL) ---- */}
             <div>
               {/* platform badge — multi-platform incl. iOS web */}
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '8px 16px', borderRadius: 999, background: '#fff', border: `1px solid ${BRAND.line}`, boxShadow: '0 4px 14px -4px rgba(11,16,32,.08)', fontSize: 12.5, fontWeight: 600, color: BRAND.ink2, marginBottom: 26 }}>
+              <div className="mg-platform-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '8px 16px', borderRadius: 999, background: '#fff', border: `1px solid ${BRAND.line}`, boxShadow: '0 4px 14px -4px rgba(11,16,32,.08)', fontSize: 12.5, fontWeight: 600, color: BRAND.ink2, marginBottom: 26 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="windows" size={14} /> ویندوز</span>
                 <span style={{ width: 1, height: 13, background: BRAND.line }} />
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="android" size={14} /> اندروید</span>
@@ -120,14 +120,14 @@ const VarB = () => {
               </p>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 30, flexWrap: 'wrap' }}>
-                <a href="#download" style={{
+                <a href="#download" className="mg-btn-primary" style={{
                   background: BRAND.ink, color: '#fff', fontSize: 14.5, fontWeight: 700,
                   padding: '14px 22px', borderRadius: 13, textDecoration: 'none',
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                 }}>
                   <PlatformLogo name="windows" size={17} /> {hero.ctaPrimary || 'دانلود برای ویندوز'}
                 </a>
-                <a href={undefined} onClick={(e) => { e.preventDefault(); setAndroidOpen(true); }} style={{
+                <a href={undefined} onClick={(e) => { e.preventDefault(); setAndroidOpen(true); }} className="mg-btn-secondary" style={{
                   background: '#fff', color: BRAND.ink, fontSize: 14.5, fontWeight: 700,
                   padding: '14px 20px', borderRadius: 13, textDecoration: 'none', cursor: 'pointer',
                   border: `1.5px solid ${BRAND.line}`,
@@ -135,7 +135,7 @@ const VarB = () => {
                 }}>
                   <PlatformLogo name="android" size={17} /> اندروید
                 </a>
-                <a href="#download" style={{
+                <a href="#download" className="mg-btn-secondary" style={{
                   background: '#fff', color: BRAND.ink, fontSize: 14.5, fontWeight: 700,
                   padding: '14px 20px', borderRadius: 13, textDecoration: 'none',
                   border: `1.5px solid ${BRAND.line}`,
@@ -209,14 +209,14 @@ const VarB = () => {
                   )}
                 </PhoneFrame>
                 {/* live online-order toast */}
-                <div style={{
+                <div className="mg-float" style={{
                   position: 'absolute', top: 54, insetInlineEnd: -96,
                   background: '#fff', borderRadius: 13, padding: '10px 13px',
                   display: 'flex', alignItems: 'center', gap: 9,
                   boxShadow: '0 14px 30px -10px rgba(11,16,32,.22)',
                   zIndex: 6, minWidth: 176,
                 }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 9, background: '#0E9E5C22', color: '#0E9E5C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div className="mg-pulse" style={{ width: 32, height: 32, borderRadius: 9, background: '#0E9E5C22', color: '#0E9E5C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name="check" size={17} />
                   </div>
                   <div style={{ textAlign: 'right' }}>
@@ -242,8 +242,8 @@ const VarB = () => {
               { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
               { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
             ]).map((it) => { const i = it.icon || it.i; return (
-              <div key={it.t} style={{ display: 'flex', alignItems: 'center', gap: 13, textAlign: 'right' }}>
-                <div style={{
+              <div key={it.t} className="mg-keypoint" style={{ display: 'flex', alignItems: 'center', gap: 13, textAlign: 'right' }}>
+                <div className="mg-keypoint-icon" style={{
                   width: 44, height: 44, borderRadius: 12,
                   background: BRAND.blueSoft, color: BRAND.blue,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -278,7 +278,7 @@ const VarB = () => {
           {activeFeatures.map((f, i) => {
             const reverse = i % 2 === 1;
             return (
-              <div key={f.t} style={{
+              <div key={f.t} className="sr" style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center',
                 padding: '60px 0', borderBottom: i === 5 ? 'none' : `1px solid ${BRAND.line}`,
                 direction: reverse ? 'ltr' : 'rtl',
@@ -297,7 +297,7 @@ const VarB = () => {
                     ))}
                   </div>
                 </div>
-                <div style={{
+                <div className="mg-feature-img" style={{
                   height: 460, borderRadius: 24, background: f.color,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   direction: 'rtl', overflow: 'hidden', position: 'relative',
@@ -371,7 +371,7 @@ const VarB = () => {
       {sections.toolsGrid !== false && (
       <section style={{ padding: '120px 0', background: '#fff' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
-          <div style={{ textAlign: 'center', marginBottom: 56 }}>
+          <div className="sr" style={{ textAlign: 'center', marginBottom: 56 }}>
             <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>{seed.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.'}</h2>
             <p style={{ fontSize: 16, color: BRAND.muted, marginTop: 12 }}>
               {seed.tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.'}
@@ -396,8 +396,8 @@ const VarB = () => {
               { icon: 'handshake', title: 'تسویه حساب و تحویل' },
               { icon: 'design', title: 'تعریف مدل سفارش' },
             ]).map((f, i) => (
-              <div key={i} style={{ background: '#fff', padding: 24, minHeight: 130 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 9, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+              <div key={i} className="mg-tool-card" style={{ background: '#fff', padding: 24, minHeight: 130 }}>
+                <div className="mg-tool-icon" style={{ width: 36, height: 36, borderRadius: 9, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                   <Icon name={f.icon} size={18} />
                 </div>
                 <div style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: '-0.01em' }}>{f.title}</div>
@@ -412,7 +412,7 @@ const VarB = () => {
       <section style={{ padding: '120px 0' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 32px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 56 }}>
-            <div style={{ maxWidth: 560 }}>
+            <div className="sr" style={{ maxWidth: 560 }}>
               <div style={{ display: 'inline-block', padding: '6px 14px', background: BRAND.blueSoft, color: BRAND.blue, fontSize: 12.5, fontWeight: 700, borderRadius: 999, marginBottom: 20 }}>
                 مشتریان ما
               </div>
@@ -423,7 +423,7 @@ const VarB = () => {
                 به هر مجموعه‌ی خیاطی یک لندینگ پیج اختصاصی و صفحه‌ی رهگیری سفارش می‌دهیم. این یعنی برند شما، دامنه‌ی شما، و تجربه‌ی شما.
               </p>
             </div>
-            <a href="https://admin.megraz.com/register" target="_blank" rel="noopener noreferrer" style={{ background: BRAND.ink, color: '#fff', padding: '14px 22px', borderRadius: 999, fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <a href="https://admin.megraz.com/register" target="_blank" rel="noopener noreferrer" className="mg-btn-dark" style={{ background: BRAND.ink, color: '#fff', padding: '14px 22px', borderRadius: 999, fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               درخواست وبسایت اختصاصی <Icon name="arrow" size={16} />
             </a>
           </div>
@@ -443,7 +443,7 @@ const VarB = () => {
             })()).map((c) => {
               const siteUrl = c.url || (c.d ? 'https://' + c.d : null);
               return (
-              <a key={c.id || c.n} href={siteUrl || undefined} target={siteUrl ? "_blank" : undefined} rel={siteUrl ? "noopener noreferrer" : undefined} style={{ textDecoration: 'none', color: 'inherit', display: 'block', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, overflow: 'hidden', cursor: siteUrl ? 'pointer' : 'default' }}>
+              <a key={c.id || c.n} href={siteUrl || undefined} target={siteUrl ? "_blank" : undefined} rel={siteUrl ? "noopener noreferrer" : undefined} className="mg-customer-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, overflow: 'hidden', cursor: siteUrl ? 'pointer' : 'default' }}>
                 <div style={{ height: 140, background: c.c, padding: '20px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ width: 38, height: 38, borderRadius: 10, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14, color: BRAND.ink }}>{c.n.split(' ').pop()[0]}</div>
@@ -484,15 +484,15 @@ const VarB = () => {
             ['روی آیفون چطور از مگراز استفاده کنم؟', 'نسخه‌ی وب iOS هم‌اکنون فعال است. کافی است وب‌اپ مگراز را در مرورگر Safari باز کنید و آن را به صفحه‌ی اصلی اضافه کنید تا مثل یک اپ نصب‌شده کار کند.'],
           ]).map(([q, a], i) => (
             <div key={i} onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{ background: '#fff', borderRadius: 14, border: `1px solid ${BRAND.line}`, marginBottom: 10, cursor: 'pointer', overflow: 'hidden' }}>
-              <div style={{ padding: '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+              <div className="mg-faq-row" style={{ padding: '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
                 <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em' }}>{q}</span>
-                <div style={{ width: 30, height: 30, borderRadius: 8, background: openFaq === i ? BRAND.ink : BRAND.blueSoft, color: openFaq === i ? '#fff' : BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all .2s' }}>
-                  <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1 }}>{openFaq === i ? '−' : '+'}</span>
+                <div style={{ width: 30, height: 30, borderRadius: 8, background: openFaq === i ? BRAND.ink : BRAND.blueSoft, color: openFaq === i ? '#fff' : BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all .25s cubic-bezier(.16,1,.3,1)' }}>
+                  <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1, transition: 'transform .25s ease', transform: openFaq === i ? 'rotate(180deg)' : 'none', display: 'inline-block' }}>{openFaq === i ? '−' : '+'}</span>
                 </div>
               </div>
-              {openFaq === i && (
+              <div style={{ maxHeight: openFaq === i ? '400px' : 0, overflow: 'hidden', transition: 'max-height 0.32s cubic-bezier(.16,1,.3,1), opacity 0.22s ease', opacity: openFaq === i ? 1 : 0 }}>
                 <div style={{ padding: '0 22px 22px', fontSize: 14.5, color: BRAND.muted, lineHeight: 1.75 }}>{a}</div>
-              )}
+              </div>
             </div>
           ))}
         </div>
@@ -523,6 +523,7 @@ const VarB = () => {
                     onClick={isAndroid ? (e) => { e.preventDefault(); setAndroidOpen(true); } : undefined}
                     target={isAndroid ? undefined : "_blank"}
                     rel={isAndroid ? undefined : "noopener noreferrer"}
+                    className={d.soon ? '' : 'mg-dl-card'}
                     style={{
                     background: d.soon ? 'rgba(255,255,255,.08)' : '#fff',
                     color: d.soon ? '#fff' : BRAND.ink,
@@ -668,7 +669,7 @@ const VarB = () => {
                             href={item.link}
                             target={item.new_tab ? "_blank" : "_self"}
                             rel={item.new_tab ? "noopener noreferrer" : undefined}
-                            style={{ color: 'rgba(255,255,255,.7)', textDecoration: 'none', fontSize: 13.5 }}
+                            className="mg-footer-link" style={{ color: 'rgba(255,255,255,.7)', textDecoration: 'none', fontSize: 13.5 }}
                           >
                             {item.label}
                           </a>

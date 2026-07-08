@@ -44,6 +44,7 @@ const PAGE_MAP = {
   'prereq-guide.html':  { comp: 'PrereqGuidePage',  err: 'راهنمای پیش‌نیاز' },
   'بلاگ.html':          { comp: 'BlogListPage',     err: 'صفحه بلاگ',          skeleton: 'BlogSkeleton' },
   'مقاله.html':         { comp: 'ArticlePage',      err: 'صفحه مقاله' },
+  'help-article.html':  { comp: 'HelpArticlePage',  err: 'صفحه راهنما' },
 };
 
 // Inline script for simple pages — pure JS, no JSX needed
