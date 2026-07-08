@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>صفحه پیدا نشد — مگراز</title>
+<meta name="description" content="این صفحه وجود ندارد یا حذف شده است." />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="canonical" href="https://megraz.com/" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; font-family: "Estedad", "Vazirmatn", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  a { text-decoration: none; }
+  body { overflow-x: hidden; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+<div id="root">
+  <div id="boot-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#fff;">
+    <div style="width:46px;height:46px;border-radius:50%;border:4px solid #E6ECF5;border-top-color:#2F6BFF;animation:boot-spin .8s linear infinite;"></div>
+    <div style="font-size:15px;font-weight:700;color:#0B1020;">در حال بارگذاری…</div>
+  </div>
+</div>
+<style>@keyframes boot-spin{to{transform:rotate(360deg)}}</style>
+
+<script src="shared.js"></script>
+<script src="screens.js"></script>
+<script src="site-chrome.js"></script>
+<script src="page-404.js"></script>
+
+<script>
+try {
+  fetch('/api/data').then(function(r){return r.json();}).then(function(data){
+    window.SEED = data;
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Page404, null));
+  }).catch(function(){
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Page404, null));
+  });
+} catch(e) {
+  document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e&&e.message?e.message:e) + '</div>';
+  console.error(e);
+}
+</script>
+</body>
+</html>

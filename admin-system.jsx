@@ -5,124 +5,483 @@
 // ---------------------------------------------------------------------
 const AdminLanguages = () => {
   const { isMobile } = window.useAdminViewport();
-  const [langs, setLangs] = React.useState(SEED.languages);
+  const [langs, setLangs] = React.useState(SEED.languages || []);
+  const [translations, setTranslations] = React.useState({});
+  const [langSeo, setLangSeo] = React.useState({});
+  const [editingLang, setEditingLang] = React.useState(null); // code of language being edited
+  const [editMode, setEditMode] = React.useState('trans'); // 'trans' | 'seo'
+  const [searchQ, setSearchQ] = React.useState('');
+  const [filterMode, setFilterMode] = React.useState('all'); // 'all' | 'missing'
+  const [saving, setSaving] = React.useState(false);
+  const [toast, setToast] = React.useState(null);
+  const [seoForm, setSeoForm] = React.useState({});
+  const [transEdits, setTransEdits] = React.useState({});
+
+  const showToast = (msg, tone = 'green') => {
+    setToast({ msg, tone });
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  // Load translations and language SEO from API
+  React.useEffect(() => {
+    fetch('/api/translations').then(r => r.json()).then(data => setTranslations(data || {})).catch(() => {});
+    fetch('/api/language-seo').then(r => r.json()).then(data => setLangSeo(data || {})).catch(() => {});
+  }, []);
+
+  const primaryLang = langs.find(l => l.primary) || langs[0] || { code: 'fa', name: 'فارسی' };
+
+  // Count translation stats
+  const allKeys = Object.keys(translations);
+  const totalKeys = allKeys.length;
+  const getLangProgress = (code) => {
+    if (code === primaryLang.code) return 100;
+    if (totalKeys === 0) return 0;
+    const filled = allKeys.filter(k => translations[k] && translations[k][code]).length;
+    return Math.round((filled / totalKeys) * 100);
+  };
+
+  const missingForLang = (code) => allKeys.filter(k => !(translations[k] && translations[k][code])).length;
+
+  // Open translation editor for a language
+  const openEditTrans = (lang) => {
+    setEditingLang(lang);
+    setEditMode('trans');
+    setSearchQ('');
+    setFilterMode('all');
+    const edits = {};
+    allKeys.forEach(k => { edits[k] = (translations[k] && translations[k][lang.code]) || ''; });
+    setTransEdits(edits);
+  };
+
+  const openEditSeo = (lang) => {
+    setEditingLang(lang);
+    setEditMode('seo');
+    setSeoForm(langSeo[lang.code] || { seo_title: '', seo_description: '', seo_keywords: '', og_image: '', canonical_url: '' });
+  };
+
+  const saveTrans = async () => {
+    if (!editingLang) return;
+    setSaving(true);
+    try {
+      const rows = Object.keys(transEdits).map(key => ({
+        key,
+        translations: { [editingLang.code]: transEdits[key] }
+      }));
+      await fetch('/api/translations/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rows })
+      });
+      // Update local state
+      const updated = { ...translations };
+      Object.keys(transEdits).forEach(k => {
+        if (!updated[k]) updated[k] = {};
+        updated[k][editingLang.code] = transEdits[k];
+      });
+      setTranslations(updated);
+      showToast('ترجمه‌ها با موفقیت ذخیره شدند');
+    } catch (e) {
+      showToast('خطا در ذخیره‌سازی', 'red');
+    }
+    setSaving(false);
+  };
+
+  const saveSeo = async () => {
+    if (!editingLang) return;
+    setSaving(true);
+    try {
+      await fetch(`/api/language-seo/${editingLang.code}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(seoForm)
+      });
+      setLangSeo(prev => ({ ...prev, [editingLang.code]: seoForm }));
+      showToast('تنظیمات سئو ذخیره شدند');
+    } catch (e) {
+      showToast('خطا در ذخیره‌سازی', 'red');
+    }
+    setSaving(false);
+  };
+
+  // Filtered keys for the editor
+  const faTranslations = translations;
+  const filteredKeys = allKeys.filter(k => {
+    const matchQ = !searchQ || k.includes(searchQ) ||
+      (faTranslations[k] && faTranslations[k]['fa'] && faTranslations[k]['fa'].includes(searchQ));
+    const matchFilter = filterMode === 'all' || !(transEdits[k]);
+    return matchQ && matchFilter;
+  });
+
+  // ---- TRANSLATION EDITOR MODAL ----
+  if (editingLang && editMode === 'trans') {
+    const isRtl = editingLang.rtl;
+    return (
+      <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+        {toast && (
+          <div style={{ position:'fixed', bottom: 24, insetInlineEnd: 24, zIndex: 9999, background: toast.tone === 'red' ? A.red : A.green, color:'#fff', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 700, boxShadow: '0 8px 24px rgba(0,0,0,.18)' }}>{toast.msg}</div>
+        )}
+        {/* Header */}
+        <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
+          <button onClick={() => setEditingLang(null)} style={{ background: A.bg, border:`1px solid ${A.line}`, borderRadius: 10, padding: '8px 14px', fontSize: 13, fontWeight: 700, color: A.ink, cursor:'pointer', display:'flex', alignItems:'center', gap: 6 }}>
+            <AI n="arrow" size={14} /> بازگشت
+          </button>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: A.ink }}>ویرایش ترجمه‌ها — {editingLang.flag} {editingLang.name}</div>
+            <div style={{ fontSize: 12, color: A.muted, marginTop: 2 }}>{filteredKeys.length} کلید • {missingForLang(editingLang.code)} کلید ترجمه‌نشده</div>
+          </div>
+          <Btn size="sm" kind="outline" onClick={() => { setEditMode('seo'); setSeoForm(langSeo[editingLang.code] || {}); }} icon="pen">سئو این زبان</Btn>
+          <Btn size="sm" kind="primary" onClick={saveTrans} disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره ترجمه‌ها'}</Btn>
+        </div>
+
+        {/* Search + filter */}
+        <div style={{ display:'flex', gap: 10, flexWrap:'wrap' }}>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <Input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="جستجوی کلید یا متن فارسی…" dir="ltr" />
+          </div>
+          <Select value={filterMode} onChange={e => setFilterMode(e.target.value)} options={[
+            { value: 'all', label: 'همه کلیدها' },
+            { value: 'missing', label: 'فقط ترجمه‌نشده‌ها' },
+          ]} style={{ width: 180 }} />
+        </div>
+
+        {/* Two-column editor */}
+        <Card padding={0}>
+          {/* Column headers */}
+          <div style={{ display:'grid', gridTemplateColumns: '1fr 1fr', borderBottom: `1px solid ${A.line2}` }}>
+            <div style={{ padding: '12px 20px', fontWeight: 800, fontSize: 13, color: A.ink, display:'flex', alignItems:'center', gap: 8, borderInlineEnd: `1px solid ${A.line2}` }}>
+              <span style={{ fontSize: 18 }}>{primaryLang.flag || '🇮🇷'}</span>
+              {primaryLang.name} <Pill tone="blue" style={{ fontSize: 10 }}>پیش‌فرض</Pill>
+            </div>
+            <div style={{ padding: '12px 20px', fontWeight: 800, fontSize: 13, color: A.ink, display:'flex', alignItems:'center', gap: 8 }}>
+              <span style={{ fontSize: 18 }}>{editingLang.flag}</span>
+              {editingLang.name}
+            </div>
+          </div>
+
+          <div style={{ maxHeight: 'calc(100vh - 320px)', overflowY: 'auto' }}>
+            {filteredKeys.length === 0 && (
+              <div style={{ padding: 32, textAlign:'center', color: A.muted, fontSize: 13 }}>کلیدی یافت نشد</div>
+            )}
+            {filteredKeys.map((key, idx) => {
+              const faVal = (translations[key] && translations[key][primaryLang.code]) || '';
+              const hasTranslation = !!transEdits[key];
+              const faDir = 'rtl';
+              const targetDir = isRtl ? 'rtl' : 'ltr';
+              return (
+                <div key={key} style={{
+                  display:'grid', gridTemplateColumns: '1fr 1fr',
+                  borderTop: idx === 0 ? 'none' : `1px solid ${A.line2}`,
+                  background: hasTranslation ? 'transparent' : `${A.amber}08`,
+                }}>
+                  {/* Farsi (default) — read only */}
+                  <div style={{ padding: '14px 20px', borderInlineEnd: `1px solid ${A.line2}` }}>
+                    <div style={{ fontSize: 10, color: A.muted, fontFamily: '"JetBrains Mono", ui-monospace, monospace', marginBottom: 5, letterSpacing: '-0.01em' }}>{key}</div>
+                    <div dir={faDir} style={{ fontSize: 13, color: A.ink, lineHeight: 1.6, minHeight: 20 }}>{faVal || <span style={{ color: A.muted, fontStyle:'italic' }}>—</span>}</div>
+                  </div>
+                  {/* Target language — editable */}
+                  <div style={{ padding: '14px 20px', display:'flex', flexDirection:'column', gap: 4 }}>
+                    {!hasTranslation && (
+                      <div style={{ fontSize: 10, color: A.amber, fontWeight: 700, marginBottom: 2, display:'flex', alignItems:'center', gap: 4 }}>
+                        <AI n="alert" size={10} /> نیاز به ترجمه
+                      </div>
+                    )}
+                    <textarea
+                      dir={targetDir}
+                      value={transEdits[key] || ''}
+                      onChange={e => setTransEdits(prev => ({ ...prev, [key]: e.target.value }))}
+                      placeholder={faVal || `ترجمه به ${editingLang.name}…`}
+                      rows={faVal && faVal.length > 80 ? 3 : 2}
+                      style={{
+                        width: '100%', resize: 'vertical',
+                        border: `1px solid ${A.line}`, borderRadius: 8,
+                        padding: '8px 10px', fontSize: 13,
+                        fontFamily: 'inherit', color: A.ink, lineHeight: 1.6,
+                        background: '#fff', outline: 'none', boxSizing: 'border-box',
+                        transition: 'border-color .15s',
+                      }}
+                      onFocus={e => { e.target.style.borderColor = A.blue; }}
+                      onBlur={e => { e.target.style.borderColor = A.line; }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        {/* Save button bottom */}
+        <div style={{ display:'flex', justifyContent:'flex-end', gap: 10 }}>
+          <Btn kind="ghost" onClick={() => setEditingLang(null)}>انصراف</Btn>
+          <Btn kind="primary" onClick={saveTrans} disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره همه ترجمه‌ها'}</Btn>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- SEO EDITOR FOR LANGUAGE ----
+  if (editingLang && editMode === 'seo') {
+    const faS = langSeo['fa'] || {};
+    return (
+      <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+        {toast && (
+          <div style={{ position:'fixed', bottom: 24, insetInlineEnd: 24, zIndex: 9999, background: toast.tone === 'red' ? A.red : A.green, color:'#fff', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 700, boxShadow: '0 8px 24px rgba(0,0,0,.18)' }}>{toast.msg}</div>
+        )}
+        <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
+          <button onClick={() => setEditMode('trans')} style={{ background: A.bg, border:`1px solid ${A.line}`, borderRadius: 10, padding: '8px 14px', fontSize: 13, fontWeight: 700, color: A.ink, cursor:'pointer', display:'flex', alignItems:'center', gap: 6 }}>
+            <AI n="arrow" size={14} /> بازگشت
+          </button>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: A.ink }}>سئو — {editingLang.flag} {editingLang.name}</div>
+            <div style={{ fontSize: 12, color: A.muted, marginTop: 2 }}>تنظیمات سئو اختصاصی این زبان. عکس‌ها از زبان پیش‌فرض (فارسی) به‌عنوان پیشفرض استفاده می‌شوند.</div>
+          </div>
+          <Btn size="sm" kind="primary" onClick={saveSeo} disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره سئو'}</Btn>
+        </div>
+
+        <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 14 }}>
+          {/* Farsi SEO (read-only reference) */}
+          <Card header={`سئو ${primaryLang.name} (مرجع)`} padding={16}>
+            <div style={{ display:'flex', flexDirection:'column', gap: 10 }}>
+              <Field label="عنوان صفحه (فارسی)">
+                <div dir="rtl" style={{ padding: '10px 12px', background: A.bg, border:`1px solid ${A.line}`, borderRadius: 8, fontSize: 13, color: A.muted, lineHeight: 1.5 }}>{faS.seo_title || SEED.seo?.title || 'مگراز — نرم‌افزار مدیریت خیاطی'}</div>
+              </Field>
+              <Field label="توضیحات متا (فارسی)">
+                <div dir="rtl" style={{ padding: '10px 12px', background: A.bg, border:`1px solid ${A.line}`, borderRadius: 8, fontSize: 13, color: A.muted, lineHeight: 1.6 }}>{faS.seo_description || SEED.seo?.description || ''}</div>
+              </Field>
+              <Field label="کلمات کلیدی (فارسی)">
+                <div dir="rtl" style={{ padding: '10px 12px', background: A.bg, border:`1px solid ${A.line}`, borderRadius: 8, fontSize: 13, color: A.muted }}>{faS.seo_keywords || SEED.seo?.keywords || ''}</div>
+              </Field>
+            </div>
+          </Card>
+
+          {/* Target language SEO (editable) */}
+          <Card header={`سئو ${editingLang.name} (ویرایش)`} padding={16}>
+            <div style={{ display:'flex', flexDirection:'column', gap: 10 }}>
+              <Field label={`عنوان صفحه (${editingLang.name})`} hint="۶۰ کاراکتر پیشنهادی">
+                <Input
+                  dir={editingLang.rtl ? 'rtl' : 'ltr'}
+                  value={seoForm.seo_title || ''}
+                  onChange={e => setSeoForm(p => ({ ...p, seo_title: e.target.value }))}
+                  placeholder={`عنوان سئو به ${editingLang.name}…`}
+                  maxLength={120}
+                />
+                <div style={{ fontSize: 11, color: (seoForm.seo_title || '').length > 60 ? A.amber : A.muted, marginTop: 3 }}>{(seoForm.seo_title || '').length} / ۶۰</div>
+              </Field>
+              <Field label={`توضیحات متا (${editingLang.name})`} hint="۱۶۰ کاراکتر پیشنهادی">
+                <Textarea
+                  dir={editingLang.rtl ? 'rtl' : 'ltr'}
+                  rows={3}
+                  value={seoForm.seo_description || ''}
+                  onChange={e => setSeoForm(p => ({ ...p, seo_description: e.target.value }))}
+                  placeholder={`توضیحات متا به ${editingLang.name}…`}
+                  maxLength={280}
+                />
+                <div style={{ fontSize: 11, color: (seoForm.seo_description || '').length > 160 ? A.amber : A.muted, marginTop: 3 }}>{(seoForm.seo_description || '').length} / ۱۶۰</div>
+              </Field>
+              <Field label={`کلمات کلیدی (${editingLang.name})`} hint="با کاما جدا شوند">
+                <Input
+                  dir={editingLang.rtl ? 'rtl' : 'ltr'}
+                  value={seoForm.seo_keywords || ''}
+                  onChange={e => setSeoForm(p => ({ ...p, seo_keywords: e.target.value }))}
+                  placeholder="keyword1, keyword2, …"
+                />
+              </Field>
+              <Field label="Canonical URL" hint="آدرس کانونیکال برای این زبان">
+                <Input
+                  dir="ltr"
+                  value={seoForm.canonical_url || ''}
+                  onChange={e => setSeoForm(p => ({ ...p, canonical_url: e.target.value }))}
+                  placeholder={`https://megraz.com/${editingLang.code}/`}
+                />
+              </Field>
+            </div>
+          </Card>
+        </div>
+
+        {/* Google Preview */}
+        {seoForm.seo_title && (
+          <Card header="پیش‌نمایش گوگل" padding={16}>
+            <div style={{ maxWidth: 600, direction: editingLang.rtl ? 'rtl' : 'ltr' }}>
+              <div style={{ fontSize: 13, color: A.muted, marginBottom: 4 }}>{seoForm.canonical_url || `https://megraz.com/${editingLang.code}/`}</div>
+              <div style={{ fontSize: 18, color: '#1a0dab', fontWeight: 600, marginBottom: 4 }}>{seoForm.seo_title || '—'}</div>
+              <div style={{ fontSize: 13, color: '#545454', lineHeight: 1.6 }}>{seoForm.seo_description || '—'}</div>
+            </div>
+          </Card>
+        )}
+
+        <div style={{ display:'flex', justifyContent:'flex-end', gap: 10 }}>
+          <Btn kind="ghost" onClick={() => setEditMode('trans')}>انصراف</Btn>
+          <Btn kind="primary" onClick={saveSeo} disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره تنظیمات سئو'}</Btn>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- MAIN LANGUAGES LIST ----
+  const nonPrimaryLangs = langs.filter(l => !l.primary);
 
   return (
     <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
+      {toast && (
+        <div style={{ position:'fixed', bottom: 24, insetInlineEnd: 24, zIndex: 9999, background: toast.tone === 'red' ? A.red : A.green, color:'#fff', borderRadius: 10, padding: '12px 20px', fontSize: 13, fontWeight: 700, boxShadow: '0 8px 24px rgba(0,0,0,.18)' }}>{toast.msg}</div>
+      )}
+
+      {/* Stats */}
       <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 14 }}>
         <Stat label="زبان‌های فعال" value={`${langs.length}`} icon="globe" accent={A.blue} />
-        <Stat label="پیش‌فرض" value="فارسی" icon="check" accent={A.green} />
-        <Stat label="نیازمند ترجمه" value="۳۲ کلید" delta="−۸" deltaTone="green" icon="pen" accent={A.amber} />
-        <Stat label="کل کلیدهای ترجمه" value="۸۴۰" icon="list" accent={A.purple} />
+        <Stat label="زبان پیش‌فرض" value={primaryLang.name} icon="check" accent={A.green} />
+        <Stat label="نیاز به ترجمه" value={`${missingForLang('en')} کلید`} icon="pen" accent={A.amber} />
+        <Stat label="کل کلیدهای ترجمه" value={`${totalKeys}`} icon="list" accent={A.purple} />
       </div>
 
+      {/* Languages table */}
       <Card padding={0}>
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding: '16px 20px', borderBottom: `1px solid ${A.line2}` }}>
           <div style={{ fontSize: 14, fontWeight: 800, color: A.ink }}>زبان‌های موجود</div>
-          <Btn size="sm" kind="primary" icon="plus">افزودن زبان</Btn>
         </div>
 
         <div>
-          {langs.map((l, i) => (
-            <div key={l.code} style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr' : '1.4fr 1fr 1.4fr auto',
-              gap: 14, alignItems:'center',
-              padding: '16px 20px',
-              borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`,
-            }}>
-              <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
-                <div style={{
-                  width: 42, height: 42, borderRadius: 12, background: A.bg, border: `1px solid ${A.line}`,
-                  display:'flex', alignItems:'center', justifyContent:'center', fontSize: 22,
-                }}>{l.flag}</div>
-                <div>
-                  <div style={{ display:'flex', alignItems:'center', gap: 8 }}>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: A.ink, letterSpacing:'-0.01em' }}>{l.name}</span>
-                    {l.primary && <Pill tone="blue">پیش‌فرض</Pill>}
-                  </div>
-                  <div dir="ltr" style={{ fontSize: 11, color: A.muted, marginTop: 2, fontFamily:'"JetBrains Mono", ui-monospace, monospace' }}>
-                    {l.code} · {l.rtl ? 'RTL' : 'LTR'}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <div style={{ display:'flex', justifyContent:'space-between', fontSize: 11.5, marginBottom: 6 }}>
-                  <span style={{ color: A.muted, fontWeight: 700 }}>پیشرفت ترجمه</span>
-                  <span className="num" style={{ color: A.ink, fontWeight: 800 }}>{l.progress}٪</span>
-                </div>
-                <div style={{ height: 8, borderRadius: 999, background: A.line2 }}>
+          {langs.map((l, i) => {
+            const progress = getLangProgress(l.code);
+            const missing = missingForLang(l.code);
+            return (
+              <div key={l.code} style={{
+                display: 'grid',
+                gridTemplateColumns: isMobile ? '1fr' : '1.6fr 1fr 1.2fr auto',
+                gap: 14, alignItems:'center',
+                padding: '16px 20px',
+                borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`,
+              }}>
+                {/* Language info */}
+                <div style={{ display:'flex', alignItems:'center', gap: 12 }}>
                   <div style={{
-                    width: `${l.progress}%`, height: '100%', borderRadius: 999,
-                    background: l.progress > 90 ? A.green : l.progress > 60 ? A.blue : A.amber,
-                  }} />
+                    width: 44, height: 44, borderRadius: 12, background: A.bg, border: `1px solid ${A.line}`,
+                    display:'flex', alignItems:'center', justifyContent:'center', fontSize: 24, flexShrink: 0,
+                  }}>{l.flag}</div>
+                  <div>
+                    <div style={{ display:'flex', alignItems:'center', gap: 8 }}>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: A.ink, letterSpacing:'-0.01em' }}>{l.name}</span>
+                      {l.primary && <Pill tone="blue">پیش‌فرض</Pill>}
+                    </div>
+                    <div dir="ltr" style={{ fontSize: 11, color: A.muted, marginTop: 2, fontFamily:'"JetBrains Mono", ui-monospace, monospace' }}>
+                      {l.code} · {l.rtl ? 'RTL' : 'LTR'} · {missing > 0 && !l.primary ? `${missing} کلید ترجمه‌نشده` : 'ترجمه کامل'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Progress */}
+                <div>
+                  <div style={{ display:'flex', justifyContent:'space-between', fontSize: 11.5, marginBottom: 6 }}>
+                    <span style={{ color: A.muted, fontWeight: 700 }}>پیشرفت ترجمه</span>
+                    <span className="num" style={{ color: A.ink, fontWeight: 800 }}>{progress}٪</span>
+                  </div>
+                  <div style={{ height: 8, borderRadius: 999, background: A.line2 }}>
+                    <div style={{
+                      width: `${progress}%`, height: '100%', borderRadius: 999,
+                      background: progress > 90 ? A.green : progress > 60 ? A.blue : A.amber,
+                      transition: 'width .4s ease',
+                    }} />
+                  </div>
+                </div>
+
+                {/* Visibility */}
+                <div style={{ display:'flex', alignItems:'center', gap: 10 }}>
+                  <Toggle
+                    checked={true}
+                    label="نمایش در سایت"
+                    hint={l.primary ? 'زبان پیش‌فرض همیشه فعال است' : undefined}
+                  />
+                </div>
+
+                {/* Actions */}
+                <div style={{ display:'flex', gap: 6, justifyContent:'flex-end', flexWrap:'wrap' }}>
+                  <Btn size="sm" kind="outline" icon="pen" onClick={() => openEditTrans(l)}>ترجمه‌ها</Btn>
+                  <Btn size="sm" kind="ghost" icon="pen" onClick={() => openEditSeo(l)}>سئو</Btn>
+                  {!l.primary && (
+                    <button style={window.AdminIconRowBtn(A.red)} title="حذف زبان">
+                      <AI n="trash" size={14} />
+                    </button>
+                  )}
                 </div>
               </div>
-
-              <div style={{ display:'flex', alignItems:'center', gap: 10 }}>
-                <Toggle
-                  checked={true}
-                  label="نمایش در سایت"
-                  hint={l.primary ? 'زبان پیش‌فرض نمی‌تواند خاموش شود' : undefined}
-                />
-              </div>
-
-              <div style={{ display:'flex', gap: 6, justifyContent:'flex-end' }}>
-                <Btn size="sm" kind="outline" icon="pen">ویرایش ترجمه‌ها</Btn>
-                {!l.primary && <button style={window.AdminIconRowBtn(A.red)}><AI n="trash" size={14} /></button>}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Card>
 
-      <Card header="جدول ترجمهٔ کلیدها" padding={0}>
+      {/* Quick overview table */}
+      <Card header="جدول کلیدهای ترجمه" padding={0}>
         <div style={{ padding: '14px 20px', display:'flex', gap: 10, borderBottom: `1px solid ${A.line2}`, flexWrap:'wrap' }}>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <Input placeholder="جستجو در کلیدها… (مثلاً: home.hero.title)" dir="ltr" monospace />
+            <Input
+              value={searchQ}
+              onChange={e => setSearchQ(e.target.value)}
+              placeholder="جستجو در کلیدها…"
+              dir="ltr"
+            />
           </div>
-          <div style={{ width: 160 }}>
-            <Select value="all" options={[
-              { value: 'all', label: 'همه کلیدها' },
-              { value: 'missing', label: 'فقط ترجمه نشده‌ها' },
-            ]} />
-          </div>
+          <Select value={filterMode} onChange={e => setFilterMode(e.target.value)} options={[
+            { value: 'all', label: 'همه کلیدها' },
+            { value: 'missing', label: 'فقط ترجمه‌نشده‌ها (انگلیسی)' },
+          ]} style={{ width: 200 }} />
         </div>
-        <table style={window.AdminTableStyle}>
-          <thead>
-            <tr>
-              <th style={{ ...window.AdminThStyle, paddingInlineStart: 20, width: 220 }}>کلید</th>
-              <th style={window.AdminThStyle}>فارسی</th>
-              <th style={window.AdminThStyle}>English</th>
-              <th style={window.AdminThStyle}>کوردی</th>
-              <th style={{ ...window.AdminThStyle, width: 60, paddingInlineEnd: 20 }}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { k: 'home.hero.title', fa: 'دفتر اندازه‌گیری، فروش پارچه…', en: 'Measurement book, fabric sales…', ku: '' },
-              { k: 'home.hero.cta',   fa: 'دانلود رایگان', en: 'Free download', ku: 'داگرتنی بێ‌بەرامبەر' },
-              { k: 'nav.blog',        fa: 'بلاگ', en: 'Blog', ku: 'بلۆگ' },
-              { k: 'pricing.starter', fa: 'پلن پایه', en: 'Starter', ku: '' },
-              { k: 'pricing.pro',     fa: 'پلن حرفه‌ای', en: 'Professional', ku: 'پەیشەواز' },
-            ].map((row) => (
-              <tr key={row.k} style={{ borderTop: `1px solid ${A.line2}` }}>
-                <td style={{ ...window.AdminTdStyle, paddingInlineStart: 20 }}>
-                  <span dir="ltr" style={{ fontFamily:'"JetBrains Mono", ui-monospace, monospace', fontSize: 11.5, color: A.ink2, fontWeight: 600 }}>{row.k}</span>
-                </td>
-                <td style={{ ...window.AdminTdStyle, fontSize: 13, color: A.ink }}>{row.fa}</td>
-                <td style={{ ...window.AdminTdStyle, fontSize: 13, color: A.ink }} dir="ltr">{row.en}</td>
-                <td style={window.AdminTdStyle}>
-                  {row.ku ? <span style={{ fontSize: 13, color: A.ink }}>{row.ku}</span> : <Pill tone="amber">نیاز به ترجمه</Pill>}
-                </td>
-                <td style={{ ...window.AdminTdStyle, paddingInlineEnd: 20 }}>
-                  <button style={window.AdminIconRowBtn()}><AI n="pen" size={14} /></button>
-                </td>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={window.AdminTableStyle}>
+            <thead>
+              <tr>
+                <th style={{ ...window.AdminThStyle, paddingInlineStart: 20, width: 200 }}>کلید</th>
+                <th style={window.AdminThStyle}>{primaryLang.flag} {primaryLang.name}</th>
+                {langs.filter(l => !l.primary).slice(0, 3).map(l => (
+                  <th key={l.code} style={window.AdminThStyle}>{l.flag} {l.name}</th>
+                ))}
+                <th style={{ ...window.AdminThStyle, width: 60, paddingInlineEnd: 20 }}></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {allKeys
+                .filter(k => {
+                  const matchQ = !searchQ || k.includes(searchQ) || (translations[k] && translations[k]['fa'] && translations[k]['fa'].includes(searchQ));
+                  const matchF = filterMode === 'all' || !(translations[k] && translations[k]['en']);
+                  return matchQ && matchF;
+                })
+                .slice(0, 30)
+                .map((key) => (
+                  <tr key={key} style={{ borderTop: `1px solid ${A.line2}` }}>
+                    <td style={{ ...window.AdminTdStyle, paddingInlineStart: 20 }}>
+                      <span dir="ltr" style={{ fontFamily:'"JetBrains Mono", ui-monospace, monospace', fontSize: 11, color: A.ink2, fontWeight: 600 }}>{key}</span>
+                    </td>
+                    <td style={{ ...window.AdminTdStyle, fontSize: 12.5, color: A.ink, maxWidth: 200 }}>
+                      <div style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                        {(translations[key] && translations[key][primaryLang.code]) || <span style={{ color: A.muted }}>—</span>}
+                      </div>
+                    </td>
+                    {langs.filter(l => !l.primary).slice(0, 3).map(l => (
+                      <td key={l.code} style={{ ...window.AdminTdStyle, fontSize: 12.5, maxWidth: 180 }}>
+                        {translations[key] && translations[key][l.code]
+                          ? <div style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', color: A.ink }}>{translations[key][l.code]}</div>
+                          : <Pill tone="amber">ترجمه‌نشده</Pill>
+                        }
+                      </td>
+                    ))}
+                    <td style={{ ...window.AdminTdStyle, paddingInlineEnd: 20 }}>
+                      <button style={window.AdminIconRowBtn()} onClick={() => {
+                        const firstNonPrimary = langs.find(l => !l.primary);
+                        if (firstNonPrimary) openEditTrans(firstNonPrimary);
+                      }}><AI n="pen" size={14} /></button>
+                    </td>
+                  </tr>
+                ))
+              }
+              {totalKeys === 0 && (
+                <tr><td colSpan={10} style={{ ...window.AdminTdStyle, padding: 28, textAlign:'center', color: A.muted }}>در حال بارگذاری…</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {totalKeys > 30 && (
+          <div style={{ padding: '12px 20px', fontSize: 12, color: A.muted, borderTop: `1px solid ${A.line2}` }}>
+            نمایش ۳۰ کلید از {totalKeys} — برای ویرایش کامل روی «ترجمه‌ها» کلیک کنید
+          </div>
+        )}
       </Card>
     </div>
   );

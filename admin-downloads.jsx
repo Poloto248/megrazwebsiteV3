@@ -1,5 +1,126 @@
 // admin-downloads.jsx — manage app downloads per platform + source
 
+// Self-contained APK upload slot for a single architecture.
+// Manages its own XHR state; calls onUrlChange / onSizeChange on success.
+const ApkUploadSlot = ({ arch, url, onUrlChange, onSizeChange }) => {
+  const [uploading, setUploading] = React.useState(false);
+  const [progress, setProgress]   = React.useState(0);
+  const [status, setStatus]       = React.useState('');
+  const [fileName, setFileName]   = React.useState('');
+
+  const isArm64     = arch === 'arm64';
+  const inputId     = 'apk-slot-' + arch;
+  const accentColor = isArm64 ? A.blue : '#6B7280';
+  const borderColor = isArm64 ? A.blue : A.line2;
+  const bgColor     = isArm64 ? (A.blueTint || '#EEF4FF') : '#F9FAFB';
+
+  const handleFile = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    setFileName(f.name);
+    setProgress(0);
+    setStatus('');
+    setUploading(true);
+
+    const xhr = new XMLHttpRequest();
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) setProgress(Math.round(ev.loaded / ev.total * 100));
+    };
+    xhr.onload = () => {
+      setUploading(false);
+      if (xhr.status === 200) {
+        try {
+          const res = JSON.parse(xhr.responseText);
+          if (res.success) {
+            setStatus('آپلود موفق ✅');
+            onUrlChange(res.url);
+            if (isArm64 && onSizeChange) onSizeChange(res.size);
+          } else { setStatus('خطا در آپلود'); }
+        } catch { setStatus('خطا در پاسخ سرور'); }
+      } else { setStatus('خطا — کد ' + xhr.status); }
+    };
+    xhr.onerror = () => { setUploading(false); setStatus('خطا در ارتباط با سرور'); };
+    xhr.open('POST', '/api/upload-file', true);
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+    xhr.send(f);
+    e.target.value = '';
+  };
+
+  return (
+    <div style={{ border: `1.5px solid ${borderColor}`, borderRadius: 12, padding: '14px 16px', background: bgColor }}>
+      {/* Row: arch badge + label + optional tag */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 10 }}>
+        <span style={{
+          fontSize: 11, fontWeight: 800, color: '#fff',
+          background: accentColor, borderRadius: 6, padding: '3px 8px',
+          fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+        }}>
+          {isArm64 ? 'arm64-v8a' : 'armeabi-v7a'}
+        </span>
+        <span style={{ fontSize: 12.5, color: A.ink, fontWeight: 700 }}>
+          {isArm64 ? 'گوشی‌های جدید' : 'گوشی‌های قدیمی'}
+        </span>
+        {isArm64 && (
+          <span style={{ fontSize: 10, fontWeight: 800, color: A.blue, background: '#fff', border: `1px solid ${A.blue}`, borderRadius: 999, padding: '2px 7px' }}>پیشنهادی</span>
+        )}
+        {!isArm64 && (
+          <span style={{ fontSize: 11, color: A.muted, marginRight: 2 }}>— اختیاری</span>
+        )}
+      </div>
+
+      {/* Upload button + filename */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+        <input type="file" id={inputId} accept=".apk" style={{ display: 'none' }} onChange={handleFile} />
+        <Btn
+          kind={isArm64 ? 'primary' : 'outline'}
+          size="sm"
+          icon="cloud"
+          disabled={uploading}
+          onClick={() => document.getElementById(inputId).click()}
+        >
+          {uploading ? 'در حال آپلود...' : 'آپلود APK'}
+        </Btn>
+        {fileName && !uploading && (
+          <span style={{ fontSize: 11.5, color: A.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, direction: 'ltr', textAlign: 'right' }}>
+            {fileName}
+          </span>
+        )}
+        {status && (
+          <span style={{ fontSize: 11.5, fontWeight: 700, color: status.includes('خطا') ? A.red : A.green, whiteSpace: 'nowrap' }}>
+            {status}
+          </span>
+        )}
+      </div>
+
+      {/* Progress bar */}
+      {uploading && (
+        <div style={{ marginBottom: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: A.muted, marginBottom: 3 }}>
+            <span>در حال آپلود...</span>
+            <span className="num">{progress}%</span>
+          </div>
+          <div style={{ height: 5, borderRadius: 3, background: 'rgba(0,0,0,.08)', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${progress}%`, background: accentColor, transition: 'width 0.1s linear' }} />
+          </div>
+        </div>
+      )}
+
+      {/* URL input — manual paste / override */}
+      <Input
+        value={url || ''}
+        onChange={(e) => onUrlChange(e.target.value)}
+        placeholder={
+          isArm64
+            ? 'مثال: /uploads/megraz-arm64.apk یا لینک خارجی'
+            : 'خالی = نسخه arm64 برای همه گوشی‌ها ارسال می‌شود'
+        }
+      />
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 const AdminDownloads = () => {
   const { isMobile } = window.useAdminViewport();
   const [items, setItems] = React.useState(SEED.downloads || []);
@@ -8,14 +129,15 @@ const AdminDownloads = () => {
     show_guide: true,
     top_message: 'مگراز روی اندروید، ویندوز و iOS (نسخهٔ وب) قابل استفاده است.'
   });
-  
-  const [editingItem, setEditingItem] = React.useState(null);
-  const [saving, setSaving] = React.useState(false);
 
-  const [uploading, setUploading] = React.useState(false);
+  const [editingItem, setEditingItem] = React.useState(null);
+  const [saving, setSaving]           = React.useState(false);
+
+  // Single-slot upload state — used only for non-Android platforms
+  const [uploading, setUploading]           = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState(0);
-  const [uploadStatus, setUploadStatus] = React.useState('');
-  const [uploadFile, setUploadFile] = React.useState(null);
+  const [uploadStatus, setUploadStatus]     = React.useState('');
+  const [uploadFile, setUploadFile]         = React.useState(null);
 
   React.useEffect(() => {
     setUploadFile(null);
@@ -27,21 +149,16 @@ const AdminDownloads = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     setUploadFile(file);
     setUploadProgress(0);
     setUploadStatus('');
     setUploading(true);
 
     const xhr = new XMLHttpRequest();
-    
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        const percentComplete = Math.round((event.loaded / event.total) * 100);
-        setUploadProgress(percentComplete);
-      }
+      if (event.lengthComputable)
+        setUploadProgress(Math.round(event.loaded / event.total * 100));
     };
-
     xhr.onload = () => {
       setUploading(false);
       if (xhr.status === 200) {
@@ -55,22 +172,11 @@ const AdminDownloads = () => {
               size: response.size,
               source: prev.source && prev.source !== 'دانلود مستقیم' ? prev.source : 'دانلود مستقیم'
             }));
-          } else {
-            setUploadStatus('خطا در آپلود: پاسخ ناموفق سرور');
-          }
-        } catch (err) {
-          setUploadStatus('خطا در خواندن پاسخ سرور');
-        }
-      } else {
-        setUploadStatus('خطا در آپلود فایل. کد وضعیت: ' + xhr.status);
-      }
+          } else { setUploadStatus('خطا در آپلود: پاسخ ناموفق سرور'); }
+        } catch { setUploadStatus('خطا در خواندن پاسخ سرور'); }
+      } else { setUploadStatus('خطا در آپلود فایل. کد وضعیت: ' + xhr.status); }
     };
-
-    xhr.onerror = () => {
-      setUploading(false);
-      setUploadStatus('خطا در ارتباط با سرور.');
-    };
-
+    xhr.onerror = () => { setUploading(false); setUploadStatus('خطا در ارتباط با سرور.'); };
     xhr.open('POST', '/api/upload-file', true);
     xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
     xhr.send(file);
@@ -91,6 +197,7 @@ const AdminDownloads = () => {
         size: editingItem.size || '—',
         source: editingItem.source || 'دانلود مستقیم',
         url: editingItem.url,
+        url_arm32: editingItem.url_arm32 || null,
         count: editingItem.count || 0,
         on: editingItem.on !== undefined ? editingItem.on : true
       };
@@ -108,9 +215,7 @@ const AdminDownloads = () => {
 
   const handleCopyLink = (url) => {
     let finalUrl = url;
-    if (url && url.startsWith('/')) {
-      finalUrl = window.location.origin + url;
-    }
+    if (url && url.startsWith('/')) finalUrl = window.location.origin + url;
     navigator.clipboard.writeText(finalUrl)
       .then(() => alert('لینک دانلود با موفقیت در حافظه کپی شد.'))
       .catch(() => alert('خطا در کپی لینک.'));
@@ -130,6 +235,8 @@ const AdminDownloads = () => {
     });
   };
 
+  const isAndroid = editingItem && editingItem.platform === 'andro';
+
   return (
     <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
       {/* Save Action Card */}
@@ -147,28 +254,17 @@ const AdminDownloads = () => {
 
       {/* Stats strip */}
       <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 14 }}>
-        <div style={{ display:'flex', flexDirection:'column', background:'#fff', padding:16, borderRadius:12, border:`1px solid ${A.line2}` }}>
-          <span style={{ fontSize:12, color:A.muted }}>دانلود کل</span>
-          <span style={{ fontSize:20, fontWeight:800, color:A.ink, marginTop:6 }} className="num">
-            {items.reduce((s, x) => s + (x.count || 0), 0).toLocaleString('fa-IR')}
-          </span>
-        </div>
-        <div style={{ display:'flex', flexDirection:'column', background:'#fff', padding:16, borderRadius:12, border:`1px solid ${A.line2}` }}>
-          <span style={{ fontSize:12, color:A.muted }}>منابع فعال</span>
-          <span style={{ fontSize:20, fontWeight:800, color:A.ink, marginTop:6 }} className="num">
-            {items.filter(i => i.on).length}
-          </span>
-        </div>
-        <div style={{ display:'flex', flexDirection:'column', background:'#fff', padding:16, borderRadius:12, border:`1px solid ${A.line2}` }}>
-          <span style={{ fontSize:12, color:A.muted }}>کل منابع تعریف شده</span>
-          <span style={{ fontSize:20, fontWeight:800, color:A.ink, marginTop:6 }} className="num">
-            {items.length}
-          </span>
-        </div>
-        <div style={{ display:'flex', flexDirection:'column', background:'#fff', padding:16, borderRadius:12, border:`1px solid ${A.line2}` }}>
-          <span style={{ fontSize:12, color:A.muted }}>آخرین همگام‌سازی</span>
-          <span style={{ fontSize:14, fontWeight:700, color:A.ink, marginTop:10 }}>همین الان</span>
-        </div>
+        {[
+          { label: 'دانلود کل',           val: items.reduce((s, x) => s + (x.count || 0), 0).toLocaleString('fa-IR') },
+          { label: 'منابع فعال',           val: items.filter(i => i.on).length },
+          { label: 'کل منابع تعریف شده',  val: items.length },
+          { label: 'آخرین همگام‌سازی',    val: 'همین الان', small: true },
+        ].map(({ label, val, small }) => (
+          <div key={label} style={{ display:'flex', flexDirection:'column', background:'#fff', padding:16, borderRadius:12, border:`1px solid ${A.line2}` }}>
+            <span style={{ fontSize:12, color:A.muted }}>{label}</span>
+            <span className="num" style={{ fontSize: small ? 14 : 20, fontWeight:800, color:A.ink, marginTop: small ? 10 : 6 }}>{val}</span>
+          </div>
+        ))}
       </div>
 
       {/* Per-platform groups */}
@@ -201,9 +297,7 @@ const AdminDownloads = () => {
             {isMobile ? (
               <div>
                 {list.map((d, i) => (
-                  <div key={d.id} style={{
-                    padding: 16, borderTop: i === 0 ? 'none' : `1px solid ${A.line2}`,
-                  }}>
+                  <div key={d.id} style={{ padding: 16, borderTop: i === 0 ? 'none' : `1px solid ${A.line2}` }}>
                     <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom: 8 }}>
                       <div style={{ fontSize: 13.5, fontWeight: 800, color: A.ink }}>{d.name}</div>
                       <Toggle checked={d.on} onChange={(v) => setItems(items.map(x => x.id === d.id ? { ...x, on: v } : x))} />
@@ -212,8 +306,13 @@ const AdminDownloads = () => {
                       <RowKV k="نسخه" v={d.version} mono />
                       <RowKV k="حجم"  v={d.size} />
                       <RowKV k="منبع" v={d.source} />
-                      <RowKV k="دانلود" v={(d.count || 0).toLocaleString('fa-IR')} mono / >
+                      <RowKV k="دانلود" v={(d.count || 0).toLocaleString('fa-IR')} mono />
                     </div>
+                    {d.url_arm32 && (
+                      <div style={{ marginTop: 8, fontSize: 11, color: A.muted, direction: 'ltr', textAlign: 'right' }}>
+                        arm32: {d.url_arm32}
+                      </div>
+                    )}
                     <div style={{ display:'flex', gap:8, marginTop:12, justifyContent:'flex-end' }}>
                       <button style={window.AdminIconRowBtn()} onClick={() => setEditingItem({ ...d })} title="ویرایش"><AI n="pen" size={14} /></button>
                       <button style={window.AdminIconRowBtn()} onClick={() => handleCopyLink(d.url)} title="کپی لینک"><AI n="link" size={14} /></button>
@@ -241,6 +340,11 @@ const AdminDownloads = () => {
                       <td style={{ ...window.AdminTdStyle, paddingInlineStart: 20 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 700, color: A.ink }}>{d.name}</div>
                         <div style={{ fontSize: 11, color: A.muted, marginTop: 2, direction: 'ltr', textAlign: 'right' }}>{d.url}</div>
+                        {d.url_arm32 && (
+                          <div style={{ fontSize: 10.5, color: A.muted, marginTop: 1, direction: 'ltr', textAlign: 'right', opacity: .7 }}>
+                            arm32: {d.url_arm32}
+                          </div>
+                        )}
                       </td>
                       <td style={{ ...window.AdminTdStyle }}>
                         <span className="num" style={{ fontFamily:'"JetBrains Mono", ui-monospace, monospace', fontSize: 12.5, color: A.ink2, fontWeight: 700 }}>{d.version}</span>
@@ -272,28 +376,28 @@ const AdminDownloads = () => {
       {/* General Settings */}
       <Card header="تنظیمات صفحهٔ دانلود">
         <Field label="منبع پیشنهاد شده برای اندروید">
-          <Select 
-            value={settings.android_source || 'direct'} 
+          <Select
+            value={settings.android_source || 'direct'}
             options={[
               { value: 'direct', label: 'دانلود مستقیم APK' },
               { value: 'bazaar', label: 'کافه‌بازار' },
               { value: 'play',   label: 'گوگل پلی' },
-            ]} 
+            ]}
             onChange={(val) => setSettings({ ...settings, android_source: val })}
           />
         </Field>
         <Field label="نمایش هشدار «منابع نامطمئن» در زیر دانلود APK">
-          <Toggle 
-            checked={settings.show_guide} 
-            onChange={(val) => setSettings({ ...settings, show_guide: val })} 
-            label="نمایش راهنمای نصب" 
-            hint="برای کاربرانی که اپ را از خارج بازار نصب می‌کنند." 
+          <Toggle
+            checked={settings.show_guide}
+            onChange={(val) => setSettings({ ...settings, show_guide: val })}
+            label="نمایش راهنمای نصب"
+            hint="برای کاربرانی که اپ را از خارج بازار نصب می‌کنند."
           />
         </Field>
         <Field label="پیام بالای صفحهٔ دانلود">
-          <Textarea 
-            rows={2} 
-            value={settings.top_message || ''} 
+          <Textarea
+            rows={2}
+            value={settings.top_message || ''}
             onChange={(e) => setSettings({ ...settings, top_message: e.target.value })}
           />
         </Field>
@@ -305,31 +409,44 @@ const AdminDownloads = () => {
           position: 'fixed', inset: 0, zIndex: 2000,
           background: 'rgba(11,16,32,.55)', backdropFilter: 'blur(4px)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: 24,
+          padding: 24, overflowY: 'auto',
         }}>
-          <Card style={{ width: '100%', maxWidth: 480 }} padding={20}>
+          <Card style={{ width: '100%', maxWidth: 500 }} padding={20}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom: 18 }}>
-              <span style={{ fontSize: 15, fontWeight: 800, color: A.ink }}>
-                {editingItem.isNew ? 'افزودن منبع دانلود جدید' : 'ویرایش منبع دانلود'}
-              </span>
+              <div>
+                <span style={{ fontSize: 15, fontWeight: 800, color: A.ink }}>
+                  {editingItem.isNew ? 'افزودن منبع دانلود جدید' : 'ویرایش منبع دانلود'}
+                </span>
+                {isAndroid && (
+                  <span style={{ marginRight: 10, fontSize: 11, fontWeight: 700, color: '#3DDC84', background: '#EAF9F0', borderRadius: 999, padding: '2px 8px' }}>اندروید</span>
+                )}
+              </div>
               <button onClick={() => setEditingItem(null)} style={{ border:'none', background:'none', cursor:'pointer', fontSize: 16, color: A.muted }}>✕</button>
             </div>
 
             <div style={{ display:'flex', flexDirection:'column', gap: 14 }}>
               <Field label="عنوان منبع">
-                <Input value={editingItem.name || ''} onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })} placeholder="مثال: اندروید (APK مستقیم)" />
+                <Input
+                  value={editingItem.name || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
+                  placeholder="مثال: اندروید (APK مستقیم)"
+                />
               </Field>
 
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 12 }}>
                 <Field label="پلتفرم">
                   <Select value={editingItem.platform || 'andro'} options={[
                     { value: 'andro', label: 'اندروید' },
-                    { value: 'win', label: 'ویندوز' },
+                    { value: 'win',   label: 'ویندوز' },
                     { value: 'apple', label: 'iOS و macOS' }
                   ]} onChange={(val) => setEditingItem({ ...editingItem, platform: val })} />
                 </Field>
                 <Field label="منبع / دامنه">
-                  <Input value={editingItem.source || ''} onChange={(e) => setEditingItem({ ...editingItem, source: e.target.value })} placeholder="مثال: دانلود مستقیم" />
+                  <Input
+                    value={editingItem.source || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, source: e.target.value })}
+                    placeholder="مثال: دانلود مستقیم"
+                  />
                 </Field>
               </div>
 
@@ -342,56 +459,74 @@ const AdminDownloads = () => {
                 </Field>
               </div>
 
-              <Field label="آپلود فایل جدید روی سرور">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <input
-                    type="file"
-                    id="file-uploader"
-                    style={{ display: 'none' }}
-                    onChange={handleFileChange}
+              {/* ── Android: two APK slots ── */}
+              {isAndroid ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: A.ink2, marginBottom: 2 }}>فایل‌های APK</div>
+                  <ApkUploadSlot
+                    arch="arm64"
+                    url={editingItem.url || ''}
+                    onUrlChange={(url) => setEditingItem(prev => ({
+                      ...prev, url,
+                      source: prev.source && prev.source !== 'دانلود مستقیم' ? prev.source : 'دانلود مستقیم'
+                    }))}
+                    onSizeChange={(size) => setEditingItem(prev => ({ ...prev, size }))}
                   />
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Btn
-                      kind="outline"
-                      size="sm"
-                      icon="cloud"
-                      disabled={uploading}
-                      onClick={() => document.getElementById('file-uploader').click()}
-                    >
-                      انتخاب فایل...
-                    </Btn>
-                    {uploadFile && (
-                      <span style={{ fontSize: 12, color: A.muted, alignSelf: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>
-                        {uploadFile.name}
-                      </span>
-                    )}
-                  </div>
-                  {uploading && (
-                    <div style={{ marginTop: 6 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: A.ink2, marginBottom: 4 }}>
-                        <span>در حال آپلود...</span>
-                        <span className="num">{uploadProgress}%</span>
-                      </div>
-                      <div style={{ height: 6, borderRadius: 3, background: A.bg2, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${uploadProgress}%`, background: A.blue, transition: 'width 0.1s linear' }} />
-                      </div>
-                    </div>
-                  )}
-                  {uploadStatus && (
-                    <div style={{ fontSize: 12, color: uploadStatus.includes('خطا') ? A.red : A.green, marginTop: 4, fontWeight: 600 }}>
-                      {uploadStatus}
-                    </div>
-                  )}
+                  <ApkUploadSlot
+                    arch="arm32"
+                    url={editingItem.url_arm32 || ''}
+                    onUrlChange={(url_arm32) => setEditingItem(prev => ({ ...prev, url_arm32 }))}
+                  />
                 </div>
-              </Field>
-
-              <Field label="آدرس دانلود (URL)">
-                <Input value={editingItem.url || ''} onChange={(e) => setEditingItem({ ...editingItem, url: e.target.value })} placeholder="مثال: /uploads/megraz.apk یا لینک خارجی" />
-              </Field>
+              ) : (
+                /* ── Non-Android: single upload slot ── */
+                <>
+                  <Field label="آپلود فایل جدید روی سرور">
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <input type="file" id="file-uploader" style={{ display: 'none' }} onChange={handleFileChange} />
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <Btn kind="outline" size="sm" icon="cloud" disabled={uploading}
+                          onClick={() => document.getElementById('file-uploader').click()}>
+                          انتخاب فایل...
+                        </Btn>
+                        {uploadFile && (
+                          <span style={{ fontSize: 12, color: A.muted, alignSelf: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>
+                            {uploadFile.name}
+                          </span>
+                        )}
+                      </div>
+                      {uploading && (
+                        <div style={{ marginTop: 6 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: A.ink2, marginBottom: 4 }}>
+                            <span>در حال آپلود...</span>
+                            <span className="num">{uploadProgress}%</span>
+                          </div>
+                          <div style={{ height: 6, borderRadius: 3, background: A.bg2, overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${uploadProgress}%`, background: A.blue, transition: 'width 0.1s linear' }} />
+                          </div>
+                        </div>
+                      )}
+                      {uploadStatus && (
+                        <div style={{ fontSize: 12, color: uploadStatus.includes('خطا') ? A.red : A.green, marginTop: 4, fontWeight: 600 }}>
+                          {uploadStatus}
+                        </div>
+                      )}
+                    </div>
+                  </Field>
+                  <Field label="آدرس دانلود (URL)">
+                    <Input
+                      value={editingItem.url || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, url: e.target.value })}
+                      placeholder="مثال: /uploads/megraz.exe یا لینک خارجی"
+                    />
+                  </Field>
+                </>
+              )}
 
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap: 12 }}>
                 <Field label="تعداد دانلود">
-                  <Input type="number" value={editingItem.count || 0} onChange={(e) => setEditingItem({ ...editingItem, count: parseInt(e.target.value) || 0 })} />
+                  <Input type="number" value={editingItem.count || 0}
+                    onChange={(e) => setEditingItem({ ...editingItem, count: parseInt(e.target.value) || 0 })} />
                 </Field>
                 <Field label="وضعیت فعال">
                   <Toggle checked={editingItem.on} onChange={(val) => setEditingItem({ ...editingItem, on: val })} />

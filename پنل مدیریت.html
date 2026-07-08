@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8" />
@@ -218,9 +218,8 @@
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
 
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 
 <!-- DateObject dependencies for Shamsi/Jalali Calendar -->
 <script src="https://unpkg.com/date-object@latest/dist/umd/date-object.min.js"></script>
@@ -239,84 +238,25 @@
 </div>
 <style>@keyframes bs{to{transform:rotate(360deg)}}</style>
 
-<script type="text/babel" src="admin-shared.jsx"></script>
-<script type="text/babel" src="admin-shell.jsx"></script>
-<script type="text/babel" src="admin-dashboard.jsx"></script>
-<script type="text/babel" src="admin-pages.jsx"></script>
-<script type="text/babel" src="admin-blog.jsx"></script>
-<script type="text/babel" src="admin-changelog.jsx"></script>
-<script type="text/babel" src="admin-downloads.jsx"></script>
-<script type="text/babel" src="admin-support.jsx"></script>
-<script type="text/babel" src="admin-system.jsx"></script>
-<script type="text/babel" src="admin-customers.jsx"></script>
+<script src="admin-shared.js"></script>
+<script src="admin-shell.js"></script>
+<script src="admin-dashboard.js"></script>
+<script src="admin-pages.js"></script>
+<script src="admin-blog.js"></script>
+<script src="admin-changelog.js"></script>
+<script src="admin-downloads.js"></script>
+<script src="admin-support.js"></script>
+<script src="admin-system.js"></script>
+<script src="admin-customers.js"></script>
+<script src="app-admin.js"></script>
 
-<script type="text/babel" data-presets="react">
-  const ROUTES = {
-    dashboard: { title: 'داشبورد', crumb: 'نمای کلی', Comp: window.AdminDashboard },
-    'page-home': { title: 'صفحه اصلی', crumb: 'محتوا · صفحه اصلی', Comp: window.AdminPageHome },
-    'page-about': { title: 'درباره ما', crumb: 'محتوا · درباره ما', Comp: window.AdminPageAbout },
-    'page-contact': { title: 'تماس با ما', crumb: 'محتوا · تماس با ما', Comp: window.AdminPageContact },
-    'page-printer-guide': { title: 'راهنمای پرینتر', crumb: 'محتوا · راهنمای پرینتر', Comp: window.AdminPagePrinterGuide },
-    'page-footer': { title: 'تنظیمات فوتر', crumb: 'محتوا · تنظیمات فوتر', Comp: window.AdminPageFooter },
-    customers: { title: 'مدیریت مشتریان ما', crumb: 'محتوا · مشتریان ما', Comp: window.AdminCustomers },
-    'blog-posts': { title: 'مقاله‌های بلاگ', crumb: 'بلاگ · مقاله‌ها', Comp: window.AdminBlogPosts },
-    'blog-categories': { title: 'دسته‌بندی‌ها', crumb: 'بلاگ · دسته‌بندی‌ها', Comp: window.AdminBlogCategories },
-    'blog-editor': { title: 'ویرایش مقاله', crumb: 'بلاگ · ویرایش مقاله', Comp: window.AdminBlogEditor },
-    changelog: { title: 'تغییرات نسخه', crumb: 'محصول · تغییرات نسخه', Comp: window.AdminChangelog },
-    downloads: { title: 'دانلودها', crumb: 'محصول · دانلودها', Comp: window.AdminDownloads },
-    languages: { title: 'زبان‌ها', crumb: 'محصول · زبان‌ها', Comp: window.AdminLanguages },
-    support: { title: 'پشتیبانی و سوالات متداول', crumb: 'پشتیبانی · مرکز کمک', Comp: window.AdminSupport },
-    tickets: { title: 'تیکت‌های پشتیبانی', crumb: 'ارتباط · تیکت‌ها', Comp: window.AdminTickets },
-    messages: { title: 'پیام‌های تماس', crumb: 'ارتباط · پیام‌ها', Comp: window.AdminMessages },
-    media: { title: 'کتابخانهٔ رسانه', crumb: 'سیستم · رسانه‌ها', Comp: window.AdminMedia },
-    users: { title: 'کاربران مدیر', crumb: 'سیستم · کاربران', Comp: window.AdminUsers },
-    settings: { title: 'تنظیمات', crumb: 'سیستم · تنظیمات', Comp: window.AdminSettings },
-  };
-
-  const App = () => {
-    const [loading, setLoading] = React.useState(true);
-    const [route, setRoute] = React.useState('dashboard');
-    const [routeArg, setRouteArg] = React.useState(null);
-
-    React.useEffect(() => {
-      fetch('/api/data')
-        .then(r => r.json())
-        .then(data => {
-          window.SEED = data;
-          setLoading(false);
-        })
-        .catch(err => {
-          console.error("Error loading admin data from backend:", err);
-          setLoading(false);
-        });
-    }, []);
-
-    const go = (r, arg) => { setRoute(r); setRouteArg(arg || null); window.scrollTo({ top: 0 }); };
-    const cur = ROUTES[route] || ROUTES.dashboard;
-    const Comp = cur.Comp || (() => <div style={{padding:32}}>صفحه در دسترس نیست</div>);
-
-    if (loading) {
-      return (
-        <div id="boot-splash" style={{position:'fixed',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:18,background:'#F5F7FB',fontFamily:'"Estedad","Vazirmatn",system-ui,sans-serif'}}>
-          <div style={{width:42,height:42,borderRadius:'50%',border:'4px solid #E6ECF5',borderTopColor:'#3D6FF5',animation:'bs .8s linear infinite'}}></div>
-          <div style={{fontSize:14.5,fontWeight:700,color:'#0B1020'}}>در حال بارگذاری پنل مدیریت…</div>
-        </div>
-      );
-    }
-
-    return (
-      <window.AdminShell route={route} routeTitle={cur.title} routeCrumb={cur.crumb} go={go}>
-        <Comp go={go} arg={routeArg} />
-      </window.AdminShell>
-    );
-  };
-
-  try {
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  } catch (e) {
-    document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e && e.message ? e.message : e) + '</div>';
-    console.error(e);
-  }
+<script>
+try {
+  ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App, null));
+} catch(e) {
+  document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e&&e.message?e.message:e) + '</div>';
+  console.error(e);
+}
 </script>
 </body>
 </html>

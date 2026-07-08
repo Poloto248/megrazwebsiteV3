@@ -12,6 +12,7 @@ const NAV = [
     { key: 'page-about',   icon: 'doc',  label: 'درباره ما' },
     { key: 'page-contact', icon: 'phone',label: 'تماس با ما' },
     { key: 'page-printer-guide', icon: 'list', label: 'راهنمای پرینتر' },
+    { key: 'page-prereq-guide', icon: 'help', label: 'راهنمای پیش‌نیاز نصب' },
     { key: 'page-footer',  icon: 'list', label: 'تنظیمات فوتر' },
     { key: 'customers',    icon: 'users',label: 'مشتریان ما' },
   ]},
@@ -55,6 +56,7 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
   const W_FULL = 248;
   const W_MINI = 72;
   const width = collapsed ? W_MINI : W_FULL;
+  const [hovered, setHovered] = React.useState(null);
   return (
     <aside
       style={{
@@ -111,6 +113,7 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
               if (it.key === 'messages') {
                 badgeCount = window.SEED?.messages?.filter(m => m.unread).length || 0;
               }
+              const isHovered = hovered === it.key;
               return (
                 <button
                   key={it.key}
@@ -121,8 +124,9 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
                     width: '100%',
                     padding: collapsed ? '10px 0' : '10px 12px',
                     justifyContent: collapsed ? 'center' : 'flex-start',
-                    border: 'none', background: 'transparent',
-                    color: isActive ? '#fff' : A.sideMuted,
+                    border: 'none',
+                    background: isActive ? 'rgba(255,255,255,.08)' : isHovered ? 'rgba(255,255,255,.05)' : 'transparent',
+                    color: (isActive || isHovered) ? '#fff' : A.sideMuted,
                     cursor: 'pointer',
                     borderRadius: 10,
                     marginBottom: 2,
@@ -132,8 +136,8 @@ const Sidebar = ({ route, go, collapsed, onClose, isMobile }) => {
                     position: 'relative',
                     transition: 'background .14s, color .14s',
                   }}
-                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'rgba(255,255,255,.05)'; e.currentTarget.style.color = '#fff'; }}
-                  onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = A.sideMuted; } }}
+                  onMouseEnter={() => setHovered(it.key)}
+                  onMouseLeave={() => setHovered(null)}
                 >
                   {/* active rail */}
                   {isActive && (

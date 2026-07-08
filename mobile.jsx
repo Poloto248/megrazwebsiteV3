@@ -117,7 +117,7 @@ const VarBMobile = () => {
               ))}
             </nav>
             <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-              <a href="/admin" style={{
+              <a href="https://admin.megraz.com/manager/login" target="_blank" rel="noopener noreferrer" style={{
                 flex: 1, textAlign: 'center', color: BRAND.ink, fontSize: 14, fontWeight: 700,
                 textDecoration: 'none', padding: '12px 0', borderRadius: 12,
                 border: `1.5px solid ${BRAND.line}`, display: 'inline-flex', alignItems: 'center',
@@ -229,22 +229,22 @@ const VarBMobile = () => {
 
           {/* key points — grid (2-col on tablet, 1-col on phone) */}
           <div style={{ marginTop: 24, display: 'grid', gridTemplateColumns: isTablet ? 'repeat(2,1fr)' : '1fr', gap: 10 }}>
-            {[
-              { i: 'tag', t: 'وب‌سایت اختصاصی', d: 'با نام و برند خودتان' },
-              { i: 'arrow', t: 'ثبت سفارش آنلاین', d: 'هم‌اکنون فعال' },
-              { i: 'track', t: 'رهگیری زنده سفارش', d: 'برای مشتریان شما' },
-              { i: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
-            ].map((it) => (
+            {(seed.key_points || [
+              { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
+              { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
+              { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
+              { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
+            ]).map((it) => { const i = it.icon || it.i; return (
               <div key={it.t} style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '12px 14px', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 14 }}>
                 <div style={{ width: 42, height: 42, borderRadius: 12, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <Icon name={it.i} size={20} />
+                  <Icon name={i} size={20} />
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 800, color: BRAND.ink }}>{it.t}</div>
                   <div style={{ fontSize: 12, color: BRAND.muted, marginTop: 1 }}>{it.d}</div>
                 </div>
               </div>
-            ))}
+            ); })}
           </div>
         </div>
       </section>
@@ -404,16 +404,20 @@ const VarBMobile = () => {
             </p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: isWideTablet ? 'repeat(4,1fr)' : 'repeat(2,1fr)', gap: 12 }}>
-            {((window.SEED && window.SEED.customers)
-              ? window.SEED.customers.filter(x => x.on)
-              : [
-                  { n: 'مزون آرا', d: 'aram.megraz.com', city: 'تهران', c: '#FFE8DC', t: 'لباس‌های مجلسی' },
-                  { n: 'خیاطی مجد', d: 'majd.megraz.com', city: 'سنندج', c: '#DCE9FF', t: 'لباس کوردی' },
-                  { n: 'پوشاک کاسپین', d: 'caspian.megraz.com', city: 'رشت', c: '#DDF3E0', t: 'تخصص پارچه' },
-                  { n: 'مزون بانو', d: 'banu.megraz.com', city: 'مشهد', c: '#FFF1C2', t: 'مانتو و شومیز' },
-                ]
-            ).map((c) => (
-              <div key={c.n} style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 16, overflow: 'hidden' }}>
+            {((() => {
+              const active = window.SEED && window.SEED.customers
+                ? window.SEED.customers.filter(x => x.on)
+                : [];
+              return active.length > 0 ? active : [
+                { id: 'demo1', n: 'مزون آرا', d: 'aram.megraz.com', city: 'تهران', c: '#FFE8DC', t: 'لباس‌های مجلسی' },
+                { id: 'demo2', n: 'خیاطی مجد', d: 'majd.megraz.com', city: 'سنندج', c: '#DCE9FF', t: 'لباس کوردی' },
+                { id: 'demo3', n: 'پوشاک کاسپین', d: 'caspian.megraz.com', city: 'رشت', c: '#DDF3E0', t: 'تخصص پارچه' },
+                { id: 'demo4', n: 'مزون بانو', d: 'banu.megraz.com', city: 'مشهد', c: '#FFF1C2', t: 'مانتو و شومیز' },
+              ];
+            })()).map((c) => {
+              const siteUrl = c.url || (c.d ? 'https://' + c.d : null);
+              return (
+              <a key={c.id || c.n} href={siteUrl || undefined} target={siteUrl ? "_blank" : undefined} rel={siteUrl ? "noopener noreferrer" : undefined} style={{ textDecoration: 'none', color: 'inherit', display: 'block', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 16, overflow: 'hidden', cursor: siteUrl ? 'pointer' : 'default' }}>
                 <div style={{ height: 104, background: c.c, padding: '14px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ width: 32, height: 32, borderRadius: 9, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 13, color: BRAND.ink }}>{c.n.split(' ').pop()[0]}</div>
@@ -428,10 +432,11 @@ const VarBMobile = () => {
                   <span>{c.city}</span>
                   <span style={{ fontWeight: 700, color: BRAND.ink2 }}>{c.t}</span>
                 </div>
-              </div>
-            ))}
+              </a>
+              );
+            })}
           </div>
-          <a href="#" style={{ marginTop: 18, background: BRAND.ink, color: '#fff', padding: '15px 0', borderRadius: 999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <a href="https://admin.megraz.com/register" target="_blank" rel="noopener noreferrer" style={{ marginTop: 18, background: BRAND.ink, color: '#fff', padding: '15px 0', borderRadius: 999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             درخواست وبسایت اختصاصی <Icon name="arrow" size={16} />
           </a>
         </div>
@@ -518,6 +523,12 @@ const VarBMobile = () => {
                     <a href={PREREQ_GUIDE_HREF} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'rgba(255,255,255,.75)', textDecoration: 'none', padding: '0 3px' }}>
                       <Icon name="info" size={12} color="rgba(255,255,255,.75)" />
                       پیش‌نیاز نصب دارد — مشاهده راهنما
+                    </a>
+                  )}
+                  {isPrinter && d.href && d.guide && (
+                    <a href={d.guide} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'rgba(255,255,255,.75)', textDecoration: 'none', padding: '0 3px' }}>
+                      <Icon name="list" size={12} color="rgba(255,255,255,.75)" />
+                      مشاهده راهنمای نصب
                     </a>
                   )}
                   </div>

@@ -72,7 +72,7 @@ const VarB = () => {
             </nav>
           </div>
           <LangPill variant="b" />
-          <a href="/admin" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <a href="https://admin.megraz.com/manager/login" target="_blank" rel="noopener noreferrer" style={{ color: BRAND.ink2, fontSize: 13.5, fontWeight: 600, textDecoration: 'none', padding: '10px 16px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <Icon name="login" size={16} /> ورود به پنل
           </a>
           <a href="#download" style={{
@@ -236,12 +236,12 @@ const VarB = () => {
             display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 30,
             boxShadow: '0 10px 30px -16px rgba(11,16,32,.1)',
           }}>
-            {[
-              { i: 'tag', t: 'وب‌سایت اختصاصی', d: 'با نام و برند خودتان' },
-              { i: 'arrow', t: 'ثبت سفارش آنلاین', d: 'هم‌اکنون فعال' },
-              { i: 'track', t: 'رهگیری زنده سفارش', d: 'برای مشتریان شما' },
-              { i: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
-            ].map((it) => (
+            {(seed.key_points || [
+              { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
+              { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
+              { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
+              { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
+            ]).map((it) => { const i = it.icon || it.i; return (
               <div key={it.t} style={{ display: 'flex', alignItems: 'center', gap: 13, textAlign: 'right' }}>
                 <div style={{
                   width: 44, height: 44, borderRadius: 12,
@@ -249,14 +249,14 @@ const VarB = () => {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0,
                 }}>
-                  <Icon name={it.i} size={20} />
+                  <Icon name={i} size={20} />
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 800, letterSpacing: '-0.01em', color: BRAND.ink }}>{it.t}</div>
                   <div style={{ fontSize: 11.5, color: BRAND.muted, marginTop: 2 }}>{it.d}</div>
                 </div>
               </div>
-            ))}
+            ); })}
           </div>
         </div>
       </section>
@@ -423,23 +423,27 @@ const VarB = () => {
                 به هر مجموعه‌ی خیاطی یک لندینگ پیج اختصاصی و صفحه‌ی رهگیری سفارش می‌دهیم. این یعنی برند شما، دامنه‌ی شما، و تجربه‌ی شما.
               </p>
             </div>
-            <a href="#" style={{ background: BRAND.ink, color: '#fff', padding: '14px 22px', borderRadius: 999, fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <a href="https://admin.megraz.com/register" target="_blank" rel="noopener noreferrer" style={{ background: BRAND.ink, color: '#fff', padding: '14px 22px', borderRadius: 999, fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               درخواست وبسایت اختصاصی <Icon name="arrow" size={16} />
             </a>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
-            {((window.SEED && window.SEED.customers)
-              ? window.SEED.customers.filter(x => x.on)
-              : [
-                  { n: 'مزون آرا', d: 'aram.megraz.com', city: 'تهران', c: '#FFE8DC', t: 'لباس‌های مجلسی' },
-                  { n: 'خیاطی مجد', d: 'majd.megraz.com', city: 'سنندج', c: '#DCE9FF', t: 'لباس کوردی' },
-                  { n: 'پوشاک کاسپین', d: 'caspian.megraz.com', city: 'رشت', c: '#DDF3E0', t: 'تخصص پارچه' },
-                  { n: 'مزون بانو', d: 'banu.megraz.com', city: 'مشهد', c: '#FFF1C2', t: 'مانتو و شومیز' },
-                  { n: 'خانه دوخت گلستان', d: 'golestan.megraz.com', city: 'گرگان', c: '#F0E1FF', t: 'لباس ترکمن' },
-                  { n: 'کارگاه نخ و قیچی', d: 'nakh.megraz.com', city: 'زاهدان', c: '#FFE0E8', t: 'لباس بلوچی' },
-                ]
-            ).map((c) => (
-              <div key={c.n} style={{ background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, overflow: 'hidden' }}>
+            {((() => {
+              const active = window.SEED && window.SEED.customers
+                ? window.SEED.customers.filter(x => x.on)
+                : [];
+              return active.length > 0 ? active : [
+                { id: 'demo1', n: 'مزون آرا', d: 'aram.megraz.com', city: 'تهران', c: '#FFE8DC', t: 'لباس‌های مجلسی' },
+                { id: 'demo2', n: 'خیاطی مجد', d: 'majd.megraz.com', city: 'سنندج', c: '#DCE9FF', t: 'لباس کوردی' },
+                { id: 'demo3', n: 'پوشاک کاسپین', d: 'caspian.megraz.com', city: 'رشت', c: '#DDF3E0', t: 'تخصص پارچه' },
+                { id: 'demo4', n: 'مزون بانو', d: 'banu.megraz.com', city: 'مشهد', c: '#FFF1C2', t: 'مانتو و شومیز' },
+                { id: 'demo5', n: 'خانه دوخت گلستان', d: 'golestan.megraz.com', city: 'گرگان', c: '#F0E1FF', t: 'لباس ترکمن' },
+                { id: 'demo6', n: 'کارگاه نخ و قیچی', d: 'nakh.megraz.com', city: 'زاهدان', c: '#FFE0E8', t: 'لباس بلوچی' },
+              ];
+            })()).map((c) => {
+              const siteUrl = c.url || (c.d ? 'https://' + c.d : null);
+              return (
+              <a key={c.id || c.n} href={siteUrl || undefined} target={siteUrl ? "_blank" : undefined} rel={siteUrl ? "noopener noreferrer" : undefined} style={{ textDecoration: 'none', color: 'inherit', display: 'block', background: '#fff', border: `1px solid ${BRAND.line}`, borderRadius: 18, overflow: 'hidden', cursor: siteUrl ? 'pointer' : 'default' }}>
                 <div style={{ height: 140, background: c.c, padding: '20px 22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ width: 38, height: 38, borderRadius: 10, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14, color: BRAND.ink }}>{c.n.split(' ').pop()[0]}</div>
@@ -454,8 +458,9 @@ const VarB = () => {
                   <span>{c.city}</span>
                   <span style={{ fontWeight: 700, color: BRAND.ink2 }}>{c.t}</span>
                 </div>
-              </div>
-            ))}
+              </a>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -541,7 +546,10 @@ const VarB = () => {
                       </div>
                     )}
                     {isPrinter && (
-                      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 800, color: BRAND.blue, whiteSpace: 'nowrap' }}>
+                      <div
+                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = d.guide || PRINTER_GUIDE_HREF; }}
+                        style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 800, color: BRAND.blue, whiteSpace: 'nowrap', cursor: 'pointer' }}
+                      >
                         راهنما
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
                       </div>

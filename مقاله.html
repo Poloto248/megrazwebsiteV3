@@ -1,10 +1,18 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>مگراز — مقاله</title>
 <meta name="description" content="مقاله‌ای از بلاگ مگراز درباره‌ی مدیریت و رشد کارگاه خیاطی." />
+<link rel="canonical" href="https://megraz.com/blog" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://megraz.com/blog" />
+<meta property="og:title" content="بلاگ مگراز" />
+<meta property="og:description" content="مقاله‌های آموزشی و اخبار مگراز برای کارگاه‌های خیاطی." />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="بلاگ مگراز" />
+<meta name="twitter:description" content="مقاله‌های آموزشی و اخبار مگراز برای کارگاه‌های خیاطی." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,9 +90,8 @@
   }
 </style>
 
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
-<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 </head>
 <body>
 <div id="root">
@@ -95,30 +102,28 @@
 </div>
 <style>@keyframes boot-spin{to{transform:rotate(360deg)}}</style>
 
-<script type="text/babel" src="shared.jsx"></script>
-<script type="text/babel" src="screens.jsx"></script>
-<script type="text/babel" src="blog-data.jsx"></script>
-<script type="text/babel" src="site-chrome.jsx"></script>
-<script type="text/babel" src="page-blog.jsx"></script>
-<script type="text/babel" src="page-article.jsx"></script>
+<script src="shared.js"></script>
+<script src="screens.js"></script>
+<script src="blog-data.js"></script>
+<script src="site-chrome.js"></script>
+<script src="page-blog.js"></script>
+<script src="page-article.js"></script>
 
-<script type="text/babel" data-presets="react">
-  try {
-    fetch('/api/data')
-      .then(r => r.json())
-      .then(data => {
-        window.SEED = data;
-        window.BLOG_POSTS = data.posts;
-        ReactDOM.createRoot(document.getElementById('root')).render(<ArticlePage />);
-      })
-      .catch(err => {
-        console.error("Failed to load blog data from backend, using defaults:", err);
-        ReactDOM.createRoot(document.getElementById('root')).render(<ArticlePage />);
-      });
-  } catch (e) {
-    document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e && e.message ? e.message : e) + '</div>';
-    console.error(e);
-  }
+<script>
+try {
+  var root = ReactDOM.createRoot(document.getElementById('root'));
+  
+  fetch('/api/data').then(function(r){return r.json();}).then(function(data){
+    window.SEED = data;
+    root.render(React.createElement(ArticlePage, null));
+  }).catch(function(e){
+    console.error('Failed to load صفحه مقاله:', e);
+    root.render(React.createElement(ArticlePage, null));
+  });
+} catch(e) {
+  document.getElementById('root').innerHTML = '<div style="padding:48px;font-family:system-ui;color:#b00;direction:rtl;text-align:center">خطا در بارگذاری: ' + (e&&e.message?e.message:e) + '</div>';
+  console.error(e);
+}
 </script>
 </body>
 </html>

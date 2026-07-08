@@ -31,15 +31,48 @@ const PrereqGuidePage = () => {
   const isMobile = useIsMobileSite();
   const wrap = { maxWidth: 760, margin: '0 auto', padding: isMobile ? '0 20px' : '0 32px' };
 
+  const seed = (window.SEED && window.SEED.prereq_guide) || {};
+  const eyebrow = seed.eyebrow || 'رفع خطای اجرا';
+  const title = seed.title || 'با این خطا هنگام باز کردن مگراز مواجه شدید؟';
+  const subtitle = seed.subtitle || 'نسخه‌ی ویندوز و رابط پرینتر مگراز به یک پیش‌نیاز نیاز دارند. اگر نصب نشده باشد، برنامه با پیغام زیر باز نمی‌شود.';
+
+  const s1 = seed.step1 || {};
+  const step1Title = s1.title || 'پیش‌نیاز را دانلود و نصب کنید';
+  const step1Desc = s1.description || 'دلیل این خطا نبود «Microsoft .NET Desktop Runtime ۶» روی سیستم شماست. آن را دانلود کرده و فایل نصب را اجرا کنید؛ نصب کمتر از یک دقیقه طول می‌کشد.';
+  const step1BtnText = s1.btnText || 'دانلود پیش‌نیاز (۵۶ مگابایت)';
+  const step1BtnLink = s1.btnLink || '#';
+
+  const s2 = seed.step2 || {};
+  const step2Title = s2.title || 'مگراز را دوباره باز کنید';
+  const step2Desc = s2.description || 'بعد از پایان نصب پیش‌نیاز، دوباره برنامه‌ی ویندوز یا رابط پرینتر را اجرا کنید. این بار باید بدون خطا باز شود.';
+
+  const infoText = seed.infoText || 'رابط پرینتر علاوه بر این پیش‌نیاز، به دسترسی مدیر (Run as administrator) هم نیاز دارد. برای راهنمای کامل نصب و اجرای آن، این صفحه را ببینید.';
+  const infoLinkText = seed.infoLinkText || 'این صفحه';
+  const infoLinkUrl = seed.infoLinkUrl || '/printer-guide';
+
+  const renderInfoText = () => {
+    if (!infoLinkText || !infoText.includes(infoLinkText)) return infoText;
+    const parts = infoText.split(infoLinkText);
+    return parts.map((chunk, i, arr) => (
+      React.createElement(React.Fragment, { key: i },
+        chunk,
+        i < arr.length - 1 && React.createElement('a', {
+          href: infoLinkUrl,
+          style: { color: BRAND.blue, fontWeight: 700, textDecoration: 'underline' }
+        }, infoLinkText)
+      )
+    ));
+  };
+
   return (
     <div style={{ width: '100%', background: '#fff', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', direction: 'rtl', color: BRAND.ink, letterSpacing: '-0.01em', overflowX: 'hidden' }}>
       <SiteHeader active="support" />
 
       <PageHero
         isMobile={isMobile}
-        eyebrow="رفع خطای اجرا"
-        title="با این خطا هنگام باز کردن مگراز مواجه شدید؟"
-        subtitle="نسخه‌ی ویندوز و رابط پرینتر مگراز به یک پیش‌نیاز نیاز دارند. اگر نصب نشده باشد، برنامه با پیغام زیر باز نمی‌شود."
+        eyebrow={eyebrow}
+        title={title}
+        subtitle={subtitle}
       />
 
       <section style={{ ...wrap, paddingTop: isMobile ? 40 : 64, paddingBottom: isMobile ? 12 : 16 }}>
@@ -51,12 +84,12 @@ const PrereqGuidePage = () => {
         <div style={{ display: 'flex', gap: isMobile ? 14 : 20, padding: isMobile ? '22px 0' : '30px 0', borderBottom: `1px solid ${BRAND.line}` }}>
           <div style={{ width: isMobile ? 34 : 40, height: isMobile ? 34 : 40, borderRadius: 12, background: BRAND.ink, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 15 : 17, fontWeight: 800, flexShrink: 0 }}>{fa(1)}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: isMobile ? 19 : 23, fontWeight: 800, letterSpacing: '-0.02em', margin: '4px 0 12px' }}>پیش‌نیاز را دانلود و نصب کنید</h2>
+            <h2 style={{ fontSize: isMobile ? 19 : 23, fontWeight: 800, letterSpacing: '-0.02em', margin: '4px 0 12px' }}>{step1Title}</h2>
             <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: '0 0 16px' }}>
-              دلیل این خطا نبود «Microsoft .NET Desktop Runtime ۶» روی سیستم شماست. آن را دانلود کرده و فایل نصب را اجرا کنید؛ نصب کمتر از یک دقیقه طول می‌کشد.
+              {step1Desc}
             </p>
-            <a href="#" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: BRAND.blue, color: '#fff', borderRadius: 12, padding: '13px 24px', fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 20px -8px ${BRAND.blue}80` }}>
-              <Icon name="download" size={17} color="#fff" /> دانلود پیش‌نیاز (۵۶ مگابایت)
+            <a href={step1BtnLink} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: BRAND.blue, color: '#fff', borderRadius: 12, padding: '13px 24px', fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: `0 8px 20px -8px ${BRAND.blue}80` }}>
+              <Icon name="download" size={17} color="#fff" /> {step1BtnText}
             </a>
           </div>
         </div>
@@ -64,9 +97,9 @@ const PrereqGuidePage = () => {
         <div style={{ display: 'flex', gap: isMobile ? 14 : 20, padding: isMobile ? '22px 0' : '30px 0', borderBottom: `1px solid ${BRAND.line}` }}>
           <div style={{ width: isMobile ? 34 : 40, height: isMobile ? 34 : 40, borderRadius: 12, background: BRAND.ink, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: isMobile ? 15 : 17, fontWeight: 800, flexShrink: 0 }}>{fa(2)}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 style={{ fontSize: isMobile ? 19 : 23, fontWeight: 800, letterSpacing: '-0.02em', margin: '4px 0 12px' }}>مگراز را دوباره باز کنید</h2>
+            <h2 style={{ fontSize: isMobile ? 19 : 23, fontWeight: 800, letterSpacing: '-0.02em', margin: '4px 0 12px' }}>{step2Title}</h2>
             <p style={{ fontSize: 14.5, color: BRAND.ink2, lineHeight: 1.8, margin: 0 }}>
-              بعد از پایان نصب پیش‌نیاز، دوباره برنامه‌ی ویندوز یا رابط پرینتر را اجرا کنید. این بار باید بدون خطا باز شود.
+              {step2Desc}
             </p>
           </div>
         </div>
@@ -74,7 +107,7 @@ const PrereqGuidePage = () => {
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, background: BRAND.blueTint, borderRadius: 14, padding: '18px 20px', marginTop: 26 }}>
           <Icon name="info" size={19} color={BRAND.blue} />
           <p style={{ margin: 0, fontSize: 13.5, color: BRAND.ink2, lineHeight: 1.8 }}>
-            رابط پرینتر علاوه بر این پیش‌نیاز، به دسترسی مدیر (Run as administrator) هم نیاز دارد. برای راهنمای کامل نصب و اجرای آن، <a href="/printer-guide" style={{ color: BRAND.blue, fontWeight: 700, textDecoration: 'underline' }}>این صفحه</a> را ببینید.
+            {renderInfoText()}
           </p>
         </div>
 

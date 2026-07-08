@@ -2,76 +2,86 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const compression = require('compression');
 const { initDB, getPool } = require('./db');
-
-// Self-migration code: move files from html/ to root directory on startup
-const htmlDir = path.join(__dirname, 'html');
-if (fs.existsSync(htmlDir)) {
-  console.log('--- Migration: Moving files from html/ to project root ---');
-  try {
-    const files = fs.readdirSync(htmlDir);
-    files.forEach(file => {
-      const srcPath = path.join(htmlDir, file);
-      const destPath = path.join(__dirname, file);
-      if (fs.existsSync(destPath)) {
-        const stats = fs.statSync(destPath);
-        if (stats.isDirectory()) {
-          console.log(`Directory ${file} already exists in root, skipping direct rename.`);
-        } else {
-          try { fs.unlinkSync(destPath); } catch (e) {}
-          fs.renameSync(srcPath, destPath);
-          console.log(`Moved & overwrote file: ${file}`);
-        }
-      } else {
-        fs.renameSync(srcPath, destPath);
-        console.log(`Moved: ${file}`);
-      }
-    });
-    try {
-      fs.rmdirSync(htmlDir);
-      console.log('Successfully removed html/ folder.');
-    } catch (e) {
-      console.log('html/ folder is not empty yet, keeping it:', e.message);
-    }
-  } catch (err) {
-    console.error('Migration failed:', err.message);
-  }
-}
-
-// Clean up legacy Persian HTML files on startup
-const legacyFiles = [
-  'درباره ما.html',
-  'تماس با ما.html',
-  'پشتیبانی.html',
-  'تغییرات نسخهها.html',
-  'راهنمای نصب رابط پرینتر.html',
-  'راهنمای پیشنیاز نصب.html'
-];
-legacyFiles.forEach(file => {
-  const filePath = path.join(__dirname, file);
-  if (fs.existsSync(filePath)) {
-    try {
-      fs.unlinkSync(filePath);
-      console.log(`Cleaned up legacy file: ${file}`);
-    } catch (e) {
-      console.error(`Failed to clean up legacy file ${file}:`, e.message);
-    }
-  }
-});
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(compression());
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
-// Serve uploads directory explicitly
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Block sensitive server-side files from public access
+const BLOCKED_PATHS = new Set([
+  '/server.js', '/db.js', '/package.json', '/package-lock.json', '/README.md', '/build.js'
+]);
+app.use((req, res, next) => {
+  const p = req.path.toLowerCase();
+  if (
+    BLOCKED_PATHS.has(req.path) ||
+    p.startsWith('/node_modules') ||
+    p.startsWith('/scratch') ||
+    p.endsWith('.jsx')
+  ) {
+    return res.status(403).end();
+  }
+  next();
+});
+
+// Serve uploads directory (no caching — content changes)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: 0 }));
 
 // Serve homepage at root URL
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'طرح نهایی مگراز.html'));
+app.get('/', async (req, res) => {
+  try {
+    const db = getDB();
+    const settingsRes = await db.query(
+      'SELECT seo_title, seo_description, seo_keywords, og_image, canonical_url, seo_robots FROM settings WHERE id = 1'
+    );
+    const s = settingsRes.rows[0] || {};
+
+    // Check for language-specific SEO override
+    const lang = req.query.lang || '';
+    let langSeo = null;
+    if (lang && /^[a-z]{2,5}$/.test(lang)) {
+      const lsRes = await db.query('SELECT * FROM language_seo WHERE lang_code = $1', [lang]);
+      if (lsRes.rows.length > 0) langSeo = lsRes.rows[0];
+    }
+
+    const esc = (v) => String(v || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    const title    = esc((langSeo && langSeo.seo_title)       || s.seo_title    || 'مگراز — نرم‌افزار مدیریت خیاطی');
+    const desc     = esc((langSeo && langSeo.seo_description)  || s.seo_description || '');
+    const keys     = esc((langSeo && langSeo.seo_keywords)     || s.seo_keywords || '');
+    const canonical = esc((langSeo && langSeo.canonical_url)   || s.canonical_url || '');
+    const ogImg    = esc((langSeo && langSeo.og_image)         || s.og_image     || '');
+    const robots   = s.seo_robots === false ? 'noindex, nofollow' : 'index, follow';
+
+    const injected = `<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${title}</title>
+<meta name="description" content="${desc}" />
+<meta name="keywords" content="${keys}" />
+<meta name="robots" content="${robots}" />${canonical ? `\n<link rel="canonical" href="${canonical}" />` : ''}
+<meta property="og:type" content="website" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${desc}" />${canonical ? `\n<meta property="og:url" content="${canonical}" />` : ''}${ogImg ? `\n<meta property="og:image" content="${ogImg}" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />` : ''}
+<meta name="twitter:card" content="${ogImg ? 'summary_large_image' : 'summary'}" />
+<meta name="twitter:title" content="${title}" />
+<meta name="twitter:description" content="${desc}" />${ogImg ? `\n<meta name="twitter:image" content="${ogImg}" />` : ''}`;
+
+    let html = fs.readFileSync(path.join(__dirname, 'طرح نهایی مگراز.html'), 'utf8');
+    html = html.replace(
+      /<meta charset[^>]*>[\s\S]*?<title>[^<]*<\/title>/,
+      injected
+    );
+    res.send(html);
+  } catch (err) {
+    console.error('SEO inject error:', err.message);
+    res.sendFile(path.join(__dirname, 'طرح نهایی مگراز.html'));
+  }
 });
 
 // Serve admin panel at /admin
@@ -151,8 +161,69 @@ persianRedirect('/راهنمای پیش‌نیاز نصب', '/prereq-guide');
 persianRedirect('/راهنمای پیشنیاز نصب.html', '/prereq-guide');
 persianRedirect('/راهنمای پیشنیاز نصب', '/prereq-guide');
 
-// Serve static files from the project root directory
-app.use(express.static(__dirname));
+// SEO: robots.txt
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://megraz.com/sitemap.xml\n');
+});
+
+// SEO: sitemap.xml
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const db = getDB();
+    const postsRes = await db.query("SELECT slug FROM blog_posts WHERE status = 'منتشر شده' ORDER BY id DESC");
+    const base = 'https://megraz.com';
+    const staticPages = [
+      { loc: base + '/',             priority: '1.0', changefreq: 'weekly' },
+      { loc: base + '/about',        priority: '0.8', changefreq: 'monthly' },
+      { loc: base + '/contact',      priority: '0.7', changefreq: 'monthly' },
+      { loc: base + '/blog',         priority: '0.9', changefreq: 'weekly' },
+      { loc: base + '/support',      priority: '0.6', changefreq: 'monthly' },
+      { loc: base + '/changelog',    priority: '0.6', changefreq: 'weekly' },
+      { loc: base + '/printer-guide',priority: '0.5', changefreq: 'monthly' },
+      { loc: base + '/prereq-guide', priority: '0.5', changefreq: 'monthly' },
+    ];
+    const blogUrls = postsRes.rows.map(p => ({
+      loc: `${base}/blog?post=${p.slug}`,
+      priority: '0.7',
+      changefreq: 'monthly'
+    }));
+    const today = new Date().toISOString().split('T')[0];
+    const allUrls = [...staticPages, ...blogUrls];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allUrls.map(u => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n')}
+</urlset>`;
+    res.type('application/xml');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(xml);
+  } catch (err) {
+    console.error('Sitemap error:', err.message);
+    res.status(500).end();
+  }
+});
+
+// Serve assets with long-term caching (immutable content in /assets)
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  maxAge: '30d',
+  immutable: true
+}));
+
+// Serve JSX files and other static root files with short-term caching
+app.use(express.static(__dirname, {
+  maxAge: '1h',
+  setHeaders: (res, filePath) => {
+    // HTML pages should not be cached (they contain dynamic SEO)
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    }
+  }
+}));
 
 // Helpers for syncing uploaded files on server startup
 function getPersianSize(bytes) {
@@ -361,6 +432,7 @@ app.get('/api/data', async (req, res) => {
       size: d.size,
       source: d.source,
       url: d.url,
+      url_arm32: d.url_arm32 || null,
       count: d.count,
       on: d.on_status
     }));
@@ -497,18 +569,28 @@ app.get('/api/data', async (req, res) => {
       seo: {
         title: settings.seo_title,
         description: settings.seo_description,
-        keywords: settings.seo_keywords
+        keywords: settings.seo_keywords,
+        ogImage: settings.og_image || '',
+        canonical: settings.canonical_url || 'https://megraz.com/',
+        robots: settings.seo_robots !== false
       },
       sections: settings.sections,
       download_settings: settings.download_settings,
       footer_settings: settings.footer_settings || {},
       printer_guide: settings.printer_guide || {},
+      prereq_guide: settings.prereq_guide || {},
       features,
       tools,
       tools_section: {
         title: settings.tools_title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.',
         subtitle: settings.tools_subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.'
       },
+      key_points: settings.key_points || [
+        { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
+        { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
+        { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
+        { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
+      ],
       posts,
       categories,
       changelog,
@@ -535,7 +617,7 @@ app.get('/api/data', async (req, res) => {
 
 // Save Home Page Settings
 app.post('/api/pages/home', async (req, res) => {
-  const { hero, sections, seo, features, tools, tools_section } = req.body;
+  const { hero, sections, seo, features, tools, tools_section, key_points } = req.body;
   const db = getDB();
   try {
     await db.query('BEGIN');
@@ -547,7 +629,9 @@ app.post('/api/pages/home', async (req, res) => {
           hero_cta_primary = $4, hero_cta_secondary = $5,
           sections = $6, seo_title = $7, seo_description = $8, seo_keywords = $9,
           tools_title = $10, tools_subtitle = $11,
-          hero_image_desktop = $12, hero_image_mobile = $13
+          hero_image_desktop = $12, hero_image_mobile = $13,
+          og_image = $14, canonical_url = $15, seo_robots = $16,
+          key_points = $17
       WHERE id = 1
     `, [
       hero.eyebrow, hero.title, hero.subtitle,
@@ -556,7 +640,11 @@ app.post('/api/pages/home', async (req, res) => {
       tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.',
       tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.',
       hero.imageDesktop || '',
-      hero.imageMobile || ''
+      hero.imageMobile || '',
+      seo?.ogImage || null,
+      seo?.canonical || 'https://megraz.com/',
+      seo?.robots !== false,
+      key_points ? JSON.stringify(key_points) : null
     ]);
 
     // 2. Sync features if provided
@@ -651,6 +739,24 @@ app.post('/api/pages/printer-guide', async (req, res) => {
   }
 });
 
+// Save Prereq Guide settings
+app.post('/api/pages/prereq-guide', async (req, res) => {
+  const { eyebrow, title, subtitle, step1, step2, infoText, infoLinkText, infoLinkUrl } = req.body;
+  const db = getDB();
+  try {
+    const config = { eyebrow, title, subtitle, step1, step2, infoText, infoLinkText, infoLinkUrl };
+    await db.query(`
+      UPDATE settings
+      SET prereq_guide = $1
+      WHERE id = 1
+    `, [JSON.stringify(config)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error updating prereq guide settings:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Save Contact Page settings
 app.post('/api/pages/contact', async (req, res) => {
   const { phone, email, whatsapp, hours, address, coordinates, salesEmail, channels } = req.body;
@@ -666,6 +772,24 @@ app.post('/api/pages/contact', async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     console.error("Error updating contact page settings:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Save hero image(s) immediately after upload — no full-page publish needed
+app.post('/api/settings/hero-image', async (req, res) => {
+  const { imageDesktop, imageMobile } = req.body;
+  const db = getDB();
+  try {
+    const fields = [];
+    const vals = [];
+    if (imageDesktop !== undefined) { fields.push(`hero_image_desktop = $${vals.length + 1}`); vals.push(imageDesktop); }
+    if (imageMobile  !== undefined) { fields.push(`hero_image_mobile = $${vals.length + 1}`);  vals.push(imageMobile);  }
+    if (fields.length === 0) return res.json({ success: true });
+    await db.query(`UPDATE settings SET ${fields.join(', ')} WHERE id = 1`, vals);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error saving hero image:', err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -791,6 +915,125 @@ app.delete('/api/categories/:id', async (req, res) => {
 });
 
 // ============================================================================
+// Translations API
+// ============================================================================
+
+// GET all translations (grouped as { key: { fa: '...', en: '...', ... } })
+app.get('/api/translations', async (req, res) => {
+  const db = getDB();
+  try {
+    const result = await db.query('SELECT key, lang_code, value FROM translations ORDER BY key, lang_code');
+    const grouped = {};
+    for (const row of result.rows) {
+      if (!grouped[row.key]) grouped[row.key] = {};
+      grouped[row.key][row.lang_code] = row.value;
+    }
+    res.json(grouped);
+  } catch (err) {
+    console.error('Error fetching translations:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST save/update a single translation key for all languages
+// Body: { key: 'nav.blog', translations: { fa: '...', en: '...', ... } }
+app.post('/api/translations', async (req, res) => {
+  const { key, translations } = req.body;
+  const db = getDB();
+  try {
+    if (!key || !translations || typeof translations !== 'object') {
+      return res.status(400).json({ error: 'key and translations object required' });
+    }
+    for (const [lang, value] of Object.entries(translations)) {
+      if (value === null || value === undefined) continue;
+      await db.query(
+        `INSERT INTO translations (key, lang_code, value) VALUES ($1, $2, $3)
+         ON CONFLICT (key, lang_code) DO UPDATE SET value = $3`,
+        [key, lang, value]
+      );
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error saving translation:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST save/update multiple translation keys at once
+// Body: { rows: [{ key, translations: { fa, en, ... } }] }
+app.post('/api/translations/bulk', async (req, res) => {
+  const { rows } = req.body;
+  const db = getDB();
+  try {
+    await db.query('BEGIN');
+    for (const row of (rows || [])) {
+      const { key, translations } = row;
+      if (!key || !translations) continue;
+      for (const [lang, value] of Object.entries(translations)) {
+        if (value === null || value === undefined) continue;
+        await db.query(
+          `INSERT INTO translations (key, lang_code, value) VALUES ($1, $2, $3)
+           ON CONFLICT (key, lang_code) DO UPDATE SET value = $3`,
+          [key, lang, value]
+        );
+      }
+    }
+    await db.query('COMMIT');
+    res.json({ success: true });
+  } catch (err) {
+    await db.query('ROLLBACK').catch(() => {});
+    console.error('Error bulk saving translations:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================================
+// Language SEO API
+// ============================================================================
+
+// GET all language SEO settings
+app.get('/api/language-seo', async (req, res) => {
+  const db = getDB();
+  try {
+    const result = await db.query('SELECT * FROM language_seo ORDER BY lang_code');
+    const map = {};
+    for (const row of result.rows) {
+      map[row.lang_code] = {
+        seo_title: row.seo_title || '',
+        seo_description: row.seo_description || '',
+        seo_keywords: row.seo_keywords || '',
+        og_image: row.og_image || '',
+        canonical_url: row.canonical_url || ''
+      };
+    }
+    res.json(map);
+  } catch (err) {
+    console.error('Error fetching language SEO:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST save language SEO for a specific language
+app.post('/api/language-seo/:lang', async (req, res) => {
+  const { lang } = req.params;
+  const { seo_title, seo_description, seo_keywords, og_image, canonical_url } = req.body;
+  const db = getDB();
+  try {
+    await db.query(
+      `INSERT INTO language_seo (lang_code, seo_title, seo_description, seo_keywords, og_image, canonical_url)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (lang_code) DO UPDATE SET
+         seo_title = $2, seo_description = $3, seo_keywords = $4, og_image = $5, canonical_url = $6`,
+      [lang, seo_title || '', seo_description || '', seo_keywords || '', og_image || null, canonical_url || '']
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error saving language SEO:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ============================================================================
 // Changelog API
 // ============================================================================
 app.post('/api/changelog', async (req, res) => {
@@ -876,9 +1119,9 @@ app.post('/api/downloads', async (req, res) => {
       await db.query('DELETE FROM downloads');
       for (let dl of downloads) {
         await db.query(`
-          INSERT INTO downloads (id, name, platform, version, size, source, url, count, on_status)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-        `, [dl.id, dl.name, dl.platform, dl.version, dl.size, dl.source, dl.url, dl.count, dl.on]);
+          INSERT INTO downloads (id, name, platform, version, size, source, url, url_arm32, count, on_status)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        `, [dl.id, dl.name, dl.platform, dl.version, dl.size, dl.source, dl.url, dl.url_arm32 || null, dl.count, dl.on]);
       }
     }
     
@@ -1289,4 +1532,9 @@ app.delete('/api/delete-media/:id', async (req, res) => {
     console.error('Error in delete-media endpoint:', err);
     res.status(500).json({ error: err.message });
   }
+});
+
+// 404 catch-all — must be last route
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, '404.html'));
 });

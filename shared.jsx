@@ -89,89 +89,174 @@ const Wordmark = ({ size = 22, color = BRAND.ink }) => (
   </div>
 );
 
-// === LANGUAGE PILL =========================================================
-// Tiny segmented control with a current-language label that opens a menu.
-// Variations style the chrome differently but use the same labels.
-const LANGS = [
-  { code: 'fa', label: 'فارسی', flag: '🇮🇷' },
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'ar', label: 'العربية', flag: '🇸🇦' },
-  { code: 'ku', label: 'کوردی', flag: '🇮🇶' },
-  { code: 'bal', label: 'بلوچی', flag: '🏳️' },
+// === LANGUAGE & TRANSLATION SYSTEM =========================================
+
+const LANGS_STATIC = [
+  { code: 'fa',  label: 'فارسی',    flag: '🇮🇷', rtl: true  },
+  { code: 'en',  label: 'English',  flag: '🇬🇧', rtl: false },
+  { code: 'ar',  label: 'العربية',  flag: '🇸🇦', rtl: true  },
+  { code: 'ku',  label: 'کوردی',    flag: '🇮🇶', rtl: true  },
+  { code: 'bal', label: 'بلوچی',    flag: '🏳️', rtl: true  },
 ];
 
+// Global translation cache and current language
+window._megrazLang = localStorage.getItem('megraz_lang') || 'fa';
+window._megrazTrans = {}; // { key: { fa: '...', en: '...' } }
+window._megrazTransLoaded = false;
+window._megrazTransListeners = [];
+
+// Apply document direction based on language
+const applyLangDir = (code) => {
+  const lang = LANGS_STATIC.find(l => l.code === code) || LANGS_STATIC[0];
+  document.documentElement.setAttribute('dir', lang.rtl ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', code);
+};
+
+// t() — translate a key; falls back to fa then key itself
+window.t = (key, fallback) => {
+  const trans = window._megrazTrans[key];
+  if (!trans) return fallback !== undefined ? fallback : key;
+  const lang = window._megrazLang;
+  return trans[lang] || trans['fa'] || fallback || key;
+};
+
+// Load translations from API (once)
+const loadTranslations = () => {
+  if (window._megrazTransLoaded) return Promise.resolve(window._megrazTrans);
+  return fetch('/api/translations')
+    .then(r => r.json())
+    .then(data => {
+      window._megrazTrans = data || {};
+      window._megrazTransLoaded = true;
+      return data;
+    })
+    .catch(() => ({}));
+};
+
+// Change language globally and re-render via listeners
+window.setMegrazLang = (code) => {
+  window._megrazLang = code;
+  localStorage.setItem('megraz_lang', code);
+  applyLangDir(code);
+  // Update URL query param for SEO bots
+  const url = new URL(window.location.href);
+  if (code === 'fa') { url.searchParams.delete('lang'); } else { url.searchParams.set('lang', code); }
+  window.history.replaceState({}, '', url.toString());
+  // Notify all listeners (LangPill instances, etc.)
+  window._megrazTransListeners.forEach(fn => fn(code));
+  // Force React re-render on the whole page by dispatching a custom event
+  window.dispatchEvent(new CustomEvent('megraz-lang-change', { detail: { lang: code } }));
+};
+
+// Apply direction on initial load
+applyLangDir(window._megrazLang);
+
+// Load translations asynchronously and fire event when ready
+loadTranslations().then(() => {
+  window.dispatchEvent(new CustomEvent('megraz-trans-loaded'));
+});
+
+// Hook for React components to subscribe to language changes
+const useMegrazLang = () => {
+  const [lang, setLang] = React.useState(window._megrazLang);
+  React.useEffect(() => {
+    const handler = (e) => setLang(e.detail.lang);
+    window.addEventListener('megraz-lang-change', handler);
+    return () => window.removeEventListener('megraz-lang-change', handler);
+  }, []);
+  return lang;
+};
+
+// Hook to force re-render once translations are loaded
+const useTransReady = () => {
+  const [ready, setReady] = React.useState(window._megrazTransLoaded);
+  React.useEffect(() => {
+    if (window._megrazTransLoaded) { setReady(true); return; }
+    const handler = () => setReady(true);
+    window.addEventListener('megraz-trans-loaded', handler);
+    return () => window.removeEventListener('megraz-trans-loaded', handler);
+  }, []);
+  return ready;
+};
+
+// LangPill — language switcher button for header
 const LangPill = ({ variant = 'a', tone = 'light' }) => {
   const [open, setOpen] = React.useState(false);
-  const [cur, setCur] = React.useState('fa');
-  const current = LANGS.find((l) => l.code === cur);
+  const lang = useMegrazLang();
+  const seed = window.SEED || {};
+  const seedLangs = seed.languages;
+  const langs = seedLangs && seedLangs.length > 0
+    ? seedLangs.map(l => LANGS_STATIC.find(s => s.code === l.code) || { code: l.code, label: l.name, flag: l.flag, rtl: l.rtl })
+    : LANGS_STATIC;
+  const current = langs.find(l => l.code === lang) || langs[0];
   const dark = tone === 'dark';
+
+  // Close dropdown on outside click
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={ref} style={{ position: 'relative' }}>
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(o => !o)}
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
+          display: 'flex', alignItems: 'center', gap: 8,
           padding: '8px 12px',
           borderRadius: variant === 'b' ? 999 : 10,
           border: `1px solid ${dark ? 'rgba(255,255,255,.12)' : BRAND.line}`,
           background: dark ? 'rgba(255,255,255,.04)' : '#fff',
           color: dark ? '#fff' : BRAND.ink,
-          fontFamily: 'inherit',
-          fontSize: 13,
-          fontWeight: 600,
-          cursor: 'pointer',
-          letterSpacing: '-0.01em',
+          fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
+          cursor: 'pointer', letterSpacing: '-0.01em',
         }}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
           <path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" stroke="currentColor" strokeWidth="1.8" />
         </svg>
+        <span style={{ fontSize: 15 }}>{current.flag}</span>
         {current.label}
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}>
           <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            left: 0,
-            background: '#fff',
-            borderRadius: 12,
-            border: `1px solid ${BRAND.line}`,
-            boxShadow: '0 18px 40px rgba(11,16,32,.12)',
-            padding: 6,
-            minWidth: 160,
-            zIndex: 50,
-          }}
-        >
-          {LANGS.map((l) => (
+        <div style={{
+          position: 'absolute',
+          top: 'calc(100% + 6px)',
+          insetInlineStart: 0,
+          background: '#fff',
+          borderRadius: 12,
+          border: `1px solid ${BRAND.line}`,
+          boxShadow: '0 18px 40px rgba(11,16,32,.12)',
+          padding: 6, minWidth: 170, zIndex: 1000,
+        }}>
+          {langs.map(l => (
             <button
               key={l.code}
-              onClick={() => { setCur(l.code); setOpen(false); }}
+              onClick={() => { window.setMegrazLang(l.code); setOpen(false); }}
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                width: '100%',
-                padding: '8px 10px',
-                borderRadius: 8,
+                display: 'flex', alignItems: 'center', gap: 10,
+                width: '100%', padding: '9px 12px', borderRadius: 8,
                 border: 'none',
-                background: l.code === cur ? BRAND.blueSoft : 'transparent',
-                color: BRAND.ink,
-                fontFamily: 'inherit',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                textAlign: 'right',
+                background: l.code === lang ? BRAND.blueSoft : 'transparent',
+                color: l.code === lang ? BRAND.blue : BRAND.ink,
+                fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
+                cursor: 'pointer', textAlign: 'start',
               }}
             >
-              <span style={{ fontSize: 14 }}>{l.flag}</span>
-              <span>{l.label}</span>
+              <span style={{ fontSize: 16, lineHeight: 1 }}>{l.flag}</span>
+              <span style={{ flex: 1 }}>{l.label}</span>
+              {l.code === lang && (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12l5 5L19 7" stroke={BRAND.blue} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
             </button>
           ))}
         </div>
@@ -179,6 +264,10 @@ const LangPill = ({ variant = 'a', tone = 'light' }) => {
     </div>
   );
 };
+
+// Expose hooks globally for other components
+window.useMegrazLang = useMegrazLang;
+window.useTransReady = useTransReady;
 
 // === DEVICE FRAMES =========================================================
 // Highly polished frames for screenshots. Two sizes:
@@ -460,26 +549,55 @@ const PlatformLogo = ({ name, size = 22 }) => {
 // On Android the app ships from more than one place, so the Android download
 // action opens this picker instead of a single link. Add new stores here.
 const ANDROID_SOURCES = [
-  { id: 'direct', logo: 'apk', name: 'دانلود مستقیم', sub: 'فایل APK · نسخه ۴٫۲٫۱ · ۲۴ مگابایت', tag: 'پیشنهاد ما', href: '#' },
+  { id: 'direct', logo: 'apk', name: 'دانلود مستقیم', sub: 'فایل APK · نسخه ۴٫۲٫۱ · ۲۴ مگابایت', tag: 'پیشنهاد ما', href: '#', href_arm32: null },
   { id: 'bazaar', logo: 'bazaar', name: 'کافه‌بازار', sub: 'به‌روزرسانی خودکار از بازار', href: '#' },
   { id: 'play', logo: 'play', name: 'گوگل پلی', sub: 'به‌زودی منتشر می‌شود', soon: true, href: '#' },
 ];
+
+// Detects Android CPU architecture from browser APIs.
+// Returns 'arm64-v8a' (default for modern phones) or 'armeabi-v7a' (legacy).
+const detectAndroidArch = async () => {
+  // Method 1: User-Agent Client Hints (Chrome 90+ on Android)
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try {
+      const data = await navigator.userAgentData.getHighEntropyValues(['architecture', 'bitness']);
+      if (data.architecture === 'arm' && data.bitness === '64') return 'arm64-v8a';
+      if (data.architecture === 'arm' && data.bitness === '32') return 'armeabi-v7a';
+      if (data.bitness === '64') return 'arm64-v8a';
+    } catch (e) {}
+  }
+  // Method 2: UA string — older Android browsers expose the ABI directly
+  const ua = navigator.userAgent;
+  if (/aarch64|arm64|arm_64|armv8/i.test(ua)) return 'arm64-v8a';
+  if (/armv7|armeabi-v7a|armv7l/i.test(ua)) return 'armeabi-v7a';
+  // Method 3: 64-bit JS typed array availability
+  try { if (typeof BigInt64Array !== 'undefined') return 'arm64-v8a'; } catch (e) {}
+  return 'arm64-v8a'; // safe default — nearly all phones from 2017+ are 64-bit
+};
 
 // === ANDROID SOURCE PICKER (modal sheet) =================================
 // Self-contained overlay used by every landing variation. Pass `open` and
 // `onClose`. Centered card on desktop, bottom-sheet on small screens.
 const AndroidSourcePicker = ({ open, onClose }) => {
+  const [detectedArch, setDetectedArch] = React.useState(null);
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    detectAndroidArch().then(arch => setDetectedArch(arch));
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open, onClose]);
 
   if (!open) return null;
   const isNarrow = typeof window !== 'undefined' && window.innerWidth < 600;
+
+  const resolveHref = (s) => {
+    if (s.logo !== 'apk' || !s.href_arm32) return s.href;
+    return detectedArch === 'armeabi-v7a' ? s.href_arm32 : s.href;
+  };
 
   return (
     <div
@@ -525,10 +643,13 @@ const AndroidSourcePicker = ({ open, onClose }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 18 }}>
           {ANDROID_SOURCES.map((s) => {
             const disabled = !!s.soon;
+            const href = resolveHref(s);
+            const showArchBadge = s.logo === 'apk' && detectedArch !== null;
+            const archLabel = detectedArch === 'armeabi-v7a' ? 'armeabi-v7a' : 'arm64-v8a';
             return (
               <a
                 key={s.id}
-                href={disabled ? undefined : s.href}
+                href={disabled ? undefined : href}
                 onClick={disabled ? (e) => e.preventDefault() : onClose}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none',
@@ -546,13 +667,16 @@ const AndroidSourcePicker = ({ open, onClose }) => {
                   <PlatformLogo name={s.logo} size={24} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 15.5, fontWeight: 800, color: BRAND.ink, letterSpacing: '-0.01em' }}>{s.name}</span>
                     {s.tag && (
                       <span style={{ fontSize: 10.5, fontWeight: 800, color: '#fff', background: BRAND.blue, borderRadius: 999, padding: '2px 8px' }}>{s.tag}</span>
                     )}
                     {s.soon && (
                       <span style={{ fontSize: 10.5, fontWeight: 800, color: BRAND.muted, background: BRAND.line, borderRadius: 999, padding: '2px 8px' }}>بزودی</span>
+                    )}
+                    {showArchBadge && (
+                      <span style={{ fontSize: 10, fontWeight: 700, color: BRAND.blue, background: BRAND.blueTint, borderRadius: 999, padding: '2px 7px', direction: 'ltr', fontFamily: '"JetBrains Mono", ui-monospace, monospace' }}>{archLabel}</span>
                     )}
                   </div>
                   <div style={{ fontSize: 12, color: BRAND.muted, marginTop: 3 }}>{s.sub}</div>
@@ -616,7 +740,8 @@ const updateDynamicDownloads = (data) => {
       sub: d.version === '—' ? d.source : `فایل APK · نسخه ${d.version} · ${d.size}`,
       soon: d.version === '—' || !d.url,
       tag: isRecommended ? 'پیشنهاد ما' : null,
-      href: d.url || '#'
+      href: d.url || '#',
+      href_arm32: d.url_arm32 || null,
     };
   });
 
@@ -844,9 +969,13 @@ const ScrollToTopButton = () => {
   );
 };
 
+// Backward-compat alias
+const LANGS = LANGS_STATIC;
+
 // Export everything to window for use in other Babel scripts
 Object.assign(window, {
   BRAND, LogoMark, Wordmark, LangPill, DesktopFrame, PhoneFrame, Icon, PlatformLogo, DOWNLOAD_ITEMS, LANGS,
+  LANGS_STATIC, useMegrazLang, useTransReady,
   ANDROID_SOURCES, AndroidSourcePicker, PRINTER_GUIDE_HREF, PREREQ_GUIDE_HREF, renderTitle,
   updateDynamicDownloads, ScrollToTopButton,
 });
@@ -858,3 +987,311 @@ if (typeof document !== 'undefined' && !document.getElementById('apk-anim')) {
   st.textContent = '@keyframes apk-fade{from{opacity:0}to{opacity:1}}@keyframes apk-pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}@keyframes apk-up{from{transform:translateY(100%)}to{transform:none}}';
   document.head.appendChild(st);
 }
+
+// ── SKELETON LOADERS ───────────────────────────────────────────────────────────
+// Shared shimmer CSS — injected once, used by all page skeletons
+if (typeof document !== 'undefined' && !document.getElementById('sk-shimmer-style')) {
+  const st = document.createElement('style');
+  st.id = 'sk-shimmer-style';
+  st.textContent = `
+    @keyframes sk-shimmer { 0%{background-position:-800px 0} 100%{background-position:800px 0} }
+    .sk-bone { display:block; background:linear-gradient(90deg,#EEF0F5 25%,#E4E7EE 50%,#EEF0F5 75%); background-size:1600px 100%; animation:sk-shimmer 1.8s infinite linear; border-radius:8px; }
+  `;
+  document.head.appendChild(st);
+}
+
+const SkBone = ({ w, h, r = 8, mb = 0, style = {} }) => (
+  <span className="sk-bone" style={{ display: 'block', width: w, height: h, borderRadius: r, marginBottom: mb, flexShrink: 0, ...style }} />
+);
+
+const _skIsMobile = () => typeof window !== 'undefined' && window.innerWidth < 760;
+
+// Shared nav skeleton
+const SkNav = ({ m }) => m ? (
+  <div style={{ height: 60, background: '#fff', borderBottom: '1px solid #E6E8EF', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px', flexShrink: 0 }}>
+    <SkBone w={110} h={26} />
+    <div style={{ display: 'flex', gap: 10 }}>
+      <SkBone w={72} h={36} r={999} />
+      <SkBone w={42} h={42} r={12} />
+    </div>
+  </div>
+) : (
+  <div style={{ height: 68, background: '#fff', borderBottom: '1px solid #E6E8EF', display: 'flex', alignItems: 'center', padding: '0 32px', gap: 16, flexShrink: 0 }}>
+    <SkBone w={130} h={28} />
+    <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: 6, padding: 4, background: '#F4F6FB', borderRadius: 999 }}>
+        {[70, 60, 76, 84, 76].map((w, i) => <SkBone key={i} w={w} h={36} r={999} />)}
+      </div>
+    </div>
+    <SkBone w={90} h={36} r={999} />
+    <SkBone w={100} h={36} r={999} />
+    <SkBone w={136} h={44} r={999} />
+  </div>
+);
+
+// Shared hero skeleton (matches PageHero)
+const SkHero = ({ m }) => (
+  <div style={{ background: '#F5F7FF', borderBottom: '1px solid #E6E8EF', padding: m ? '52px 20px' : '88px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+    <SkBone w={110} h={26} r={999} />
+    <SkBone w={m ? '80%' : 480} h={m ? 42 : 56} r={10} />
+    <SkBone w={m ? '62%' : 360} h={m ? 42 : 56} r={10} />
+    <SkBone w={m ? '75%' : 440} h={18} style={{ marginTop: 6 }} />
+    <SkBone w={m ? '55%' : 340} h={18} />
+  </div>
+);
+
+// BLOG skeleton
+const BlogSkeleton = () => {
+  const m = _skIsMobile();
+  const wrap = { maxWidth: 1240, margin: '0 auto', padding: m ? '0 20px' : '0 32px' };
+  return (
+    <div style={{ direction: 'rtl', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SkNav m={m} />
+      <SkHero m={m} />
+      {/* Category pills */}
+      <div style={{ ...wrap, paddingTop: m ? 28 : 44, display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: m ? 'flex-start' : 'center' }}>
+        {[58, 44, 76, 90, 62, 70].map((w, i) => <SkBone key={i} w={w} h={38} r={999} />)}
+      </div>
+      {/* Featured card */}
+      <div style={{ ...wrap, paddingTop: m ? 24 : 40 }}>
+        <div style={{ border: '1px solid #E6E8EF', borderRadius: 18, overflow: 'hidden' }}>
+          <SkBone w={'100%'} h={m ? 200 : 300} r={0} />
+          <div style={{ padding: m ? '18px 20px' : '26px 28px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <SkBone w={'70%'} h={m ? 22 : 30} />
+            <SkBone w={'50%'} h={m ? 22 : 30} />
+            <SkBone w={'90%'} h={15} />
+            <SkBone w={'75%'} h={15} />
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 6 }}>
+              <SkBone w={28} h={28} r={999} />
+              <SkBone w={80} h={13} />
+              <SkBone w={60} h={13} />
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Grid */}
+      <div style={{ ...wrap, paddingTop: 24, paddingBottom: m ? 56 : 96 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: m ? 16 : 24 }}>
+          {[0, 1, 2].map(i => (
+            <div key={i} style={{ border: '1px solid #E6E8EF', borderRadius: 18, overflow: 'hidden' }}>
+              <SkBone w={'100%'} h={170} r={0} />
+              <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <SkBone w={'72%'} h={18} />
+                <SkBone w={'52%'} h={18} />
+                <SkBone w={'88%'} h={13} />
+                <SkBone w={'68%'} h={13} />
+                <div style={{ display: 'flex', gap: 10, marginTop: 6, alignItems: 'center' }}>
+                  <SkBone w={26} h={26} r={999} />
+                  <SkBone w={75} h={13} />
+                  <SkBone w={55} h={13} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// CONTACT skeleton
+const ContactSkeleton = () => {
+  const m = _skIsMobile();
+  const wrap = { maxWidth: 1100, margin: '0 auto', padding: m ? '0 20px' : '0 32px' };
+  return (
+    <div style={{ direction: 'rtl', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SkNav m={m} />
+      <SkHero m={m} />
+      <div style={{ ...wrap, paddingTop: m ? 44 : 80, paddingBottom: m ? 56 : 96 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1fr 1.2fr', gap: m ? 32 : 56 }}>
+          {/* Info cards */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {[0, 1, 2].map(i => (
+              <div key={i} style={{ display: 'flex', gap: 14, padding: '18px', border: '1px solid #E6E8EF', borderRadius: 16 }}>
+                <SkBone w={46} h={46} r={12} />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <SkBone w={'40%'} h={13} />
+                  <SkBone w={'72%'} h={20} />
+                  <SkBone w={'55%'} h={12} />
+                </div>
+              </div>
+            ))}
+            <div style={{ padding: '18px', background: '#EEF0F5', borderRadius: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <SkBone w={'48%'} h={18} />
+              <SkBone w={'90%'} h={14} />
+              <SkBone w={'72%'} h={14} />
+            </div>
+          </div>
+          {/* Form */}
+          <div style={{ background: '#F9FAFB', borderRadius: 20, padding: m ? 24 : 36, display: 'flex', flexDirection: 'column', gap: 0 }}>
+            <SkBone w={'45%'} h={28} mb={28} />
+            {[0, 1].map(i => (
+              <div key={i} style={{ marginBottom: 20 }}>
+                <SkBone w={'35%'} h={14} mb={8} />
+                <SkBone w={'100%'} h={46} r={12} />
+              </div>
+            ))}
+            <div style={{ marginBottom: 24 }}>
+              <SkBone w={'35%'} h={14} mb={8} />
+              <SkBone w={'100%'} h={120} r={12} />
+            </div>
+            <SkBone w={'100%'} h={50} r={12} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ABOUT skeleton
+const AboutSkeleton = () => {
+  const m = _skIsMobile();
+  const wrap = { maxWidth: 1100, margin: '0 auto', padding: m ? '0 20px' : '0 32px' };
+  return (
+    <div style={{ direction: 'rtl', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SkNav m={m} />
+      <SkHero m={m} />
+      {/* Story */}
+      <div style={{ ...wrap, paddingTop: m ? 48 : 88, paddingBottom: m ? 12 : 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : '1fr 1fr', gap: m ? 28 : 60, alignItems: 'center' }}>
+          <div>
+            <SkBone w={90} h={26} r={999} mb={18} />
+            <SkBone w={'78%'} h={36} r={8} mb={10} />
+            <SkBone w={'62%'} h={36} r={8} mb={22} />
+            <SkBone w={'95%'} h={16} mb={8} />
+            <SkBone w={'88%'} h={16} mb={8} />
+            <SkBone w={'75%'} h={16} mb={8} />
+            <SkBone w={'60%'} h={16} />
+          </div>
+          <SkBone w={'100%'} h={m ? 220 : 360} r={24} />
+        </div>
+      </div>
+      {/* Stats */}
+      <div style={{ ...wrap, paddingTop: m ? 44 : 72, paddingBottom: m ? 44 : 72 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: m ? 12 : 20 }}>
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} style={{ background: '#F9FAFB', borderRadius: 16, padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <SkBone w={'55%'} h={40} r={8} />
+              <SkBone w={'70%'} h={16} r={6} />
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Team */}
+      <div style={{ ...wrap, paddingBottom: m ? 56 : 96 }}>
+        <SkBone w={140} h={32} r={8} mb={28} />
+        <div style={{ display: 'grid', gridTemplateColumns: m ? 'repeat(2,1fr)' : 'repeat(4,1fr)', gap: m ? 12 : 20 }}>
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} style={{ border: '1px solid #E6E8EF', borderRadius: 16, padding: 20 }}>
+              <SkBone w={64} h={64} r={999} mb={14} />
+              <SkBone w={'68%'} h={18} mb={8} />
+              <SkBone w={'85%'} h={13} mb={6} />
+              <SkBone w={'62%'} h={13} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// SUPPORT skeleton
+const SupportSkeleton = () => {
+  const m = _skIsMobile();
+  const wrap = { maxWidth: 1100, margin: '0 auto', padding: m ? '0 20px' : '0 32px' };
+  return (
+    <div style={{ direction: 'rtl', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SkNav m={m} />
+      {/* Custom support hero with search bar */}
+      <div style={{ background: '#F5F7FF', borderBottom: '1px solid #E6E8EF', padding: m ? '52px 20px' : '88px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <SkBone w={110} h={26} r={999} />
+        <SkBone w={m ? '78%' : 460} h={m ? 40 : 54} r={10} />
+        <SkBone w={m ? '55%' : 340} h={m ? 40 : 54} r={10} />
+        {/* Search box */}
+        <div style={{ width: '100%', maxWidth: 520, background: '#fff', border: '1px solid #E6E8EF', borderRadius: 14, padding: '6px', display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+          <SkBone w={18} h={18} r={999} style={{ margin: '0 0 0 10px', flexShrink: 0, opacity: 0.35 }} />
+          <SkBone w={'58%'} h={18} />
+          <SkBone w={82} h={42} r={10} style={{ flexShrink: 0 }} />
+        </div>
+      </div>
+      {/* Category grid */}
+      <div style={{ ...wrap, paddingTop: m ? 44 : 80, paddingBottom: m ? 12 : 24 }}>
+        <SkBone w={220} h={32} r={8} mb={24} />
+        <div style={{ display: 'grid', gridTemplateColumns: m ? '1fr' : 'repeat(3,1fr)', gap: m ? 14 : 20 }}>
+          {[0, 1, 2, 3, 4, 5].map(i => (
+            <div key={i} style={{ display: 'flex', gap: 14, padding: m ? '18px' : '22px', border: '1px solid #E6E8EF', borderRadius: 18 }}>
+              <SkBone w={44} h={44} r={12} />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <SkBone w={'55%'} h={18} />
+                <SkBone w={'82%'} h={13} />
+                <SkBone w={30} h={22} r={999} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* FAQ */}
+      <div style={{ ...wrap, paddingTop: m ? 32 : 56, paddingBottom: m ? 56 : 96 }}>
+        <SkBone w={180} h={32} r={8} mb={24} />
+        {[0, 1, 2, 3].map(i => (
+          <div key={i} style={{ borderBottom: '1px solid #E6E8EF', padding: '20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+            <SkBone w={`${52 + i * 9}%`} h={18} />
+            <SkBone w={22} h={22} r={4} style={{ flexShrink: 0 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// CHANGELOG skeleton
+const ChangelogSkeleton = () => {
+  const m = _skIsMobile();
+  const wrap = { maxWidth: 820, margin: '0 auto', padding: m ? '0 20px' : '0 32px' };
+  const entries = [
+    { items: 4, badge: true },
+    { items: 4 },
+    { items: 3 },
+    { items: 3 },
+    { items: 5 },
+  ];
+  return (
+    <div style={{ direction: 'rtl', fontFamily: '"Estedad","Vazirmatn",system-ui,sans-serif', background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <SkNav m={m} />
+      <SkHero m={m} />
+      <div style={{ ...wrap, paddingTop: m ? 36 : 64, paddingBottom: m ? 56 : 96 }}>
+        {/* Filter pills */}
+        <div style={{ display: 'flex', gap: 8, marginBottom: 44, flexWrap: 'wrap' }}>
+          {[55, 44, 70, 62].map((w, i) => <SkBone key={i} w={w} h={36} r={999} />)}
+        </div>
+        {/* Timeline entries */}
+        <div style={{ position: 'relative' }}>
+          {/* Vertical line */}
+          <div style={{ position: 'absolute', insetInlineStart: 5, top: 8, bottom: 0, width: 2, background: '#E6E8EF', borderRadius: 2 }} />
+          {entries.map((e, vi) => (
+            <div key={vi} style={{ position: 'relative', paddingInlineStart: 32, marginBottom: 40 }}>
+              <div style={{ position: 'absolute', insetInlineStart: 0, top: 7, width: 12, height: 12, borderRadius: '50%', background: vi === 0 ? '#3D6FF5' : '#D0D4DF', border: '2.5px solid #fff', boxSizing: 'border-box' }} />
+              {/* Version + title */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
+                <SkBone w={80} h={28} r={999} />
+                <SkBone w={160} h={20} />
+                {e.badge && <SkBone w={54} h={24} r={999} />}
+              </div>
+              {/* Items */}
+              {Array.from({ length: e.items }).map((_, ii) => (
+                <div key={ii} style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 10 }}>
+                  <SkBone w={60} h={22} r={999} style={{ flexShrink: 0 }} />
+                  <SkBone w={`${48 + (ii * 11) % 32}%`} h={16} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+Object.assign(window, {
+  SkBone, BlogSkeleton, ContactSkeleton, AboutSkeleton, SupportSkeleton, ChangelogSkeleton,
+});

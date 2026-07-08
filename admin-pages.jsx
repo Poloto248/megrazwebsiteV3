@@ -27,19 +27,28 @@ const AdminPageHome = () => {
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [pickerTarget, setPickerTarget] = React.useState(null); // 'imageDesktop' or 'imageMobile'
 
+  const [heroUploading, setHeroUploading] = React.useState(null); // 'imageDesktop' | 'imageMobile' | null
+
   const uploadHeroImage = (file, target) => {
     if (!file) return;
+    setHeroUploading(target);
     const xhr = new XMLHttpRequest();
     xhr.onload = () => {
+      setHeroUploading(null);
       if (xhr.status === 200) {
         try {
           const response = JSON.parse(xhr.responseText);
           if (response.success) {
-            setHero(prev => ({
-              ...prev,
-              [target]: response.url
-            }));
-            alert('آپلود تصویر هیرو با موفقیت انجام شد ✅');
+            const url = response.url;
+            setHero(prev => ({ ...prev, [target]: url }));
+            // Auto-save to DB immediately so image persists without manual publish
+            const body = {};
+            body[target === 'imageDesktop' ? 'imageDesktop' : 'imageMobile'] = url;
+            fetch('/api/settings/hero-image', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            }).catch(() => {});
           } else {
             alert('خطا در آپلود تصویر هیرو');
           }
@@ -51,11 +60,23 @@ const AdminPageHome = () => {
       }
     };
     xhr.onerror = () => {
+      setHeroUploading(null);
       alert('خطا در ارتباط با سرور.');
     };
     xhr.open('POST', '/api/upload-file', true);
     xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
     xhr.send(file);
+  };
+
+  const removeHeroImage = (target) => {
+    setHero(prev => ({ ...prev, [target]: '' }));
+    const body = {};
+    body[target === 'imageDesktop' ? 'imageDesktop' : 'imageMobile'] = '';
+    fetch('/api/settings/hero-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).catch(() => {});
   };
   const [features, setFeatures] = React.useState(SEED.features || []);
   const [sections, setSections] = React.useState(SEED.sections || {
@@ -64,12 +85,22 @@ const AdminPageHome = () => {
   const [seoTitle, setSeoTitle] = React.useState(SEED.seo?.title || 'مگراز — نرم‌افزار مدیریت خیاطی');
   const [seoDesc, setSeoDesc] = React.useState(SEED.seo?.description || 'مگراز همه‌چیز کارگاه خیاطی شما را در یک‌جا جمع می‌کند: مشتری‌ها، سفارش‌ها، حسابداری و وب‌سایت اختصاصی.');
   const [seoKeys, setSeoKeys] = React.useState(SEED.seo?.keywords || 'خیاطی, مدیریت خیاطی, دفتر اندازه, پارچه');
+  const [ogImage, setOgImage] = React.useState(SEED.seo?.ogImage || '');
+  const [canonical, setCanonical] = React.useState(SEED.seo?.canonical || 'https://megraz.com/');
+  const [seoRobots, setSeoRobots] = React.useState(SEED.seo?.robots !== false);
+  const [showOgPicker, setShowOgPicker] = React.useState(false);
 
   const [editingFeature, setEditingFeature] = React.useState(null);
   const [tools, setTools] = React.useState(SEED.tools || []);
   const [toolsTitle, setToolsTitle] = React.useState(SEED.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.');
   const [toolsSubtitle, setToolsSubtitle] = React.useState(SEED.tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.');
   const [editingTool, setEditingTool] = React.useState(null);
+  const [keyPoints, setKeyPoints] = React.useState(SEED.key_points || [
+    { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
+    { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
+    { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
+    { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
+  ]);
 
   const [uploading, setUploading] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState(0);
@@ -134,6 +165,7 @@ const AdminPageHome = () => {
 
   const TABS = [
     { k: 'hero',        label: 'هیرو',           icon: 'home' },
+    { k: 'keypoints',   label: 'نکات کلیدی',     icon: 'tag' },
     { k: 'features',    label: 'فیچرها',         icon: 'grid' },
     { k: 'tools',       label: 'ابزارهای حرفه‌ای', icon: 'grid' },
     { k: 'sections',    label: 'بخش‌ها',         icon: 'list' },
@@ -144,20 +176,22 @@ const AdminPageHome = () => {
     window.saveData('/api/pages/home', {
       hero,
       sections,
-      seo: { title: seoTitle, description: seoDesc, keywords: seoKeys },
+      seo: { title: seoTitle, description: seoDesc, keywords: seoKeys, ogImage, canonical, robots: seoRobots },
       features,
       tools,
-      tools_section: { title: toolsTitle, subtitle: toolsSubtitle }
+      tools_section: { title: toolsTitle, subtitle: toolsSubtitle },
+      key_points: keyPoints
     }, (err) => {
       if (!err) {
         alert('تغییرات صفحه اصلی با موفقیت منتشر شد.');
         // Update local SEED structure
         window.SEED.hero = hero;
         window.SEED.sections = sections;
-        window.SEED.seo = { title: seoTitle, description: seoDesc, keywords: seoKeys };
+        window.SEED.seo = { title: seoTitle, description: seoDesc, keywords: seoKeys, ogImage, canonical, robots: seoRobots };
         window.SEED.features = features;
         window.SEED.tools = tools;
         window.SEED.tools_section = { title: toolsTitle, subtitle: toolsSubtitle };
+        window.SEED.key_points = keyPoints;
       } else {
         alert('خطا در ثبت تغییرات.');
       }
@@ -261,21 +295,25 @@ const AdminPageHome = () => {
                   background: A.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   overflow: 'hidden', position: 'relative', marginBottom: 8
                 }}>
-                  {hero.imageDesktop ? (
+                  {heroUploading === 'imageDesktop' ? (
+                    <div style={{ textAlign: 'center', color: A.muted }}>
+                      <div style={{ width: 30, height: 30, borderRadius: '50%', border: '3px solid #E6ECF5', borderTopColor: '#3D6FF5', animation: 'spin .8s linear infinite', margin: '0 auto 8px' }} />
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>در حال آپلود…</div>
+                    </div>
+                  ) : hero.imageDesktop ? (
                     <React.Fragment>
                       <img src={hero.imageDesktop} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       <button
                         type="button"
-                        onClick={() => setHero({ ...hero, imageDesktop: '' })}
+                        onClick={() => removeHeroImage('imageDesktop')}
                         style={{
                           position: 'absolute', top: 8, insetInlineEnd: 8,
                           width: 28, height: 28, borderRadius: '50%', background: A.red, color: '#fff',
                           border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}
-                        title="حذف و بازگشت به پیش‌فرض"
-                      >
-                        ✕
-                      </button>
+                        title="حذف تصویر"
+                      >✕</button>
+                      <div style={{ position: 'absolute', bottom: 6, insetInlineStart: 8, background: 'rgba(14,158,92,.15)', color: '#0E9E5C', borderRadius: 6, padding: '2px 9px', fontSize: 10.5, fontWeight: 700 }}>ذخیره شد ✓</div>
                     </React.Fragment>
                   ) : (
                     <div style={{ textAlign: 'center', padding: 12, color: A.muted }}>
@@ -285,19 +323,15 @@ const AdminPageHome = () => {
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <Btn size="sm" kind="outline" icon="upload" onClick={() => desktopInputRef.current.click()}>آپلود دسکتاپ</Btn>
-                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageDesktop'); setPickerOpen(true); }}>کتابخانه</Btn>
+                  <Btn size="sm" kind="outline" icon="upload" onClick={() => desktopInputRef.current.click()} disabled={!!heroUploading}>آپلود دسکتاپ</Btn>
+                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageDesktop'); setPickerOpen(true); }} disabled={!!heroUploading}>کتابخانه</Btn>
                 </div>
                 <input
                   type="file"
                   ref={desktopInputRef}
                   accept="image/*"
                   style={{ display: 'none' }}
-                  onChange={(e) => {
-                    if (e.target.files[0]) {
-                      uploadHeroImage(e.target.files[0], 'imageDesktop');
-                    }
-                  }}
+                  onChange={(e) => { if (e.target.files[0]) uploadHeroImage(e.target.files[0], 'imageDesktop'); e.target.value = ''; }}
                 />
               </Field>
 
@@ -307,21 +341,25 @@ const AdminPageHome = () => {
                   background: A.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   overflow: 'hidden', position: 'relative', marginBottom: 8
                 }}>
-                  {hero.imageMobile ? (
+                  {heroUploading === 'imageMobile' ? (
+                    <div style={{ textAlign: 'center', color: A.muted }}>
+                      <div style={{ width: 30, height: 30, borderRadius: '50%', border: '3px solid #E6ECF5', borderTopColor: '#3D6FF5', animation: 'spin .8s linear infinite', margin: '0 auto 8px' }} />
+                      <div style={{ fontSize: 12, fontWeight: 700 }}>در حال آپلود…</div>
+                    </div>
+                  ) : hero.imageMobile ? (
                     <React.Fragment>
                       <img src={hero.imageMobile} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       <button
                         type="button"
-                        onClick={() => setHero({ ...hero, imageMobile: '' })}
+                        onClick={() => removeHeroImage('imageMobile')}
                         style={{
                           position: 'absolute', top: 8, insetInlineEnd: 8,
                           width: 28, height: 28, borderRadius: '50%', background: A.red, color: '#fff',
                           border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}
-                        title="حذف و بازگشت به پیش‌فرض"
-                      >
-                        ✕
-                      </button>
+                        title="حذف تصویر"
+                      >✕</button>
+                      <div style={{ position: 'absolute', bottom: 6, insetInlineStart: 8, background: 'rgba(14,158,92,.15)', color: '#0E9E5C', borderRadius: 6, padding: '2px 9px', fontSize: 10.5, fontWeight: 700 }}>ذخیره شد ✓</div>
                     </React.Fragment>
                   ) : (
                     <div style={{ textAlign: 'center', padding: 12, color: A.muted }}>
@@ -331,21 +369,81 @@ const AdminPageHome = () => {
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <Btn size="sm" kind="outline" icon="upload" onClick={() => mobileInputRef.current.click()}>آپلود موبایل</Btn>
-                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageMobile'); setPickerOpen(true); }}>کتابخانه</Btn>
+                  <Btn size="sm" kind="outline" icon="upload" onClick={() => mobileInputRef.current.click()} disabled={!!heroUploading}>آپلود موبایل</Btn>
+                  <Btn size="sm" kind="ghost" icon="image" onClick={() => { setPickerTarget('imageMobile'); setPickerOpen(true); }} disabled={!!heroUploading}>کتابخانه</Btn>
                 </div>
                 <input
                   type="file"
                   ref={mobileInputRef}
                   accept="image/*"
                   style={{ display: 'none' }}
-                  onChange={(e) => {
-                    if (e.target.files[0]) {
-                      uploadHeroImage(e.target.files[0], 'imageMobile');
-                    }
-                  }}
+                  onChange={(e) => { if (e.target.files[0]) uploadHeroImage(e.target.files[0], 'imageMobile'); e.target.value = ''; }}
                 />
               </Field>
+            </div>
+          </Card>
+        )}
+
+        {tab === 'keypoints' && (
+          <Card padding={22}>
+            <SectionHead title="نکات کلیدی هیرو" hint="۴ آیتم زیر هیرو که ویژگی‌های اصلی محصول را خلاصه می‌کنند." />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {keyPoints.map((kp, idx) => (
+                <div key={idx} style={{ border: `1px solid ${A.line2}`, borderRadius: 10, padding: '14px 16px', background: '#FAFBFD' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: A.muted, marginBottom: 10 }}>آیتم {idx + 1}</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr 1fr', gap: 12 }}>
+                    <Field label="آیکون">
+                      <Select
+                        value={kp.icon || 'tag'}
+                        options={[
+                          { value: 'tag',      label: '🏷️ برچسب (Tag)' },
+                          { value: 'arrow',    label: '→ فلش (Arrow)' },
+                          { value: 'track',    label: '🔄 رهگیری (Track)' },
+                          { value: 'ruler',    label: '📏 اندازه‌گیری (Ruler)' },
+                          { value: 'shop',     label: '🏪 فروشگاه (Shop)' },
+                          { value: 'sms',      label: '💬 پیامک (SMS)' },
+                          { value: 'wallet',   label: '💼 حسابداری (Wallet)' },
+                          { value: 'cloud',    label: '☁️ ابری (Cloud)' },
+                          { value: 'shirt',    label: '👕 لباس (Shirt)' },
+                          { value: 'report',   label: '📊 گزارش (Report)' },
+                          { value: 'users',    label: '👥 کاربران (Users)' },
+                          { value: 'design',   label: '🎨 طراحی (Design)' },
+                          { value: 'spark',    label: '✨ ستاره (Spark)' },
+                          { value: 'calendar', label: '📅 تقویم (Calendar)' },
+                          { value: 'phone',    label: '📞 تلفن (Phone)' },
+                        ]}
+                        onChange={(val) => {
+                          const updated = [...keyPoints];
+                          updated[idx] = { ...updated[idx], icon: val };
+                          setKeyPoints(updated);
+                        }}
+                      />
+                    </Field>
+                    <Field label="عنوان" required>
+                      <Input
+                        value={kp.t}
+                        onChange={(val) => {
+                          const updated = [...keyPoints];
+                          updated[idx] = { ...updated[idx], t: val };
+                          setKeyPoints(updated);
+                        }}
+                        placeholder="مثال: وب‌سایت اختصاصی"
+                      />
+                    </Field>
+                    <Field label="توضیح کوتاه">
+                      <Input
+                        value={kp.d}
+                        onChange={(val) => {
+                          const updated = [...keyPoints];
+                          updated[idx] = { ...updated[idx], d: val };
+                          setKeyPoints(updated);
+                        }}
+                        placeholder="مثال: با نام و برند خودتان"
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
             </div>
           </Card>
         )}
@@ -506,26 +604,101 @@ const AdminPageHome = () => {
         {tab === 'seo' && (
           <Card padding={22}>
             <SectionHead title="سئو و اشتراک‌گذاری" hint="این اطلاعات در نتایج گوگل و کارت‌های شبکه‌های اجتماعی نمایش داده می‌شود." />
-            <Field label="عنوان مرورگر (Title)" hint="حداکثر ۶۰ کاراکتر">
-              <Input value={seoTitle} onChange={setSeoTitle} />
+
+            {/* Title */}
+            <Field label="عنوان مرورگر (Title)" hint={`${seoTitle.length}/60 کاراکتر`}>
+              <Input value={seoTitle} onChange={setSeoTitle} maxLength={60} />
             </Field>
-            <Field label="توضیح متا (Meta Description)" hint="حداکثر ۱۶۰ کاراکتر">
-              <Textarea rows={3} value={seoDesc} onChange={setSeoDesc} />
+
+            {/* Description */}
+            <Field label="توضیح متا (Meta Description)" hint={`${seoDesc.length}/160 کاراکتر`}>
+              <Textarea rows={3} value={seoDesc} onChange={setSeoDesc} maxLength={160} />
             </Field>
+
+            {/* Keywords */}
             <Field label="کلیدواژه‌ها" hint="با ویرگول جدا کنید">
               <Input value={seoKeys} onChange={setSeoKeys} />
             </Field>
-            <Field label="تصویر اشتراک‌گذاری (OG Image)" hint="ابعاد پیشنهادی: 1200×630">
-              <PHImage height={140} label="og-image.png · 1200×630" />
+
+            {/* OG Image */}
+            <Field label="تصویر اشتراک‌گذاری (OG Image)" hint="ابعاد پیشنهادی: 1200×630 پیکسل — برای توییتر و لینکدین">
+              {ogImage ? (
+                <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid #E6E8EF' }}>
+                  <img
+                    src={ogImage.startsWith('http') || ogImage.startsWith('/') ? ogImage : `/uploads/${ogImage}`}
+                    alt="OG Image"
+                    style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }}
+                  />
+                  <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 6 }}>
+                    <button
+                      onClick={() => setShowOgPicker(true)}
+                      style={{ background: 'rgba(255,255,255,.92)', border: 'none', borderRadius: 7, padding: '5px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', color: '#2F6BFF' }}
+                    >تغییر</button>
+                    <button
+                      onClick={() => setOgImage('')}
+                      style={{ background: 'rgba(255,255,255,.92)', border: 'none', borderRadius: 7, padding: '5px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', color: '#D93025' }}
+                    >حذف</button>
+                  </div>
+                  <div style={{ position: 'absolute', bottom: 8, right: 8, background: 'rgba(11,16,32,.55)', color: '#fff', borderRadius: 6, padding: '3px 10px', fontSize: 11 }}>1200×630</div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowOgPicker(true)}
+                  style={{
+                    width: '100%', height: 120, borderRadius: 10,
+                    border: '2px dashed #C8D0E0', background: '#F5F7FB',
+                    cursor: 'pointer', display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center', gap: 8, color: '#7A8499'
+                  }}
+                >
+                  <svg width="28" height="28" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#C8D0E0" strokeWidth="1.5"/><path d="M3 15l4-4 3 3 4-5 7 8" stroke="#C8D0E0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><circle cx="8.5" cy="8.5" r="1.5" fill="#C8D0E0"/></svg>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>انتخاب تصویر OG از کتابخانه رسانه</span>
+                  <span style={{ fontSize: 11 }}>1200×630 پیکسل پیشنهادی</span>
+                </button>
+              )}
             </Field>
-            <Field label="URL یکتا (Canonical)">
-              <Input value="https://megraz.com/" dir="ltr" monospace />
+
+            {/* Canonical URL */}
+            <Field label="URL یکتا (Canonical)" hint="آدرس کانونی صفحه — از دوبار ایندکس شدن جلوگیری می‌کند">
+              <Input
+                value={canonical}
+                onChange={setCanonical}
+                dir="ltr"
+                placeholder="https://megraz.com/"
+              />
             </Field>
+
+            {/* Robots */}
             <Field label="ایندکس در موتورهای جستجو">
-              <Toggle checked={true} label="اجازهٔ ایندکس" hint="غیرفعال شود اگر صفحه پیش‌نمایش خصوصی است." />
+              <Toggle
+                checked={seoRobots}
+                onChange={setSeoRobots}
+                label="اجازهٔ ایندکس (index, follow)"
+                hint="غیرفعال کنید اگر این صفحه نباید در گوگل نمایش داده شود."
+              />
             </Field>
+
+            {/* Google Preview */}
+            <div style={{ marginTop: 8, padding: 16, background: '#F8F9FC', borderRadius: 12, border: '1px solid #E6E8EF' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#7A8499', marginBottom: 10, letterSpacing: '.04em' }}>پیش‌نمایش گوگل</div>
+              <div style={{ fontSize: 13, color: '#1A0DAB', fontWeight: 600, marginBottom: 3, direction: 'ltr', textAlign: 'left' }}>{seoTitle || 'عنوان صفحه'}</div>
+              <div style={{ fontSize: 11, color: '#006621', direction: 'ltr', textAlign: 'left', marginBottom: 4 }}>{canonical || 'https://megraz.com'}</div>
+              <div style={{ fontSize: 12, color: '#545454', direction: 'rtl', lineHeight: 1.6 }}>{seoDesc ? (seoDesc.length > 155 ? seoDesc.slice(0, 155) + '…' : seoDesc) : 'توضیح صفحه در اینجا نمایش داده می‌شود.'}</div>
+            </div>
           </Card>
         )}
+
+        {/* OG Image Media Picker Modal */}
+        <HeroMediaPickerModal
+          isOpen={showOgPicker}
+          onClose={() => setShowOgPicker(false)}
+          onSelect={(item) => {
+            const url = item.name.startsWith('http') || item.name.startsWith('/') ? item.name : `/uploads/${item.name}`;
+            setOgImage(url);
+            setShowOgPicker(false);
+          }}
+          mediaList={SEED.media}
+        />
       </div>
 
       {/* Side rail — preview + publish */}
@@ -779,7 +952,17 @@ const AdminPageHome = () => {
       <HeroMediaPickerModal
         isOpen={pickerOpen}
         onClose={() => setPickerOpen(false)}
-        onSelect={(url) => setHero({ ...hero, [pickerTarget]: url })}
+        onSelect={(url) => {
+          setHero(prev => ({ ...prev, [pickerTarget]: url }));
+          const body = {};
+          body[pickerTarget === 'imageDesktop' ? 'imageDesktop' : 'imageMobile'] = url;
+          fetch('/api/settings/hero-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          }).catch(() => {});
+          setPickerOpen(false);
+        }}
         mediaList={SEED.media}
       />
     </div>
@@ -1718,10 +1901,128 @@ const AdminPagePrinterGuide = () => {
   );
 };
 
+// ---------------------------------------------------------------------
+// PREREQ GUIDE PAGE EDITOR
+// ---------------------------------------------------------------------
+const AdminPagePrereqGuide = () => {
+  const { isMobile, isTablet } = window.useAdminViewport();
+  const data = window.SEED.prereq_guide || {};
+
+  const [eyebrow, setEyebrow] = React.useState(data.eyebrow || 'رفع خطای اجرا');
+  const [title, setTitle] = React.useState(data.title || 'با این خطا هنگام باز کردن مگراز مواجه شدید؟');
+  const [subtitle, setSubtitle] = React.useState(data.subtitle || 'نسخه‌ی ویندوز و رابط پرینتر مگراز به یک پیش‌نیاز نیاز دارند. اگر نصب نشده باشد، برنامه با پیغام زیر باز نمی‌شود.');
+
+  const [step1Title, setStep1Title] = React.useState(data.step1?.title || 'پیش‌نیاز را دانلود و نصب کنید');
+  const [step1Desc, setStep1Desc] = React.useState(data.step1?.description || 'دلیل این خطا نبود «Microsoft .NET Desktop Runtime ۶» روی سیستم شماست. آن را دانلود کرده و فایل نصب را اجرا کنید؛ نصب کمتر از یک دقیقه طول می‌کشد.');
+  const [step1BtnText, setStep1BtnText] = React.useState(data.step1?.btnText || 'دانلود پیش‌نیاز (۵۶ مگابایت)');
+  const [step1BtnLink, setStep1BtnLink] = React.useState(data.step1?.btnLink || '#');
+
+  const [step2Title, setStep2Title] = React.useState(data.step2?.title || 'مگراز را دوباره باز کنید');
+  const [step2Desc, setStep2Desc] = React.useState(data.step2?.description || 'بعد از پایان نصب پیش‌نیاز، دوباره برنامه‌ی ویندوز یا رابط پرینتر را اجرا کنید. این بار باید بدون خطا باز شود.');
+
+  const [infoText, setInfoText] = React.useState(data.infoText || 'رابط پرینتر علاوه بر این پیش‌نیاز، به دسترسی مدیر (Run as administrator) هم نیاز دارد. برای راهنمای کامل نصب و اجرای آن، این صفحه را ببینید.');
+  const [infoLinkText, setInfoLinkText] = React.useState(data.infoLinkText || 'این صفحه');
+  const [infoLinkUrl, setInfoLinkUrl] = React.useState(data.infoLinkUrl || '/printer-guide');
+
+  const handlePublish = () => {
+    const payload = {
+      eyebrow, title, subtitle,
+      step1: { title: step1Title, description: step1Desc, btnText: step1BtnText, btnLink: step1BtnLink },
+      step2: { title: step2Title, description: step2Desc },
+      infoText, infoLinkText, infoLinkUrl
+    };
+    window.saveData('/api/pages/prereq-guide', payload, (err) => {
+      if (!err) {
+        alert('تغییرات راهنمای پیش‌نیاز با موفقیت منتشر شد.');
+        window.SEED.prereq_guide = payload;
+      } else {
+        alert('خطا در ثبت تغییرات.');
+      }
+    });
+  };
+
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: isMobile || isTablet ? '1fr' : '1fr 360px', gap: 18, alignItems: 'start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+
+        <Card header="سربرگ صفحه" padding={18}>
+          <Field label="پیش‌عنوان (Eyebrow)">
+            <Input value={eyebrow} onChange={setEyebrow} placeholder="مثال: رفع خطای اجرا" />
+          </Field>
+          <Field label="عنوان اصلی" required>
+            <Input value={title} onChange={setTitle} placeholder="عنوان صفحه" />
+          </Field>
+          <Field label="توضیح کوتاه">
+            <Textarea value={subtitle} onChange={setSubtitle} rows={3} />
+          </Field>
+        </Card>
+
+        <Card header="مرحله ۱ — دانلود و نصب پیش‌نیاز" padding={18}>
+          <Field label="عنوان مرحله" required>
+            <Input value={step1Title} onChange={setStep1Title} />
+          </Field>
+          <Field label="توضیح">
+            <Textarea value={step1Desc} onChange={setStep1Desc} rows={3} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+            <Field label="متن دکمه دانلود">
+              <Input value={step1BtnText} onChange={setStep1BtnText} placeholder="مثال: دانلود پیش‌نیاز (۵۶ مگابایت)" />
+            </Field>
+            <Field label="لینک دکمه دانلود">
+              <Input value={step1BtnLink} onChange={setStep1BtnLink} dir="ltr" placeholder="# یا آدرس فایل" />
+            </Field>
+          </div>
+        </Card>
+
+        <Card header="مرحله ۲ — باز کردن مجدد مگراز" padding={18}>
+          <Field label="عنوان مرحله" required>
+            <Input value={step2Title} onChange={setStep2Title} />
+          </Field>
+          <Field label="توضیح">
+            <Textarea value={step2Desc} onChange={setStep2Desc} rows={3} />
+          </Field>
+        </Card>
+
+        <Card header="کادر راهنمایی پایین صفحه" padding={18}>
+          <Field label="متن کادر اطلاعات" hint="متن کامل را بنویسید — لینک درون‌متنی جداگانه تعریف می‌شود.">
+            <Textarea value={infoText} onChange={setInfoText} rows={3} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 12 }}>
+            <Field label="متن لینک درون‌متنی" hint="این متن باید داخل متن بالا وجود داشته باشد">
+              <Input value={infoLinkText} onChange={setInfoLinkText} placeholder="مثال: این صفحه" />
+            </Field>
+            <Field label="آدرس لینک">
+              <Input value={infoLinkUrl} onChange={setInfoLinkUrl} dir="ltr" placeholder="مثال: /printer-guide" />
+            </Field>
+          </div>
+        </Card>
+
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, position: 'sticky', top: 84 }}>
+        <Card padding={18}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+            <span style={{ background: A.greenSft, color: A.green, fontSize: 11.5, fontWeight: 700, padding: '2px 8px', borderRadius: 999 }}>فعال در سایت</span>
+            <span style={{ fontSize: 11.5, color: A.muted, fontWeight: 600 }}>آخرین ذخیره: همین حالا</span>
+          </div>
+          <div style={{ fontSize: 13, color: A.body, lineHeight: 1.8, marginBottom: 14 }}>
+            تغییرات پس از ذخیره روی صفحه راهنمای پیش‌نیاز نصب منتشر می‌شوند.
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Btn kind="primary" full icon="check" onClick={handlePublish}>ذخیره و انتشار تغییرات</Btn>
+            <Btn kind="outline" full icon="ext" onClick={() => window.open('/prereq-guide')}>مشاهده صفحه در سایت</Btn>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
 window.AdminPageHome = AdminPageHome;
 window.AdminPageAbout = AdminPageAbout;
 window.AdminPageContact = AdminPageContact;
 window.AdminPagePrinterGuide = AdminPagePrinterGuide;
+window.AdminPagePrereqGuide = AdminPagePrereqGuide;
 window.AdminPageFooter = AdminPageFooter;
 window.AdminTabs = Tabs;
 window.AdminSidePreview = SidePreview;

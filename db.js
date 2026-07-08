@@ -40,12 +40,14 @@ async function initDB() {
   // Step 3: Create Tables if they do not exist
   try {
     // Enable uuid-ossp extension
+    console.log('Enabling uuid-ossp extension...');
     await pool.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
 
     // Clean up tables with schema differences from previous sessions (Disabled to ensure persistence)
     // await pool.query("DROP TABLE IF EXISTS public.settings, public.features, public.categories, public.blog_posts, public.changelog, public.downloads, public.languages, public.faqs, public.tickets, public.messages, public.users, public.media CASCADE");
 
     // Create settings table (single row)
+    console.log('Creating settings table...');
     await pool.query(`
       CREATE TABLE IF NOT EXISTS settings (
         id INT PRIMARY KEY DEFAULT 1,
@@ -79,12 +81,17 @@ async function initDB() {
         tools_title VARCHAR(255) DEFAULT '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.',
         tools_subtitle TEXT DEFAULT 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.',
         CONSTRAINT settings_single_row CHECK (id = 1)
-    `);
+      )`);
 
     // Ensure hero image columns exist on settings table
+    console.log('Ensuring hero image columns exist on settings table...');
     await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS hero_image_desktop TEXT');
     await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS hero_image_mobile TEXT');
 
+    // SEO extended columns
+    await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS og_image TEXT');
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS canonical_url VARCHAR(255) DEFAULT 'https://megraz.com/'");
+    await pool.query('ALTER TABLE settings ADD COLUMN IF NOT EXISTS seo_robots BOOLEAN DEFAULT TRUE');
 
     // Create features table
     await pool.query(`
@@ -165,6 +172,31 @@ async function initDB() {
         progress INT,
         flag VARCHAR(50),
         is_primary BOOLEAN DEFAULT FALSE
+      )
+    `);
+
+    // Add is_visible column if missing
+    await pool.query("ALTER TABLE languages ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT TRUE");
+
+    // Create translations table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS translations (
+        key VARCHAR(255) NOT NULL,
+        lang_code VARCHAR(10) NOT NULL REFERENCES languages(code) ON DELETE CASCADE,
+        value TEXT,
+        PRIMARY KEY (key, lang_code)
+      )
+    `);
+
+    // Create language_seo table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS language_seo (
+        lang_code VARCHAR(10) PRIMARY KEY REFERENCES languages(code) ON DELETE CASCADE,
+        seo_title VARCHAR(255),
+        seo_description TEXT,
+        seo_keywords VARCHAR(255),
+        og_image TEXT,
+        canonical_url VARCHAR(255)
       )
     `);
 
@@ -290,16 +322,29 @@ async function initDB() {
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS footer_settings JSONB");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS contact_sales_email VARCHAR(255) DEFAULT 'sales@megraz.com'");
     await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS printer_guide JSONB");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS prereq_guide JSONB");
+    await pool.query("ALTER TABLE settings ADD COLUMN IF NOT EXISTS key_points JSONB");
 
     // Ensure toolsGrid is present in settings JSONB sections
     try {
       await pool.query(`
-        UPDATE settings 
-        SET sections = sections || '{"toolsGrid": true}'::jsonb 
+        UPDATE settings
+        SET sections = sections || '{"toolsGrid": true}'::jsonb
         WHERE sections ? 'toolsGrid' = false
       `);
     } catch (e) {
       console.error('Error updating sections settings JSONB:', e.message);
+    }
+
+    // Ensure downloads is enabled in settings JSONB sections
+    try {
+      await pool.query(`
+        UPDATE settings
+        SET sections = sections || '{"downloads": true}'::jsonb
+        WHERE (sections->>'downloads')::boolean IS NOT TRUE
+      `);
+    } catch (e) {
+      console.error('Error restoring downloads section:', e.message);
     }
 
     // Ensure printer_guide is initialized in settings
@@ -362,6 +407,7 @@ async function initDB() {
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_title VARCHAR(255)");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_description TEXT");
     await pool.query("ALTER TABLE blog_posts ADD COLUMN IF NOT EXISTS seo_keywords VARCHAR(255)");
+    await pool.query("ALTER TABLE downloads ADD COLUMN IF NOT EXISTS url_arm32 TEXT");
 
     // Ensure check constraints and foreign keys exist for relational integrity
     try {
@@ -452,7 +498,7 @@ async function initDB() {
     await pool.query("UPDATE settings SET footer_settings = $1 WHERE footer_settings IS NULL", [JSON.stringify(defaultFooterSettings)]);
     await pool.query("UPDATE settings SET contact_sales_email = 'sales@megraz.com' WHERE contact_sales_email IS NULL");
   } catch (err) {
-    console.error("Error setting up database tables:", err.message);
+    console.error("Error setting up database tables:", err.message, err.position || err.stack || err);
   }
 }
 
@@ -486,6 +532,18 @@ async function seedData() {
         INSERT INTO settings (id, brand_name, brand_tagline, brand_domain, hero_eyebrow, hero_title, hero_subtitle, hero_cta_primary, hero_cta_secondary, hero_show_hero, about_story, about_team, about_values, logo_svg, favicon_svg, about_hero_title, about_hero_desc)
         VALUES (1, 'مگراز', 'نرم‌افزار مدیریت کارگاه خیاطی', 'megraz.com', 'مگراز ۴٫۲', 'خیاطی‌ت رو با مگراز مدیریت کن.', 'نرم‌افزار کامل خیاطی روی ویندوز، اندروید و وب iOS — اندازه‌گیری، سفارش‌گیری و حسابداری. به‌علاوه یک وب‌سایت اختصاصی با نام و برند خودتان که مشتری از همان‌جا سفارش آنلاین ثبت می‌کند.', 'دانلود رایگان', 'مشاهده ویدیو', true, $1, $2, $3, $4, $4, 'ساخته‌شده برای خیاط‌ها، در کنار خیاط‌ها', 'مگراز با یک هدف ساده شروع شد: کاری کنیم که مدیریت یک کارگاه خیاطی به‌اندازه‌ی دوختن یک لباس، لذت‌بخش و دقیق باشد.')
       `, [defaultStory, JSON.stringify(defaultTeam), JSON.stringify(defaultValues), defaultLogoSvg]);
+    } else {
+      // Restore hero defaults if fields were accidentally cleared
+      await pool.query(`
+        UPDATE settings
+        SET
+          hero_eyebrow   = CASE WHEN COALESCE(hero_eyebrow,   '') = '' THEN 'مگراز ۴٫۲' ELSE hero_eyebrow END,
+          hero_title     = CASE WHEN COALESCE(hero_title,     '') = '' THEN 'خیاطی‌ت رو با مگراز مدیریت کن.' ELSE hero_title END,
+          hero_subtitle  = CASE WHEN COALESCE(hero_subtitle,  '') = '' THEN 'نرم‌افزار کامل خیاطی روی ویندوز، اندروید و وب iOS — اندازه‌گیری، سفارش‌گیری و حسابداری. به‌علاوه یک وب‌سایت اختصاصی با نام و برند خودتان که مشتری از همان‌جا سفارش آنلاین ثبت می‌کند.' ELSE hero_subtitle END,
+          hero_cta_primary   = CASE WHEN COALESCE(hero_cta_primary,   '') = '' THEN 'دانلود رایگان'  ELSE hero_cta_primary END,
+          hero_cta_secondary = CASE WHEN COALESCE(hero_cta_secondary, '') = '' THEN 'مشاهده ویدیو'   ELSE hero_cta_secondary END
+        WHERE id = 1
+      `);
     }
 
     // 2. Seed features
@@ -875,6 +933,127 @@ async function seedData() {
           INSERT INTO customers (id, n, d, city, c, t, orders, on_status, display_order)
           VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8)
         `, [cust.id, cust.n, cust.d, cust.city, cust.c, cust.t, cust.orders, cust.order]);
+      }
+    }
+
+    // 15. Seed translations
+    const transCheck = await pool.query('SELECT COUNT(*) FROM translations');
+    if (parseInt(transCheck.rows[0].count, 10) === 0) {
+      console.log("Seeding translations...");
+      const TRANS = [
+        // === NAVIGATION ===
+        { key: 'nav.features',   fa: 'امکانات',      en: 'Features',          ar: 'المميزات',              ku: 'تایبەتمەندیەکان',        bal: 'امکانات' },
+        { key: 'nav.blog',       fa: 'بلاگ',          en: 'Blog',              ar: 'المدونة',               ku: 'بلۆگ',                   bal: 'بلاگ' },
+        { key: 'nav.about',      fa: 'درباره ما',     en: 'About Us',          ar: 'من نحن',                ku: 'دەربارەی ئێمە',           bal: 'درباره ما' },
+        { key: 'nav.support',    fa: 'پشتیبانی',      en: 'Support',           ar: 'الدعم',                 ku: 'پشتیوانی',                bal: 'پشتیبانی' },
+        { key: 'nav.contact',    fa: 'تماس با ما',    en: 'Contact',           ar: 'تواصل معنا',            ku: 'پەیوەندی',                bal: 'تماس با ما' },
+        { key: 'nav.login',      fa: 'ورود به پنل',   en: 'Login',             ar: 'تسجيل الدخول',         ku: 'چوونە ژوورەوە',           bal: 'ورود به پنل' },
+        { key: 'nav.download',   fa: 'دانلود رایگان', en: 'Free Download',     ar: 'تحميل مجاني',           ku: 'داگرتنی بێ‌بەرامبەر',    bal: 'دانلود رایگان' },
+        // === HERO ===
+        { key: 'hero.eyebrow',   fa: 'مگراز ۴٫۲',    en: 'Megraz 4.2',        ar: 'ميغراز 4.2',            ku: 'مگراز ۴٫۲',               bal: 'مگراز ۴٫۲' },
+        { key: 'hero.title',     fa: 'خیاطی‌ت رو با مگراز مدیریت کن.', en: 'Manage your tailor shop with Megraz.', ar: 'أدر ورشة خياطتك مع ميغراز.', ku: 'دوزینگەکەت بەڕێوە بە لەگەڵ مگراز.', bal: 'خیاطی‌ات رو با مگراز مدیریت کن.' },
+        { key: 'hero.subtitle',  fa: 'نرم‌افزار کامل خیاطی روی ویندوز، اندروید و وب iOS — اندازه‌گیری، سفارش‌گیری و حسابداری. به‌علاوه یک وب‌سایت اختصاصی با نام و برند خودتان که مشتری از همان‌جا سفارش آنلاین ثبت می‌کند.', en: 'Complete tailoring software for Windows, Android and iOS Web — measurements, orders and accounting. Plus a dedicated website with your brand where customers place online orders.', ar: 'برنامج خياطة متكامل لنظام ويندوز وأندرويد وويب iOS — قياسات وطلبات ومحاسبة. بالإضافة إلى موقع إلكتروني خاص بعلامتك التجارية.', ku: 'نەرمەوەخەی تەواوی دوزینگە بۆ ویندۆز، ئەندرۆید و iOS وێب — پێوانە، داواکاری و ژمێریاری. زیادە لەوەش ماڵپەڕێکی تایبەت بە براندی خۆت.', bal: 'نرم‌افزار کامل خیاطی روی ویندوز، اندروید و وب iOS — اندازه‌گیری، سفارش‌گیری و حسابداری.' },
+        { key: 'hero.cta_primary',    fa: 'دانلود رایگان',      en: 'Free Download',         ar: 'تحميل مجاني',           ku: 'داگرتنی بێ‌بەرامبەر', bal: 'دانلود رایگان' },
+        { key: 'hero.cta_windows',    fa: 'دانلود برای ویندوز', en: 'Download for Windows',  ar: 'تحميل لنظام ويندوز',    ku: 'داگرتن بۆ ویندۆز',    bal: 'دانلود برای ویندوز' },
+        { key: 'hero.cta_secondary',  fa: 'مشاهده ویدیو',       en: 'Watch Video',           ar: 'مشاهدة الفيديو',        ku: 'ڤیدیۆکە ببینە',       bal: 'مشاهده ویدیو' },
+        { key: 'hero.platform_windows', fa: 'ویندوز',  en: 'Windows',  ar: 'ويندوز',  ku: 'ویندۆز',   bal: 'ویندوز' },
+        { key: 'hero.platform_android', fa: 'اندروید', en: 'Android',  ar: 'أندرويد', ku: 'ئەندرۆید',  bal: 'اندروید' },
+        { key: 'hero.platform_ios',     fa: 'iOS وب',  en: 'iOS Web',  ar: 'iOS ويب', ku: 'iOS وێب',   bal: 'iOS وب' },
+        // === FEATURES ===
+        { key: 'features.section_title', fa: 'همه چیزی که یک کارگاه حرفه‌ای نیاز دارد.', en: 'Everything a professional tailor shop needs.', ar: 'كل ما تحتاجه ورشة الخياطة الاحترافية.', ku: 'هەموو ئەوەی دوزینگەیەکی پیشەیی پێویستیی پێیەتی.', bal: 'همه چیزی که یک کارگاه حرفه‌ای نیاز دارد.' },
+        { key: 'feature.f1.tag',    fa: 'اندازه‌گیری',    en: 'Measurement',    ar: 'القياسات',    ku: 'پێوانە',       bal: 'اندازه‌گیری' },
+        { key: 'feature.f1.title',  fa: 'دفتر اندازه‌های دیجیتال، با تاریخچه و عکس.', en: 'Digital measurement book with history and photos.', ar: 'دفتر القياسات الرقمي مع السجل والصور.', ku: 'دەفتەری پێوانەی دیجیتاڵ لەگەڵ مێژوو و وێنە.', bal: 'دفتر اندازه‌های دیجیتال، با تاریخچه و عکس.' },
+        { key: 'feature.f1.desc',   fa: 'به‌جای دفترهای کاغذی و گوشه‌ی میز، تمام اندازه‌ها در پروفایل هر مشتری ذخیره می‌شوند.', en: 'Instead of paper notebooks, all measurements are stored in each customer\'s profile. Track changes, attach photos, add family members.', ar: 'بدلاً من الدفاتر الورقية، تُحفظ جميع القياسات في ملف كل عميل مع السجل الكامل للتغييرات.', ku: 'لەجیاتی دەفتەری کاغەزی، هەموو پێوانەکان لە پرۆفایلی هەر کڕیارێکدا هەڵدەگیرێن.', bal: 'به‌جای دفترهای کاغذی، تمام اندازه‌ها در پروفایل هر مشتری ذخیره می‌شوند.' },
+        { key: 'feature.f1.b1',     fa: 'ثبت نامحدود مشتری و اندازه',   en: 'Unlimited customer and measurement records', ar: 'سجلات غير محدودة للعملاء والقياسات', ku: 'تۆمارکردنی نامحدودی کڕیار و پێوانە', bal: 'ثبت نامحدود مشتری و اندازه' },
+        { key: 'feature.f1.b2',     fa: 'تاریخچه‌ی کامل تغییرات',         en: 'Full change history',    ar: 'سجل كامل للتغييرات',     ku: 'مێژووی تەواوی گۆڕانکاریەکان',    bal: 'تاریخچه‌ی کامل تغییرات' },
+        { key: 'feature.f1.b3',     fa: 'پروفایل اعضای خانواده',           en: 'Family member profiles', ar: 'ملفات أفراد العائلة',    ku: 'پرۆفایلی ئەندامانی خێزان',      bal: 'پروفایل اعضای خانواده' },
+        { key: 'feature.f2.tag',    fa: 'فروشگاه پارچه',  en: 'Fabric Shop',    ar: 'محل الأقمشة', ku: 'دوکانی پارچە',  bal: 'فروشگاه پارچه' },
+        { key: 'feature.f2.title',  fa: 'فروش پارچه با کسر خودکار از موجودی.', en: 'Fabric sales with automatic stock deduction.', ar: 'بيع الأقمشة مع خصم تلقائي من المخزون.', ku: 'فرۆشتنی پارچە لەگەڵ کەمکردنەوەی خۆکاری لە موجودی.', bal: 'فروش پارچه با کسر خودکار از موجودی.' },
+        { key: 'feature.f2.desc',   fa: 'مدیریت کامل فروشگاه پارچه و اکسسوری: ثبت رنگ‌بندی، متراژ، قیمت‌های متفاوت برای مشتری و عمده.', en: 'Complete fabric and accessories shop management: colors, meterage, different retail and wholesale prices.', ar: 'إدارة متكاملة لمحل الأقمشة والإكسسوارات: الألوان والمتراج والأسعار المختلفة للتجزئة والجملة.', ku: 'بەڕێوەبردنی تەواوی دوکانی پارچە و زینەتەکان: ڕەنگ، مەتراژ، نرخی جیاوازی کڕیار و کۆ.', bal: 'مدیریت کامل فروشگاه پارچه: رنگ‌بندی، متراژ، قیمت‌های متفاوت.' },
+        { key: 'feature.f2.b1',     fa: 'کسر خودکار از انبار',        en: 'Automatic stock deduction',    ar: 'خصم تلقائي من المخزون',  ku: 'کەمکردنەوەی خۆکاری لە کۆگا', bal: 'کسر خودکار از انبار' },
+        { key: 'feature.f2.b2',     fa: 'قیمت‌گذاری مشتری و عمده',    en: 'Retail and wholesale pricing', ar: 'تسعير التجزئة والجملة',  ku: 'نرخی کڕیار و کۆ',          bal: 'قیمت‌گذاری مشتری و عمده' },
+        { key: 'feature.f2.b3',     fa: 'گزارش سود ناخالص هر کالا',   en: 'Gross profit per item',        ar: 'الربح الإجمالي لكل سلعة', ku: 'قازانجی خاوەن هەر کاڵایەک', bal: 'گزارش سود ناخالص هر کالا' },
+        { key: 'feature.f3.tag',    fa: 'حسابداری',    en: 'Accounting',   ar: 'المحاسبة',   ku: 'ژمێریاری',     bal: 'حسابداری' },
+        { key: 'feature.f3.title',  fa: 'گزارش مالی بدون نیاز به دانش حسابداری.', en: 'Financial reports without accounting knowledge.', ar: 'تقارير مالية دون الحاجة إلى خبرة محاسبية.', ku: 'ڕاپۆرتی داراییی بەبێ زانیاری ژمێریاری.', bal: 'گزارش مالی بدون نیاز به دانش حسابداری.' },
+        { key: 'feature.f3.desc',   fa: 'گزارش کامل از درآمد، بدهی مشتریان، دستمزد کارکنان، فاکتورها و حساب کلی کارگاه.', en: 'Complete reports on income, customer debts, employee salaries, invoices and overall workshop account.', ar: 'تقارير شاملة عن الدخل وديون العملاء ورواتب الموظفين والفواتير والحساب العام.', ku: 'ڕاپۆرتی تەواو لەسەر داهات، قەرزی کڕیار، مووچەی کارمەند، فاکتورەکان و ژمارەی گشتی کارگا.', bal: 'گزارش کامل از درآمد، بدهی، دستمزد کارکنان و حساب کلی کارگاه.' },
+        { key: 'feature.f3.b1',     fa: 'درآمد و بدهی مشتریان',       en: 'Income and customer debts',    ar: 'الدخل وديون العملاء',    ku: 'داهات و قەرزی کڕیاران',     bal: 'درآمد و بدهی مشتریان' },
+        { key: 'feature.f3.b2',     fa: 'محاسبه‌ی دستمزد کارکنان',    en: 'Employee salary calculation',  ar: 'حساب رواتب الموظفين',    ku: 'ژمارکردنی مووچەی کارمەندەکان', bal: 'محاسبه‌ی دستمزد کارکنان' },
+        { key: 'feature.f3.b3',     fa: 'صدور فاکتور حرفه‌ای',        en: 'Professional invoice issuing', ar: 'إصدار فواتير احترافية',  ku: 'دەرکردنی فاکتوری پیشەیی', bal: 'صدور فاکتور حرفه‌ای' },
+        { key: 'feature.f4.tag',    fa: 'رهگیری',     en: 'Tracking',    ar: 'التتبع',      ku: 'ڕوانکردن',     bal: 'رهگیری' },
+        { key: 'feature.f4.title',  fa: 'صفحه‌ی رهگیری اختصاصی هر کارگاه.', en: 'Dedicated tracking page for each tailor shop.', ar: 'صفحة تتبع مخصصة لكل ورشة خياطة.', ku: 'پەڕەی ڕوانکردنی تایبەت بۆ هەر دوزینگەیەک.', bal: 'صفحه‌ی رهگیری اختصاصی هر کارگاه.' },
+        { key: 'feature.f4.desc',   fa: 'مشتری با یک لینک می‌تواند مراحل سفارشش را رهگیری کند — بدون نصب اپ.', en: 'Customers can track their order stages with a link — no app installation needed.', ar: 'يمكن للعملاء متابعة مراحل طلبهم برابط — دون تثبيت أي تطبيق.', ku: 'کڕیار بە لینکێک دەتوانێت قۆناغەکانی داواکاریەکەی بگەڕێنێتەوە — بەبێ نصبکردنی ئەپ.', bal: 'مشتری با یک لینک می‌تواند مراحل سفارشش را رهگیری کند — بدون نصب اپ.' },
+        { key: 'feature.f4.b1',     fa: 'دامنه‌ی اختصاصی برای هر کارگاه', en: 'Dedicated domain per workshop',    ar: 'نطاق مخصص لكل ورشة', ku: 'دۆمەینی تایبەت بۆ هەر کارگا', bal: 'دامنه‌ی اختصاصی برای هر کارگاه' },
+        { key: 'feature.f4.b2',     fa: 'بدون نیاز به نصب اپ',            en: 'No app installation needed',       ar: 'لا حاجة لتثبيت أي تطبيق', ku: 'بەبێ پێویستی بە نصبکردنی ئەپ', bal: 'بدون نیاز به نصب اپ' },
+        { key: 'feature.f4.b3',     fa: 'پیامک خودکار با لینک رهگیری',    en: 'Auto SMS with tracking link',      ar: 'رسالة تلقائية مع رابط التتبع', ku: 'پەیامی خۆکاری لەگەڵ لینکی ڕوانکردن', bal: 'پیامک خودکار با لینک رهگیری' },
+        { key: 'feature.f5.tag',    fa: 'پیامک خودکار', en: 'Auto SMS',     ar: 'الرسائل التلقائية', ku: 'پەیامی خۆکار', bal: 'پیامک خودکار' },
+        { key: 'feature.f5.title',  fa: 'مشتری همیشه از وضعیت سفارش باخبر است.', en: 'Customers are always informed about order status.', ar: 'العملاء دائمًا على علم بحالة طلبهم.', ku: 'کڕیار هەمیشە لە دۆخی داواکاریەکەی باوەڕپێکراوە.', bal: 'مشتری همیشه از وضعیت سفارش باخبر است.' },
+        { key: 'feature.f5.desc',   fa: 'با هر تغییر وضعیت سفارش، پیامک حرفه‌ای به مشتری ارسال می‌شود. ثبت، کارگاه، آماده، تحویل — هرکدام پیامک قابل‌سفارشی‌سازی دارند.', en: 'With every order status change, a professional SMS is sent. Registration, workshop, ready, delivery — each stage has a customizable SMS.', ar: 'مع كل تغيير في حالة الطلب، تُرسل رسالة نصية احترافية. كل مرحلة لها رسالة قابلة للتخصيص.', ku: 'لەگەڵ هەر گۆڕانکارییەکی دۆخی داواکاری، پەیامێکی پیشەیی بۆ کڕیار دەنێردرێت.', bal: 'با هر تغییر وضعیت سفارش، پیامک حرفه‌ای به مشتری ارسال می‌شود.' },
+        { key: 'feature.f5.b1',     fa: 'متن پیامک قابل سفارشی‌سازی',    en: 'Customizable SMS text',     ar: 'نص الرسالة قابل للتخصيص', ku: 'دەقی پەیامی ئەندازەی خۆی', bal: 'متن پیامک قابل سفارشی‌سازی' },
+        { key: 'feature.f5.b2',     fa: 'ارسال در هر مرحله‌ی سفارش',     en: 'Sent at every order stage', ar: 'إرسال في كل مرحلة من الطلب', ku: 'ناردن لە هەر قۆناغێکی داواکاری', bal: 'ارسال در هر مرحله‌ی سفارش' },
+        { key: 'feature.f5.b3',     fa: 'گزارش تحویل پیامک',              en: 'SMS delivery report',       ar: 'تقرير تسليم الرسائل',    ku: 'ڕاپۆرتی گەیاندنی پەیام',   bal: 'گزارش تحویل پیامک' },
+        { key: 'feature.f6.tag',    fa: 'ابری و چندزبانه',  en: 'Cloud & Multilingual', ar: 'السحابة ومتعدد اللغات', ku: 'ئەبری و چەندزمانی', bal: 'ابری و چندزبانه' },
+        { key: 'feature.f6.title',  fa: 'همه‌جا، هر زبان، روی هر دستگاه.', en: 'Everywhere, every language, on every device.', ar: 'في كل مكان، بكل لغة، على كل جهاز.', ku: 'هەرکوێ، هەر زمانێک، لەسەر هەر ئامێرێک.', bal: 'همه‌جا، هر زبان، روی هر دستگاه.' },
+        { key: 'feature.f6.desc',   fa: 'داده‌های شما در سرورهای ابری امن ذخیره می‌شوند. در فارسی، انگلیسی، عربی، کوردی و بلوچی قابل استفاده است — مناسب برای کارگاه‌های چندفرهنگه.', en: 'Your data is stored on secure cloud servers. Available in Persian, English, Arabic, Kurdish and Balochi — perfect for multicultural workshops.', ar: 'تُخزَّن بياناتك على خوادم سحابية آمنة. متاح بالفارسية والإنجليزية والعربية والكردية والبلوشية.', ku: 'زانیاریەکانت لە سێرڤەرەکانی ئەبری ئەمنی هەڵدەگیرێن. بە کوردی، فارسی، ئینگلیزی، عەرەبی و بەلووچی.', bal: 'داده‌های شما در سرورهای ابری ذخیره می‌شوند. در فارسی، انگلیسی، عربی، کوردی و بلوچی.' },
+        { key: 'feature.f6.b1',     fa: '۵ زبان: فارسی، انگلیسی، عربی، کوردی، بلوچی', en: '5 languages: Persian, English, Arabic, Kurdish, Balochi', ar: '٥ لغات: الفارسية والإنجليزية والعربية والكردية والبلوشية', ku: '۵ زمان: کوردی، فارسی، ئینگلیزی، عەرەبی، بەلووچی', bal: '۵ زبان: فارسی، انگلیسی، عربی، کوردی، بلوچی' },
+        { key: 'feature.f6.b2',     fa: 'بک‌آپ خودکار روزانه',  en: 'Daily automatic backup',  ar: 'نسخ احتياطي تلقائي يومي',  ku: 'باکئەپی خۆکاری ڕۆژانە',  bal: 'بک‌آپ خودکار روزانه' },
+        { key: 'feature.f6.b3',     fa: 'دسترسی از هر دستگاه',  en: 'Access from any device',   ar: 'الوصول من أي جهاز',         ku: 'دەستگەیشتن لە هەر ئامێرێک', bal: 'دسترسی از هر دستگاه' },
+        // === PRICING ===
+        { key: 'pricing.title',      fa: 'قیمت‌گذاری شفاف، بدون هزینه‌ی پنهان.', en: 'Transparent pricing, no hidden costs.', ar: 'تسعير شفاف، بدون تكاليف خفية.', ku: 'نرخگذاری ڕوون، بەبێ تێچوی نهێنی.', bal: 'قیمت‌گذاری شفاف، بدون هزینه‌ی پنهان.' },
+        { key: 'pricing.subtitle',   fa: 'یک ماه رایگان امتحان کن — بدون نیاز به کارت اعتباری.', en: 'Try free for one month — no credit card needed.', ar: 'جرّبه مجاناً لمدة شهر — دون الحاجة إلى بطاقة ائتمان.', ku: 'یەک مانگ بە خۆڕایی تاقی بکەرەوە — بەبێ کارتی کرێدیت.', bal: 'یک ماه رایگان امتحان کن — بدون نیاز به کارت اعتباری.' },
+        { key: 'pricing.starter',    fa: 'پلن پایه',    en: 'Starter',      ar: 'الخطة الأساسية',   ku: 'پلانی بنچینەیی', bal: 'پلن پایه' },
+        { key: 'pricing.pro',        fa: 'پلن حرفه‌ای', en: 'Professional', ar: 'الخطة الاحترافية', ku: 'پلانی پیشەیی',   bal: 'پلن حرفه‌ای' },
+        { key: 'pricing.enterprise', fa: 'پلن سازمانی', en: 'Enterprise',   ar: 'خطة المؤسسات',    ku: 'پلانی ڕێکخراو',  bal: 'پلن سازمانی' },
+        { key: 'pricing.per_month',  fa: 'در ماه',       en: 'per month',    ar: 'في الشهر',         ku: 'لە مانگێک',      bal: 'در ماه' },
+        { key: 'pricing.free_trial', fa: 'شروع رایگان',  en: 'Start Free',   ar: 'ابدأ مجاناً',      ku: 'بە خۆڕایی بەریبکەوە', bal: 'شروع رایگان' },
+        { key: 'pricing.contact_us', fa: 'تماس با ما',   en: 'Contact Us',   ar: 'تواصل معنا',       ku: 'پەیوەندی بکە',   bal: 'تماس با ما' },
+        // === DOWNLOAD ===
+        { key: 'download.title',     fa: 'دانلود رایگان',        en: 'Free Download',           ar: 'تحميل مجاني',            ku: 'داگرتنی بێ‌بەرامبەر',    bal: 'دانلود رایگان' },
+        { key: 'download.subtitle',  fa: 'نصب آسان، شروع فوری.', en: 'Easy setup, quick start.', ar: 'تثبيت سهل، بداية سريعة.', ku: 'نصبکردنی ئاسان، دەستپێکردنی خێرا.', bal: 'نصب آسان، شروع فوری.' },
+        // === FAQ ===
+        { key: 'faq.title',          fa: 'سوالات متداول', en: 'Frequently Asked Questions', ar: 'الأسئلة الشائعة', ku: 'پرسیارە باوەکان', bal: 'سوالات متداول' },
+        // === FOOTER ===
+        { key: 'footer.tagline',     fa: 'نرم‌افزار جامع مدیریت کارگاه‌های خیاطی.', en: 'Comprehensive management software for tailor shops.', ar: 'برنامج إدارة متكامل لورشات الخياطة.', ku: 'نەرمەوەخەی گشتی بەڕێوەبردنی دوزینگەکان.', bal: 'نرم‌افزار جامع مدیریت کارگاه‌های خیاطی.' },
+        { key: 'footer.rights',      fa: 'تمام حقوق محفوظ است.', en: 'All rights reserved.', ar: 'جميع الحقوق محفوظة.', ku: 'هەموو مافەکان پارێزراون.', bal: 'تمام حقوق محفوظ است.' },
+        { key: 'footer.product',     fa: 'محصول',        en: 'Product',   ar: 'المنتج',      ku: 'بەرهەم',   bal: 'محصول' },
+        { key: 'footer.company',     fa: 'شرکت',         en: 'Company',   ar: 'الشركة',      ku: 'کۆمپانیا', bal: 'شرکت' },
+        { key: 'footer.customers',   fa: 'برای مشتریان', en: 'For Customers', ar: 'للعملاء',  ku: 'بۆ کڕیاران', bal: 'برای مشتریان' },
+        // === COMMON ===
+        { key: 'common.learn_more',  fa: 'بیشتر بدانید',  en: 'Learn More',   ar: 'اعرف المزيد',   ku: 'زیاتر بزانە',          bal: 'بیشتر بدانید' },
+        { key: 'common.read_more',   fa: 'ادامه مطلب',    en: 'Read More',    ar: 'اقرأ المزيد',   ku: 'زیاتر بخوێنەرەوە',     bal: 'ادامه مطلب' },
+        { key: 'common.try_free',    fa: 'امتحان رایگان', en: 'Try for Free', ar: 'جرّب مجاناً',    ku: 'بە خۆڕایی تاقی بکەرەوە', bal: 'امتحان رایگان' },
+        { key: 'common.latest',      fa: 'جدیدترین',      en: 'Latest',       ar: 'الأحدث',         ku: 'نوێترین',               bal: 'جدیدترین' },
+        { key: 'common.blog',        fa: 'مقالات',        en: 'Articles',     ar: 'المقالات',       ku: 'بابەتەکان',             bal: 'مقالات' },
+        { key: 'common.min_read',    fa: 'دقیقه مطالعه',  en: 'min read',     ar: 'دقائق للقراءة', ku: 'خولەک خوێندن',           bal: 'دقیقه مطالعه' },
+      ];
+      const LANGS_ORDER = ['fa', 'en', 'ar', 'ku', 'bal'];
+      for (const row of TRANS) {
+        for (const lang of LANGS_ORDER) {
+          if (row[lang]) {
+            await pool.query(
+              'INSERT INTO translations (key, lang_code, value) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
+              [row.key, lang, row[lang]]
+            );
+          }
+        }
+      }
+    }
+
+    // 16. Seed language_seo
+    const lseoCheck = await pool.query('SELECT COUNT(*) FROM language_seo');
+    if (parseInt(lseoCheck.rows[0].count, 10) === 0) {
+      console.log("Seeding language_seo...");
+      const seoData = [
+        { lang_code: 'fa', seo_title: 'مگراز — نرم‌افزار مدیریت خیاطی', seo_description: 'مگراز همه‌چیز کارگاه خیاطی شما را در یک‌جا جمع می‌کند: مشتری‌ها، سفارش‌ها، حسابداری و وب‌سایت اختصاصی.', seo_keywords: 'خیاطی, مدیریت خیاطی, دفتر اندازه, پارچه', canonical_url: 'https://megraz.com/' },
+        { lang_code: 'en', seo_title: 'Megraz — Tailor Shop Management Software', seo_description: 'Megraz brings everything your tailor shop needs in one place: customers, orders, accounting and a dedicated website.', seo_keywords: 'tailor software, sewing management, measurement book, fabric shop', canonical_url: 'https://megraz.com/en/' },
+        { lang_code: 'ar', seo_title: 'ميغراز — برنامج إدارة ورشة الخياطة', seo_description: 'ميغراز يجمع كل ما تحتاجه ورشة خياطتك في مكان واحد: العملاء والطلبات والمحاسبة وموقعك الإلكتروني الخاص.', seo_keywords: 'برنامج خياطة, إدارة خياطة, دفتر القياسات, محل الأقمشة', canonical_url: 'https://megraz.com/ar/' },
+        { lang_code: 'ku', seo_title: 'مگراز — نەرمەوەخەی بەڕێوەبردنی دوزینگە', seo_description: 'مگراز هەموو ئەوەی کە دوزینگەکەت پێویستیی پێیەتی لە شوێنێکدا کۆدەکاتەوە: کڕیار، داواکاری، ژمێریاری و ماڵپەڕی تایبەتی خۆت.', seo_keywords: 'نەرمەوەخەی دوزینگە, بەڕێوەبردنی دوزینگە, دەفتەری پێوانە', canonical_url: 'https://megraz.com/ku/' },
+        { lang_code: 'bal', seo_title: 'مگراز — نرم‌افزار مدیریت خیاطی بلوچی', seo_description: 'مگراز همه‌چیز کارگاه خیاطی شما را در یک‌جا جمع می‌کند: مشتری‌ها، سفارش‌ها و حسابداری.', seo_keywords: 'خیاطی, مدیریت خیاطی, دفتر اندازه', canonical_url: 'https://megraz.com/bal/' },
+      ];
+      for (const s of seoData) {
+        await pool.query(
+          'INSERT INTO language_seo (lang_code, seo_title, seo_description, seo_keywords, canonical_url) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING',
+          [s.lang_code, s.seo_title, s.seo_description, s.seo_keywords, s.canonical_url]
+        );
       }
     }
 
