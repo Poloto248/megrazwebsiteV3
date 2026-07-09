@@ -79,17 +79,17 @@ const VarB = () => {
   };
   const dbFeatures = seed.features || [];
   const defaultFeatures = [
-    { i: 'ruler', tag: 'اندازه‌گیری', t: 'دفتر اندازه‌های دیجیتال، با تاریخچه و عکس.', d: 'به‌جای دفترهای کاغذی و گوشه‌ی میز، تمام اندازه‌ها در پروفایل هر مشتری ذخیره می‌شوند. می‌توانید تاریخچه‌ی تغییرات را ببینید، عکس بپیوندید و حتی اعضای خانواده را به یک پروفایل اضافه کنید.', color: '#FFE8DC', bullets: ['ثبت نامحدود مشتری و اندازه', 'تاریخچه‌ی کامل تغییرات', 'پروفایل اعضای خانواده'] },
-    { i: 'shop', tag: 'فروشگاه پارچه', t: 'فروش پارچه با کسر خودکار از موجودی.', d: 'مدیریت کامل فروشگاه پارچه و اکسسوری: ثبت رنگ‌بندی، متراژ، قیمت‌های متفاوت برای مشتری و عمده. کسر خودکار از انبار، گزارش فروش روزانه و سود ناخالص هر کالا.', color: '#DCE9FF', bullets: ['کسر خودکار از انبار', 'قیمت‌گذاری مشتری و عمده', 'گزارش سود ناخالص هر کالا'] },
-    { i: 'wallet', tag: 'حسابداری', t: 'گزارش مالی بدون نیاز به دانش حسابداری.', d: 'گزارش کامل از درآمد، بدهی مشتریان، دستمزد کارکنان، فاکتورها و حساب کلی کارگاه. تنها چیزی که نیاز دارید، یک نگاه روزانه است.', color: '#FFF1C2', bullets: ['درآمد و بدهی مشتریان', 'محاسبه‌ی دستمزد کارکنان', 'صدور فاکتور حرفه‌ای'] },
-    { i: 'track', tag: 'رهگیری', t: 'صفحه‌ی رهگیری اختصاصی هر کارگاه.', d: 'به هر کارگاه یک لندینگ پیج اختصاصی می‌دهیم. مشتری با یک لینک می‌تواند مراحل سفارشش را رهگیری کند — بدون نصب اپ. شما هم مشتری بیشتری جذب می‌کنید.', color: '#DDF3E0', bullets: ['دامنه‌ی اختصاصی برای هر کارگاه', 'بدون نیاز به نصب اپ', 'پیامک خودکار با لینک رهگیری'] },
-    { i: 'sms', tag: 'پیامک خودکار', t: 'مشتری همیشه از وضعیت سفارش باخبر است.', d: 'با هر تغییر وضعیت سفارش، پیامک حرفه‌ای به مشتری ارسال می‌شود. ثبت، کارگاه، آماده، تحویل — هرکدام پیامک قابل‌سفارشی‌سازی دارند.', color: '#F0E1FF', bullets: ['متن پیامک قابل سفارشی‌سازی', 'ارسال در هر مرحله‌ی سفارش', 'گزارش تحویل پیامک'] },
-    { i: 'cloud', tag: 'ابری و چندزبانه', t: 'همه‌جا، هر زبان، روی هر دستگاه.', d: 'داده‌های شما در سرورهای ابری امن ذخیره می‌شوند. در فارسی، انگلیسی، عربی، کوردی و بلوچی قابل استفاده است — مناسب برای کارگاه‌های چندفرهنگه.', color: '#FFE0E8', bullets: ['۵ زبان: فارسی، انگلیسی، عربی، کوردی، بلوچی', 'بک‌آپ خودکار روزانه', 'دسترسی از هر دستگاه'] },
+    { i: 'ruler', tag: window.t('home.feat.ruler.tag'), t: window.t('home.feat.ruler.t'), d: window.t('home.feat.ruler.d'), color: '#FFE8DC', bullets: [window.t('home.feat.ruler.b1'), window.t('home.feat.ruler.b2'), window.t('home.feat.ruler.b3')] },
+    { i: 'shop',  tag: window.t('home.feat.shop.tag'),  t: window.t('home.feat.shop.t'),  d: window.t('home.feat.shop.d'),  color: '#DCE9FF', bullets: [window.t('home.feat.shop.b1'),  window.t('home.feat.shop.b2'),  window.t('home.feat.shop.b3')]  },
+    { i: 'wallet',tag: window.t('home.feat.wallet.tag'),t: window.t('home.feat.wallet.t'),d: window.t('home.feat.wallet.d'),color: '#FFF1C2', bullets: [window.t('home.feat.wallet.b1'),window.t('home.feat.wallet.b2'),window.t('home.feat.wallet.b3')] },
+    { i: 'track', tag: window.t('home.feat.track.tag'), t: window.t('home.feat.track.t'), d: window.t('home.feat.track.d'), color: '#DDF3E0', bullets: [window.t('home.feat.track.b1'), window.t('home.feat.track.b2'), window.t('home.feat.track.b3')] },
+    { i: 'sms',   tag: window.t('home.feat.sms.tag'),   t: window.t('home.feat.sms.t'),   d: window.t('home.feat.sms.d'),   color: '#F0E1FF', bullets: [window.t('home.feat.sms.b1'),   window.t('home.feat.sms.b2'),   window.t('home.feat.sms.b3')]   },
+    { i: 'cloud', tag: window.t('home.feat.cloud.tag'), t: window.t('home.feat.cloud.t'), d: window.t('home.feat.cloud.d'), color: '#FFE0E8', bullets: [window.t('home.feat.cloud.b1'), window.t('home.feat.cloud.b2'), window.t('home.feat.cloud.b3')] },
   ];
   const activeFeatures = dbFeatures.length > 0
     ? dbFeatures.filter(f => f.on).map(f => ({
         i: f.icon,
-        tag: f.tag || (f.icon === 'ruler' ? 'اندازه‌گیری' : f.icon === 'shop' ? 'فروشگاه پارچه' : f.icon === 'wallet' ? 'حسابداری' : f.icon === 'track' ? 'رهگیری' : f.icon === 'sms' ? 'پیامک خودکار' : 'ابری و چندزبانه'),
+        tag: f.tag || (f.icon === 'ruler' ? window.t('home.feat.ruler.tag') : f.icon === 'shop' ? window.t('home.feat.shop.tag') : f.icon === 'wallet' ? window.t('home.feat.wallet.tag') : f.icon === 'track' ? window.t('home.feat.track.tag') : f.icon === 'sms' ? window.t('home.feat.sms.tag') : window.t('home.feat.cloud.tag')),
         t: f.t,
         d: f.d,
         color: f.color || '#F0F2F5',
@@ -158,11 +158,11 @@ const VarB = () => {
             <div>
               {/* platform badge — multi-platform incl. iOS web */}
               <div className="mg-platform-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: 11, padding: '8px 16px', borderRadius: 999, background: '#fff', border: `1px solid ${BRAND.line}`, boxShadow: '0 4px 14px -4px rgba(11,16,32,.08)', fontSize: 12.5, fontWeight: 600, color: BRAND.ink2, marginBottom: 26 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="windows" size={14} /> ویندوز</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="windows" size={14} /> {window.t('home.hero.badge.windows')}</span>
                 <span style={{ width: 1, height: 13, background: BRAND.line }} />
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="android" size={14} /> اندروید</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="android" size={14} /> {window.t('home.hero.badge.android')}</span>
                 <span style={{ width: 1, height: 13, background: BRAND.line }} />
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="apple" size={14} /> iOS وب</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><PlatformLogo name="apple" size={14} /> {window.t('home.hero.badge.ios')}</span>
               </div>
 
               <h1 style={{
@@ -191,7 +191,7 @@ const VarB = () => {
                   border: `1.5px solid ${BRAND.line}`,
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                 }}>
-                  <PlatformLogo name="android" size={17} /> اندروید
+                  <PlatformLogo name="android" size={17} /> {window.t('home.hero.android.btn')}
                 </a>
                 <a href="#download" className="mg-btn-secondary" style={{
                   background: '#fff', color: BRAND.ink, fontSize: 14.5, fontWeight: 700,
@@ -199,7 +199,7 @@ const VarB = () => {
                   border: `1.5px solid ${BRAND.line}`,
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                 }}>
-                  <PlatformLogo name="apple" size={17} /> وب iOS
+                  <PlatformLogo name="apple" size={17} /> {window.t('home.hero.ios.btn')}
                 </a>
               </div>
 
@@ -217,7 +217,7 @@ const VarB = () => {
                     ))}
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: BRAND.ink, marginInlineStart: 4 }}>{fa('۴٫۸')}</span>
                   </div>
-                  <div style={{ fontSize: 12, color: BRAND.muted, marginTop: 2 }}>{fa('۲٬۴۰۰')}+ خیاطی فعال در ۵ کشور</div>
+                  <div style={{ fontSize: 12, color: BRAND.muted, marginTop: 2 }}>{fa('۲٬۴۰۰')}{window.t('home.hero.stats')}</div>
                 </div>
               </div>
             </div>
@@ -249,7 +249,7 @@ const VarB = () => {
                   whiteSpace: 'nowrap', zIndex: 4,
                 }}>
                   <span style={{ width: 28, height: 28, borderRadius: 8, background: BRAND.blueSoft, color: BRAND.blue, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="tag" size={15} /></span>
-                  وب‌سایت با برند شما
+                  {window.t('home.hero.website.badge')}
                 </div>
               </div>
 
@@ -278,8 +278,8 @@ const VarB = () => {
                     <Icon name="check" size={17} />
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 11.5, fontWeight: 700 }}>سفارش آنلاین جدید</div>
-                    <div style={{ fontSize: 10, color: BRAND.muted }}>از وب‌سایت · {fa(2450)} هزار ت</div>
+                    <div style={{ fontSize: 11.5, fontWeight: 700 }}>{window.t('home.hero.toast.title')}</div>
+                    <div style={{ fontSize: 10, color: BRAND.muted }}>{window.t('home.hero.toast.sub')} · {fa(2450)} هزار ت</div>
                   </div>
                 </div>
               </div>
@@ -295,10 +295,10 @@ const VarB = () => {
             boxShadow: '0 10px 30px -16px rgba(11,16,32,.1)',
           }}>
             {(seed.key_points || [
-              { icon: 'tag',   t: 'وب‌سایت اختصاصی',    d: 'با نام و برند خودتان' },
-              { icon: 'arrow', t: 'ثبت سفارش آنلاین',   d: 'هم‌اکنون فعال' },
-              { icon: 'track', t: 'رهگیری زنده سفارش',  d: 'برای مشتریان شما' },
-              { icon: 'ruler', t: 'اندازه‌گیری گرافیکی', d: 'نقشه‌ی بدن دقیق' },
+              { icon: 'tag',   t: window.t('home.kp.website'),  d: window.t('home.kp.website.sub')  },
+              { icon: 'arrow', t: window.t('home.kp.order'),    d: window.t('home.kp.order.sub')    },
+              { icon: 'track', t: window.t('home.kp.tracking'), d: window.t('home.kp.tracking.sub') },
+              { icon: 'ruler', t: window.t('home.kp.measure'),  d: window.t('home.kp.measure.sub')  },
             ]).map((it) => { const i = it.icon || it.i; return (
               <div key={it.t} className="mg-keypoint" style={{ display: 'flex', alignItems: 'center', gap: 13, textAlign: 'right' }}>
                 <div className="mg-keypoint-icon" style={{
@@ -326,10 +326,10 @@ const VarB = () => {
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 32px' }}>
           <div style={{ marginBottom: 80, maxWidth: 720 }}>
             <div style={{ display: 'inline-block', padding: '6px 14px', background: BRAND.blueSoft, color: BRAND.blue, fontSize: 12.5, fontWeight: 700, borderRadius: 999, marginBottom: 20 }}>
-              امکانات کلیدی
+              {window.t('home.features.eyebrow')}
             </div>
             <h2 style={{ fontSize: 60, fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 1.05, margin: 0 }}>
-              {window.SEED?.brand?.name || 'مگراز'} ابزار اصلی که<br />کار شما را عوض می‌کنند.
+              {window.SEED?.brand?.name || 'مگراز'} {window.t('home.features.heading')}
             </h2>
           </div>
 
@@ -410,7 +410,7 @@ const VarB = () => {
                               </div>
                             </div>
                             <div style={{ background: BRAND.blueSoft, borderRadius: 12, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: BRAND.blue, fontSize: 12.5, fontWeight: 800 }}>
-                              <Icon name={f.i} size={15} /> شروع کار با {f.tag || 'این بخش'}
+                              <Icon name={f.i} size={15} /> {window.t('home.feature.cta.prefix')} {f.tag || window.t('home.features.eyebrow')}
                             </div>
                           </div>
                         </PhoneFrame>
@@ -430,29 +430,29 @@ const VarB = () => {
       <section style={{ padding: '120px 0', background: '#fff' }}>
         <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px' }}>
           <div className="sr" style={{ textAlign: 'center', marginBottom: 56 }}>
-            <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>{seed.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.'}</h2>
+            <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>{seed.tools_section?.title || window.t('home.tools.heading')}</h2>
             <p style={{ fontSize: 16, color: BRAND.muted, marginTop: 12 }}>
-              {seed.tools_section?.subtitle || 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.'}
+              {seed.tools_section?.subtitle || window.t('home.tools.subtitle')}
             </p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 1, background: BRAND.line, borderRadius: 18, overflow: 'hidden', border: `1px solid ${BRAND.line}` }}>
             {(seed.tools && seed.tools.length > 0 ? seed.tools.filter(t => t.on) : [
-              { icon: 'ruler', title: 'دفتر ثبت اندازه‌ها' },
-              { icon: 'shop', title: 'مدیریت فروش و موجودی' },
-              { icon: 'users', title: 'ردیابی کارکرد کارکنان' },
-              { icon: 'archive', title: 'بایگانی هوشمند سفارش' },
-              { icon: 'tag', title: 'تگ‌گذاری حرفه‌ای سفارش' },
-              { icon: 'barcode', title: 'پردازش گروهی با بارکد' },
-              { icon: 'history', title: 'تاریخچه اندازه‌گیری' },
-              { icon: 'track', title: 'رهگیری مراحل سفارش' },
-              { icon: 'sms', title: 'ارسال پیامک خودکار' },
-              { icon: 'report', title: 'گزارش حسابداری مالی' },
-              { icon: 'calendar', title: 'مدیریت تاریخ تحویل' },
-              { icon: 'users', title: 'پروفایل اعضای خانواده' },
-              { icon: 'camera', title: 'ثبت عکس و یادداشت' },
-              { icon: 'invoice', title: 'گزارش‌گیری فروش کامل' },
-              { icon: 'handshake', title: 'تسویه حساب و تحویل' },
-              { icon: 'design', title: 'تعریف مدل سفارش' },
+              { icon: 'ruler',    title: window.t('home.tool.measures')     },
+              { icon: 'shop',     title: window.t('home.tool.sales')        },
+              { icon: 'users',    title: window.t('home.tool.staff')        },
+              { icon: 'archive',  title: window.t('home.tool.archive')      },
+              { icon: 'tag',      title: window.t('home.tool.tag')          },
+              { icon: 'barcode',  title: window.t('home.tool.barcode')      },
+              { icon: 'history',  title: window.t('home.tool.history')      },
+              { icon: 'track',    title: window.t('home.tool.tracking')     },
+              { icon: 'sms',      title: window.t('home.tool.sms')          },
+              { icon: 'report',   title: window.t('home.tool.reports')      },
+              { icon: 'calendar', title: window.t('home.tool.calendar')     },
+              { icon: 'users',    title: window.t('home.tool.family')       },
+              { icon: 'camera',   title: window.t('home.tool.photos')       },
+              { icon: 'invoice',  title: window.t('home.tool.sales.report') },
+              { icon: 'handshake',title: window.t('home.tool.settlement')   },
+              { icon: 'design',   title: window.t('home.tool.model')        },
             ]).map((f, i) => (
               <div key={i} className="mg-tool-card" style={{ background: '#fff', padding: 24, minHeight: 130 }}>
                 <div className="mg-tool-icon" style={{ width: 36, height: 36, borderRadius: 9, background: BRAND.blueSoft, color: BRAND.blue, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
@@ -472,17 +472,17 @@ const VarB = () => {
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 56 }}>
             <div className="sr" style={{ maxWidth: 560 }}>
               <div style={{ display: 'inline-block', padding: '6px 14px', background: BRAND.blueSoft, color: BRAND.blue, fontSize: 12.5, fontWeight: 700, borderRadius: 999, marginBottom: 20 }}>
-                مشتریان ما
+                {window.t('home.customers.eyebrow')}
               </div>
               <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0, lineHeight: 1.1 }}>
-                هر کارگاه، یک سایت اختصاصی.
+                {window.t('home.customers.heading')}
               </h2>
               <p style={{ fontSize: 16, color: BRAND.muted, marginTop: 12, lineHeight: 1.7 }}>
-                به هر مجموعه‌ی خیاطی یک لندینگ پیج اختصاصی و صفحه‌ی رهگیری سفارش می‌دهیم. این یعنی برند شما، دامنه‌ی شما، و تجربه‌ی شما.
+                {window.t('home.customers.desc')}
               </p>
             </div>
             <a href="https://admin.megraz.com/register" target="_blank" rel="noopener noreferrer" className="mg-btn-dark" style={{ background: BRAND.ink, color: '#fff', padding: '14px 22px', borderRadius: 999, fontSize: 14, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              درخواست وبسایت اختصاصی <Icon name="arrow" size={16} />
+              {window.t('home.customers.cta')} <Icon name="arrow" size={16} />
             </a>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
@@ -530,16 +530,16 @@ const VarB = () => {
       <section style={{ padding: '100px 0', background: '#FAFBFD' }}>
         <div style={{ maxWidth: 920, margin: '0 auto', padding: '0 32px' }}>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>سوالات متداول</h2>
-            <p style={{ fontSize: 16, color: BRAND.muted, marginTop: 12 }}>پاسخ به پرتکرارترین سوال‌های شما.</p>
+            <h2 style={{ fontSize: 50, fontWeight: 800, letterSpacing: '-0.03em', margin: 0 }}>{window.t('home.faq.heading')}</h2>
+            <p style={{ fontSize: 16, color: BRAND.muted, marginTop: 12 }}>{window.t('home.faq.subtitle')}</p>
           </div>
           {((window.SEED && window.SEED.faqs && window.SEED.faqs.length > 0) ? window.SEED.faqs.map(f => [f.q, f.a]) : [
-            ['آیا برای استفاده از مگراز نیاز به نصب نرم‌افزار خاصی هست؟', 'خیر. مگراز روی اندروید، ویندوز و نسخه‌ی وب iOS اجرا می‌شود. اطلاعات شما در فضای ابری ذخیره می‌شود و از هر دستگاهی قابل دسترسی است.'],
-            ['آیا اطلاعات کارگاه من امن است؟', 'بله. تمام داده‌ها روی سرورهای ابری امن با رمزنگاری انتها به انتها ذخیره می‌شوند. بک‌آپ خودکار روزانه گرفته می‌شود.'],
-            ['آیا می‌توانم از مگراز با چند کارمند به‌طور همزمان استفاده کنم؟', 'بله. می‌توانید برای هر کارمند یک حساب با سطح دسترسی مشخص ایجاد کنید. عملکرد هر نفر در گزارش‌ها قابل پیگیری است.'],
-            ['آیا پشتیبانی از لباس‌های محلی مانند بلوچی و کوردی وجود دارد؟', 'بله. مگراز برای فرهنگ‌های مختلف ایران طراحی شده و قالب‌های اندازه‌گیری ویژه‌ی لباس‌های بلوچی، کوردی، عربی، ترکمن و سفارشی دارد.'],
-            ['آیا می‌توانم پنل رهگیری مشتری اختصاصی داشته باشم؟', 'بله. به هر کارگاه یک زیردامنه و صفحه‌ی لندینگ اختصاصی می‌دهیم. مشتری شما با لینک پیامک‌شده می‌تواند مراحل سفارشش را پیگیری کند.'],
-            ['روی آیفون چطور از مگراز استفاده کنم؟', 'نسخه‌ی وب iOS هم‌اکنون فعال است. کافی است وب‌اپ مگراز را در مرورگر Safari باز کنید و آن را به صفحه‌ی اصلی اضافه کنید تا مثل یک اپ نصب‌شده کار کند.'],
+            [window.t('home.faq.q1'), window.t('home.faq.a1')],
+            [window.t('home.faq.q2'), window.t('home.faq.a2')],
+            [window.t('home.faq.q3'), window.t('home.faq.a3')],
+            [window.t('home.faq.q4'), window.t('home.faq.a4')],
+            [window.t('home.faq.q5'), window.t('home.faq.a5')],
+            [window.t('home.faq.q6'), window.t('home.faq.a6')],
           ]).map(([q, a], i) => (
             <div key={i} onClick={() => setOpenFaq(openFaq === i ? -1 : i)} style={{ background: '#fff', borderRadius: 14, border: `1px solid ${BRAND.line}`, marginBottom: 10, cursor: 'pointer', overflow: 'hidden' }}>
               <div className="mg-faq-row" style={{ padding: '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
@@ -567,8 +567,8 @@ const VarB = () => {
             </svg>
             <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 50, alignItems: 'center' }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 700, opacity: .8, letterSpacing: '0.05em', marginBottom: 14 }}>دانلود مگراز</div>
-                <h2 style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.03em', margin: 0, lineHeight: 1.05, color: '#fff' }}>روی هر دستگاهی،<br />با یک کلیک.</h2>
+                <div style={{ fontSize: 12, fontWeight: 700, opacity: .8, letterSpacing: '0.05em', marginBottom: 14 }}>{window.t('home.download.eyebrow')}</div>
+                <h2 style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.03em', margin: 0, lineHeight: 1.05, color: '#fff' }}>{window.t('home.download.heading')}</h2>
                 <p style={{ fontSize: 16, opacity: .85, marginTop: 16, lineHeight: 1.7 }}>{window.SEED?.download_settings?.top_message || "اندروید، ویندوز، نسخه‌ی وب iOS و رابط پرینتر — همه آماده‌ی استفاده."}</p>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 14 }}>
@@ -594,13 +594,13 @@ const VarB = () => {
                       <PlatformLogo name={d.logo} size={26} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 11, opacity: .65, fontWeight: 600, whiteSpace: 'nowrap' }}>{d.soon ? 'بزودی در دسترس' : (isAndroid ? 'مستقیم یا کافه‌بازار' : isPrinter ? 'راهنمای نصب' : 'دانلود برای')}</div>
+                      <div style={{ fontSize: 11, opacity: .65, fontWeight: 600, whiteSpace: 'nowrap' }}>{d.soon ? window.t('home.download.soon') : (isAndroid ? window.t('home.download.android.sub') : isPrinter ? window.t('home.download.printer.sub') : window.t('home.download.for'))}</div>
                       <div style={{ fontSize: 16, fontWeight: 800, marginTop: 2, letterSpacing: '-0.01em' }}>{d.label.replace('دانلود برای ', '').replace(' · بزودی', '')}</div>
                       <div style={{ fontSize: 11, opacity: .6, marginTop: 2, direction: 'ltr', textAlign: 'right' }}>{d.sub}</div>
                     </div>
                     {isAndroid && (
                       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 800, color: BRAND.blue, whiteSpace: 'nowrap' }}>
-                        انتخاب منبع
+                        {window.t('home.download.android.pick')}
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
                       </div>
                     )}
@@ -609,7 +609,7 @@ const VarB = () => {
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = d.guide || PRINTER_GUIDE_HREF; }}
                         style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 800, color: BRAND.blue, whiteSpace: 'nowrap', cursor: 'pointer' }}
                       >
-                        راهنما
+                        {window.t('home.download.guide')}
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
                       </div>
                     )}
@@ -617,7 +617,7 @@ const VarB = () => {
                   {d.prereq && (
                     <a href={PREREQ_GUIDE_HREF} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'rgba(255,255,255,.75)', textDecoration: 'none', padding: '0 4px' }}>
                       <Icon name="info" size={13} color="rgba(255,255,255,.75)" />
-                      پیش‌نیاز نصب دارد — مشاهده راهنما
+                      {window.t('home.download.prereq')}
                     </a>
                   )}
                   </div>
@@ -741,7 +741,7 @@ const VarB = () => {
                   </div>
                 ))}
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 16 }}>تماس با ما</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 16 }}>{window.t('footer.contact')}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 13.5 }}>
                     {phoneChannel.on && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -775,7 +775,7 @@ const VarB = () => {
               <div style={{ paddingTop: 28, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, flexWrap: 'wrap', gap: 8 }}>
                 <span>{copyright}</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-                  <span style={{ display: 'flex', gap: 22, opacity: .6 }}><span>قوانین استفاده</span><span>حریم خصوصی</span><span>کوکی‌ها</span></span>
+                  <span style={{ display: 'flex', gap: 22, opacity: .6 }}><span>{window.t('footer.terms')}</span><span>{window.t('footer.privacy')}</span><span>{window.t('footer.cookies')}</span></span>
                   {lang === 'fa' && creditShow && creditText && (
                     <a href={creditLink} target="_blank" rel="noopener noreferrer" className="cpm-credit-link">
                       <em className="cpm-credit-heart">♥</em>

@@ -87,50 +87,50 @@ const VarBMobile = () => {
   const dbFeatures = seed.features || [];
   const defaultFeatures = [{
     i: 'ruler',
-    tag: 'اندازه‌گیری',
-    t: 'دفتر اندازه‌های دیجیتال، با تاریخچه و عکس.',
-    d: 'به‌جای دفترهای کاغذی، تمام اندازه‌ها در پروفایل هر مشتری ذخیره می‌شوند. تاریخچه‌ی تغییرات را ببینید، عکس بپیوندید و اعضای خانواده را اضافه کنید.',
+    tag: window.t('home.feat.ruler.tag'),
+    t: window.t('home.feat.ruler.t'),
+    d: window.t('home.feat.ruler.d'),
     color: '#FFE8DC',
-    bullets: ['ثبت نامحدود مشتری و اندازه', 'تاریخچه‌ی کامل تغییرات', 'پروفایل اعضای خانواده']
+    bullets: [window.t('home.feat.ruler.b1'), window.t('home.feat.ruler.b2'), window.t('home.feat.ruler.b3')]
   }, {
     i: 'shop',
-    tag: 'فروشگاه پارچه',
-    t: 'فروش پارچه با کسر خودکار از موجودی.',
-    d: 'مدیریت کامل فروشگاه پارچه و اکسسوری: ثبت رنگ‌بندی، متراژ و قیمت‌های متفاوت. کسر خودکار از انبار و گزارش سود ناخالص هر کالا.',
+    tag: window.t('home.feat.shop.tag'),
+    t: window.t('home.feat.shop.t'),
+    d: window.t('home.feat.shop.d'),
     color: '#DCE9FF',
-    bullets: ['کسر خودکار از انبار', 'قیمت‌گذاری مشتری و عمده', 'گزارش سود ناخالص هر کالا']
+    bullets: [window.t('home.feat.shop.b1'), window.t('home.feat.shop.b2'), window.t('home.feat.shop.b3')]
   }, {
     i: 'wallet',
-    tag: 'حسابداری',
-    t: 'گزارش مالی بدون نیاز به دانش حسابداری.',
-    d: 'گزارش کامل از درآمد، بدهی مشتریان، دستمزد کارکنان، فاکتورها و حساب کلی کارگاه. تنها چیزی که نیاز دارید، یک نگاه روزانه است.',
+    tag: window.t('home.feat.wallet.tag'),
+    t: window.t('home.feat.wallet.t'),
+    d: window.t('home.feat.wallet.d'),
     color: '#FFF1C2',
-    bullets: ['درآمد و بدهی مشتریان', 'محاسبه‌ی دستمزد کارکنان', 'صدور فاکتور حرفه‌ای']
+    bullets: [window.t('home.feat.wallet.b1'), window.t('home.feat.wallet.b2'), window.t('home.feat.wallet.b3')]
   }, {
     i: 'track',
-    tag: 'رهگیری',
-    t: 'صفحه‌ی رهگیری اختصاصی هر کارگاه.',
-    d: 'به هر کارگاه یک لندینگ پیج اختصاصی می‌دهیم. مشتری با یک لینک مراحل سفارشش را رهگیری می‌کند — بدون نصب اپ.',
+    tag: window.t('home.feat.track.tag'),
+    t: window.t('home.feat.track.t'),
+    d: window.t('home.feat.track.d'),
     color: '#DDF3E0',
-    bullets: ['دامنه‌ی اختصاصی برای هر کارگاه', 'بدون نیاز به نصب اپ', 'پیامک خودکار با لینک رهگیری']
+    bullets: [window.t('home.feat.track.b1'), window.t('home.feat.track.b2'), window.t('home.feat.track.b3')]
   }, {
     i: 'sms',
-    tag: 'پیامک خودکار',
-    t: 'مشتری همیشه از وضعیت سفارش باخبر است.',
-    d: 'با هر تغییر وضعیت سفارش، پیامک حرفه‌ای به مشتری ارسال می‌شود. ثبت، کارگاه، آماده، تحویل — هرکدام پیامک قابل‌سفارشی‌سازی دارند.',
+    tag: window.t('home.feat.sms.tag'),
+    t: window.t('home.feat.sms.t'),
+    d: window.t('home.feat.sms.d'),
     color: '#F0E1FF',
-    bullets: ['متن پیامک قابل سفارشی‌سازی', 'ارسال در هر مرحله‌ی سفارش', 'گزارش تحویل پیامک']
+    bullets: [window.t('home.feat.sms.b1'), window.t('home.feat.sms.b2'), window.t('home.feat.sms.b3')]
   }, {
     i: 'cloud',
-    tag: 'ابری و چندزبانه',
-    t: 'همه‌جا، هر زبان، روی هر دستگاه.',
-    d: 'داده‌های شما در سرورهای ابری امن ذخیره می‌شوند. در فارسی، انگلیسی، عربی، کوردی و بلوچی قابل استفاده است.',
+    tag: window.t('home.feat.cloud.tag'),
+    t: window.t('home.feat.cloud.t'),
+    d: window.t('home.feat.cloud.d'),
     color: '#FFE0E8',
-    bullets: ['۵ زبان پشتیبانی‌شده', 'بک‌آپ خودکار روزانه', 'دسترسی از هر دستگاه']
+    bullets: [window.t('home.feat.cloud.b1'), window.t('home.feat.cloud.b2'), window.t('home.feat.cloud.b3')]
   }];
   const activeFeatures = dbFeatures.length > 0 ? dbFeatures.filter(f => f.on).map(f => ({
     i: f.icon,
-    tag: f.tag || (f.icon === 'ruler' ? 'اندازه‌گیری' : f.icon === 'shop' ? 'فروشگاه پارچه' : f.icon === 'wallet' ? 'حسابداری' : f.icon === 'track' ? 'رهگیری' : f.icon === 'sms' ? 'پیامک خودکار' : 'ابری و چندزبانه'),
+    tag: f.tag || (f.icon === 'ruler' ? window.t('home.feat.ruler.tag') : f.icon === 'shop' ? window.t('home.feat.shop.tag') : f.icon === 'wallet' ? window.t('home.feat.wallet.tag') : f.icon === 'track' ? window.t('home.feat.track.tag') : f.icon === 'sms' ? window.t('home.feat.sms.tag') : window.t('home.feat.cloud.tag')),
     t: f.t,
     d: f.d,
     color: f.color || '#F0F2F5',
@@ -362,7 +362,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(PlatformLogo, {
     name: "windows",
     size: 13
-  }), " ویندوز"), /*#__PURE__*/React.createElement("span", {
+  }), " ", window.t('home.hero.badge.windows')), /*#__PURE__*/React.createElement("span", {
     style: {
       width: 1,
       height: 12,
@@ -377,7 +377,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(PlatformLogo, {
     name: "android",
     size: 13
-  }), " اندروید"), /*#__PURE__*/React.createElement("span", {
+  }), " ", window.t('home.hero.badge.android')), /*#__PURE__*/React.createElement("span", {
     style: {
       width: 1,
       height: 12,
@@ -392,7 +392,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(PlatformLogo, {
     name: "apple",
     size: 13
-  }), " iOS وب")), /*#__PURE__*/React.createElement("h1", {
+  }), " ", window.t('home.hero.badge.ios'))), /*#__PURE__*/React.createElement("h1", {
     style: {
       fontSize: isWideTablet ? 60 : isTablet ? 52 : 42,
       lineHeight: 1.06,
@@ -466,7 +466,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(PlatformLogo, {
     name: "android",
     size: 17
-  }), " اندروید"), /*#__PURE__*/React.createElement("a", {
+  }), " ", window.t('home.hero.android.btn')), /*#__PURE__*/React.createElement("a", {
     href: "#download",
     style: {
       flex: 1,
@@ -486,7 +486,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(PlatformLogo, {
     name: "apple",
     size: 17
-  }), " وب iOS"))), /*#__PURE__*/React.createElement("div", {
+  }), " ", window.t('home.hero.ios.btn')))), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 24,
       display: 'flex',
@@ -542,7 +542,7 @@ const VarBMobile = () => {
       color: BRAND.muted,
       marginTop: 2
     }
-  }, fa('۲٬۴۰۰'), "+ خیاطی فعال در ۵ کشور"))), /*#__PURE__*/React.createElement("div", {
+  }, fa('۲٬۴۰۰'), window.t('home.hero.stats')))), /*#__PURE__*/React.createElement("div", {
     style: {
       position: 'relative',
       display: 'flex',
@@ -606,12 +606,12 @@ const VarBMobile = () => {
       fontSize: 11,
       fontWeight: 700
     }
-  }, "سفارش آنلاین جدید"), /*#__PURE__*/React.createElement("div", {
+  }, window.t('home.hero.toast.title')), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 9.5,
       color: BRAND.muted
     }
-  }, "از وب‌سایت · ", fa(2450), " هزار ت"))))), /*#__PURE__*/React.createElement("div", {
+  }, window.t('home.hero.toast.sub'), " · ", fa(2450), " هزار ت"))))), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 24,
       display: 'grid',
@@ -620,20 +620,20 @@ const VarBMobile = () => {
     }
   }, (seed.key_points || [{
     icon: 'tag',
-    t: 'وب‌سایت اختصاصی',
-    d: 'با نام و برند خودتان'
+    t: window.t('home.kp.website'),
+    d: window.t('home.kp.website.d')
   }, {
     icon: 'arrow',
-    t: 'ثبت سفارش آنلاین',
-    d: 'هم‌اکنون فعال'
+    t: window.t('home.kp.order'),
+    d: window.t('home.kp.order.d')
   }, {
     icon: 'track',
-    t: 'رهگیری زنده سفارش',
-    d: 'برای مشتریان شما'
+    t: window.t('home.kp.tracking'),
+    d: window.t('home.kp.tracking.d')
   }, {
     icon: 'ruler',
-    t: 'اندازه‌گیری گرافیکی',
-    d: 'نقشه‌ی بدن دقیق'
+    t: window.t('home.kp.measure'),
+    d: window.t('home.kp.measure.d')
   }]).map(it => {
     const i = it.icon || it.i;
     return /*#__PURE__*/React.createElement("div", {
@@ -703,7 +703,7 @@ const VarBMobile = () => {
       borderRadius: 999,
       marginBottom: 16
     }
-  }, "امکانات کلیدی"), /*#__PURE__*/React.createElement("h2", {
+  }, window.t('home.features.eyebrow')), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: 32,
       fontWeight: 800,
@@ -711,7 +711,7 @@ const VarBMobile = () => {
       lineHeight: 1.12,
       margin: 0
     }
-  }, window.SEED?.brand?.name || 'مگراز', " ابزار اصلی که کار شما را عوض می‌کنند.")), /*#__PURE__*/React.createElement("div", {
+  }, window.SEED?.brand?.name || 'مگراز', " ", window.t('home.features.heading'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       flexDirection: 'column',
@@ -936,7 +936,7 @@ const VarBMobile = () => {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: f.i,
     size: 15
-  }), " شروع کار با ", f.tag || 'این بخش')))))))))), sections.toolsGrid !== false && /*#__PURE__*/React.createElement("section", {
+  }), " ", window.t('home.feature.cta.prefix'), " ", f.tag || '')))))))))), sections.toolsGrid !== false && /*#__PURE__*/React.createElement("section", {
     style: {
       padding: '56px 0',
       background: '#fff'
@@ -956,13 +956,13 @@ const VarBMobile = () => {
       margin: 0,
       lineHeight: 1.15
     }
-  }, seed.tools_section?.title || '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.'), /*#__PURE__*/React.createElement("p", {
+  }, seed.tools_section?.title || window.t('home.tools.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14.5,
       color: BRAND.muted,
       marginTop: 10
     }
-  }, seed.tools_section?.subtitle || 'هرچه یک کارگاه خیاطی برای رشد نیاز دارد.')), /*#__PURE__*/React.createElement("div", {
+  }, seed.tools_section?.subtitle || window.t('home.tools.subtitle'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isTablet ? 'repeat(3,1fr)' : 'repeat(2,1fr)',
@@ -974,52 +974,52 @@ const VarBMobile = () => {
     }
   }, (seed.tools && seed.tools.length > 0 ? seed.tools.filter(t => t.on) : [{
     icon: 'ruler',
-    title: 'دفتر ثبت اندازه‌ها'
+    title: window.t('home.tool.measure')
   }, {
     icon: 'shop',
-    title: 'مدیریت فروش و موجودی'
+    title: window.t('home.tool.shop')
   }, {
     icon: 'users',
-    title: 'ردیابی کارکرد کارکنان'
+    title: window.t('home.tool.staff')
   }, {
     icon: 'archive',
-    title: 'بایگانی هوشمند سفارش'
+    title: window.t('home.tool.archive')
   }, {
     icon: 'tag',
-    title: 'تگ‌گذاری حرفه‌ای سفارش'
+    title: window.t('home.tool.tag')
   }, {
     icon: 'barcode',
-    title: 'پردازش گروهی با بارکد'
+    title: window.t('home.tool.barcode')
   }, {
     icon: 'history',
-    title: 'تاریخچه اندازه‌گیری'
+    title: window.t('home.tool.history')
   }, {
     icon: 'track',
-    title: 'رهگیری مراحل سفارش'
+    title: window.t('home.tool.tracking')
   }, {
     icon: 'sms',
-    title: 'ارسال پیامک خودکار'
+    title: window.t('home.tool.sms')
   }, {
     icon: 'report',
-    title: 'گزارش حسابداری مالی'
+    title: window.t('home.tool.report')
   }, {
     icon: 'calendar',
-    title: 'مدیریت تاریخ تحویل'
+    title: window.t('home.tool.calendar')
   }, {
     icon: 'users',
-    title: 'پروفایل اعضای خانواده'
+    title: window.t('home.tool.family')
   }, {
     icon: 'camera',
-    title: 'ثبت عکس و یادداشت'
+    title: window.t('home.tool.photo')
   }, {
     icon: 'invoice',
-    title: 'گزارش‌گیری فروش کامل'
+    title: window.t('home.tool.invoice')
   }, {
     icon: 'handshake',
-    title: 'تسویه حساب و تحویل'
+    title: window.t('home.tool.handshake')
   }, {
     icon: 'design',
-    title: 'تعریف مدل سفارش'
+    title: window.t('home.tool.design')
   }]).map((f, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: "mg-tool-card",
@@ -1071,7 +1071,7 @@ const VarBMobile = () => {
       borderRadius: 999,
       marginBottom: 16
     }
-  }, "مشتریان ما"), /*#__PURE__*/React.createElement("h2", {
+  }, window.t('home.customers.eyebrow')), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: 29,
       fontWeight: 800,
@@ -1079,14 +1079,14 @@ const VarBMobile = () => {
       margin: 0,
       lineHeight: 1.15
     }
-  }, "هر کارگاه، یک سایت اختصاصی."), /*#__PURE__*/React.createElement("p", {
+  }, window.t('home.customers.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14.5,
       color: BRAND.muted,
       marginTop: 10,
       lineHeight: 1.7
     }
-  }, "به هر مجموعه‌ی خیاطی یک لندینگ پیج و صفحه‌ی رهگیری اختصاصی می‌دهیم — برند شما، دامنه‌ی شما.")), /*#__PURE__*/React.createElement("div", {
+  }, window.t('home.customers.desc'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: isWideTablet ? 'repeat(4,1fr)' : 'repeat(2,1fr)',
@@ -1221,7 +1221,7 @@ const VarBMobile = () => {
       justifyContent: 'center',
       gap: 8
     }
-  }, "درخواست وبسایت اختصاصی ", /*#__PURE__*/React.createElement(Icon, {
+  }, window.t('home.customers.cta'), " ", /*#__PURE__*/React.createElement(Icon, {
     name: "arrow",
     size: 16
   })))), /*#__PURE__*/React.createElement(BlogTeaser, {
@@ -1245,13 +1245,13 @@ const VarBMobile = () => {
       letterSpacing: '-0.03em',
       margin: 0
     }
-  }, "سوالات متداول"), /*#__PURE__*/React.createElement("p", {
+  }, window.t('home.faq.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14.5,
       color: BRAND.muted,
       marginTop: 10
     }
-  }, "پاسخ به پرتکرارترین سوال‌های شما.")), (window.SEED && window.SEED.faqs && window.SEED.faqs.length > 0 ? window.SEED.faqs.map(f => [f.q, f.a]) : [['آیا برای استفاده از مگراز نیاز به نصب نرم‌افزار خاصی هست؟', 'خیر. مگراز روی اندروید، ویندوز و نسخه‌ی وب iOS اجرا می‌شود. اطلاعات شما در فضای ابری ذخیره می‌شود و از هر دستگاهی قابل دسترسی است.'], ['آیا اطلاعات کارگاه من امن است؟', 'بله. تمام داده‌ها روی سرورهای ابری امن با رمزنگاری انتها به انتها ذخیره می‌شوند. بک‌آپ خودکار روزانه گرفته می‌شود.'], ['آیا می‌توانم با چند کارمند به‌طور همزمان استفاده کنم؟', 'بله. می‌توانید برای هر کارمند یک حساب با سطح دسترسی مشخص ایجاد کنید. عملکرد هر نفر در گزارش‌ها قابل پیگیری است.'], ['آیا از لباس‌های محلی مانند بلوچی و کوردی پشتیبانی می‌شود؟', 'بله. مگراز برای فرهنگ‌های مختلف ایران طراحی شده و قالب‌های اندازه‌گیری ویژه‌ی لباس‌های بلوچی، کوردی، عربی، ترکمن و سفارشی دارد.'], ['آیا می‌توانم پنل رهگیری مشتری اختصاصی داشته باشم؟', 'بله. به هر کارگاه یک زیردامنه و صفحه‌ی لندینگ اختصاصی می‌دهیم. مشتری شما با لینک پیامک‌شده می‌تواند مراحل سفارشش را پیگیری کند.'], ['روی آیفون چطور از مگراز استفاده کنم؟', 'نسخه‌ی وب iOS هم‌اکنون فعال است. کافی است وب‌اپ مگراز را در Safari باز کنید و آن را به صفحه‌ی اصلی اضافه کنید.']]).map(([q, a], i) => /*#__PURE__*/React.createElement("div", {
+  }, window.t('home.faq.subtitle'))), (window.SEED && window.SEED.faqs && window.SEED.faqs.length > 0 ? window.SEED.faqs.map(f => [f.q, f.a]) : [[window.t('home.faq.q1'), window.t('home.faq.a1')], [window.t('home.faq.q2'), window.t('home.faq.a2')], [window.t('home.faq.q3'), window.t('home.faq.a3')], [window.t('home.faq.q4'), window.t('home.faq.a4')], [window.t('home.faq.q5'), window.t('home.faq.a5')], [window.t('home.faq.q6'), window.t('home.faq.a6')]]).map(([q, a], i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     onClick: () => setOpenFaq(openFaq === i ? -1 : i),
     style: {
@@ -1356,7 +1356,7 @@ const VarBMobile = () => {
       letterSpacing: '0.05em',
       marginBottom: 12
     }
-  }, "دانلود مگراز"), /*#__PURE__*/React.createElement("h2", {
+  }, window.t('home.download.eyebrow')), /*#__PURE__*/React.createElement("h2", {
     style: {
       fontSize: 30,
       fontWeight: 800,
@@ -1365,7 +1365,7 @@ const VarBMobile = () => {
       lineHeight: 1.1,
       color: '#fff'
     }
-  }, "روی هر دستگاهی، با یک کلیک."), /*#__PURE__*/React.createElement("p", {
+  }, window.t('home.download.heading')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 14.5,
       opacity: .85,
@@ -1436,7 +1436,7 @@ const VarBMobile = () => {
         fontWeight: 600,
         whiteSpace: 'nowrap'
       }
-    }, d.soon ? 'بزودی در دسترس' : isAndroid ? 'مستقیم یا کافه‌بازار' : isPrinter ? 'راهنمای نصب' : 'دانلود برای'), /*#__PURE__*/React.createElement("div", {
+    }, d.soon ? window.t('home.download.soon') : isAndroid ? window.t('home.download.android.sub') : isPrinter ? window.t('home.download.printer.sub') : window.t('home.download.for')), /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 15,
         fontWeight: 800,
@@ -1496,7 +1496,7 @@ const VarBMobile = () => {
       name: "info",
       size: 12,
       color: "rgba(255,255,255,.75)"
-    }), "پیش‌نیاز نصب دارد — مشاهده راهنما"), isPrinter && d.href && d.guide && /*#__PURE__*/React.createElement("a", {
+    }), window.t('home.download.prereq')), isPrinter && d.href && d.guide && /*#__PURE__*/React.createElement("a", {
       href: d.guide,
       style: {
         display: 'flex',
@@ -1511,7 +1511,7 @@ const VarBMobile = () => {
       name: "list",
       size: 12,
       color: "rgba(255,255,255,.75)"
-    }), "مشاهده راهنمای نصب"));
+    }), window.t('home.download.guide')));
   }))))), /*#__PURE__*/React.createElement(AndroidSourcePicker, {
     open: androidOpen,
     onClose: () => setAndroidOpen(false)

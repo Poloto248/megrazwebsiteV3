@@ -212,6 +212,142 @@ const TRANSLATIONS = {
   'common.download': { fa: 'دانلود',           en: 'Download',        ar: 'تحميل',        ku: 'داونلۆد',      bal: 'دانلود'    },
   'common.readmore': { fa: 'بیشتر بخوانید',    en: 'Read More',       ar: 'اقرأ المزيد', ku: 'زیاتر بخوێنەوە', bal: 'زیادتر بخوان' },
   'common.articles': { fa: 'مقاله',            en: 'Articles',        ar: 'مقالات',       ku: 'وتار',         bal: 'مقاله'     },
+
+  // Homepage — Hero
+  'home.hero.badge.windows':    { fa: 'ویندوز',        en: 'Windows',                   ar: 'ويندوز',                    ku: 'ویندۆز',                    bal: 'ویندوز'             },
+  'home.hero.badge.android':    { fa: 'اندروید',       en: 'Android',                   ar: 'أندرويد',                   ku: 'ئەندرۆید',                  bal: 'اندروید'            },
+  'home.hero.badge.ios':        { fa: 'iOS وب',        en: 'iOS Web',                   ar: 'iOS ويب',                   ku: 'iOS وێب',                   bal: 'iOS وب'             },
+  'home.hero.android.btn':      { fa: 'اندروید',       en: 'Android',                   ar: 'أندرويد',                   ku: 'ئەندرۆید',                  bal: 'اندروید'            },
+  'home.hero.ios.btn':          { fa: 'وب iOS',        en: 'iOS Web',                   ar: 'ويب iOS',                   ku: 'وێب iOS',                   bal: 'وب iOS'             },
+  'home.hero.stats':            { fa: '+ خیاطی فعال در ۵ کشور', en: '+ active workshops in 5 countries', ar: '+ ورشة نشطة في ٥ دول', ku: '+ کارگەی چالاک لە ٥ وڵات', bal: '+ خیاطی فعال در ۵ کشور' },
+  'home.hero.website.badge':    { fa: 'وب‌سایت با برند شما', en: 'Website with Your Brand', ar: 'موقع بعلامتك التجارية', ku: 'مەلبەند بە براندی خۆت', bal: 'وبسایت با برند خودتان' },
+  'home.hero.toast.title':      { fa: 'سفارش آنلاین جدید', en: 'New Online Order',       ar: 'طلب جديد عبر الإنترنت',    ku: 'فەرمانی ئۆنلاینی نوێ',      bal: 'سفارش آنلاین جدید'  },
+  'home.hero.toast.sub':        { fa: 'از وب‌سایت',    en: 'from website',              ar: 'من الموقع',                 ku: 'لە مەلبەند',                bal: 'از وبسایت'          },
+
+  // Homepage — Key points
+  'home.kp.website':            { fa: 'وب‌سایت اختصاصی',      en: 'Dedicated Website',          ar: 'موقع خاص',                  ku: 'مەلبەندی تایبەت',           bal: 'وبسایت اختصاصی'      },
+  'home.kp.website.sub':        { fa: 'با نام و برند خودتان',  en: 'With Your Own Name & Brand', ar: 'باسمك وعلامتك التجارية',    ku: 'بە ناو و براندی خۆت',        bal: 'با نام و برند خودتان' },
+  'home.kp.order':              { fa: 'ثبت سفارش آنلاین',    en: 'Online Order Registration',   ar: 'تسجيل الطلبات أونلاين',    ku: 'تۆمارکردنی فەرمانی ئۆنلاین', bal: 'ثبت سفارش آنلاین'    },
+  'home.kp.order.sub':          { fa: 'هم‌اکنون فعال',        en: 'Active Now',                 ar: 'نشط الآن',                  ku: 'ئێستا چالاکە',               bal: 'الان فعاله'           },
+  'home.kp.tracking':           { fa: 'رهگیری زنده سفارش',   en: 'Live Order Tracking',        ar: 'تتبع الطلبات مباشرة',       ku: 'شوێن‌کردنی زیندووی فەرمان',  bal: 'رهگیری زنده سفارش'   },
+  'home.kp.tracking.sub':       { fa: 'برای مشتریان شما',    en: 'For Your Customers',         ar: 'لعملائك',                   ku: 'بۆ کڕیارەکانت',              bal: 'برای مشتریان خودتان' },
+  'home.kp.measure':            { fa: 'اندازه‌گیری گرافیکی', en: 'Graphical Measurement',      ar: 'قياس بياني',                ku: 'پێوانەی گرافیکی',            bal: 'اندازه‌گیری گرافیکی'  },
+  'home.kp.measure.sub':        { fa: 'نقشه‌ی بدن دقیق',     en: 'Precise Body Map',           ar: 'خريطة جسد دقيقة',           ku: 'نەخشەی جەستەی وردەبین',      bal: 'نقشه بدن دقیق'        },
+
+  // Homepage — Features section labels
+  'home.features.eyebrow':      { fa: 'امکانات کلیدی',   en: 'Key Features',  ar: 'الميزات الرئيسية', ku: 'تایبەتمەندیە سەرەکیەکان', bal: 'امکانات کلیدی'  },
+  'home.features.heading':      { fa: 'ابزار اصلی که کار شما را عوض می‌کنند.', en: 'Core tools that transform your work.', ar: 'الأدوات الأساسية التي تغير عملك.', ku: 'ئامرازە سەرەکیەکان کە کارەکەت دەگۆڕن.', bal: 'ابزار اصلی که کارتو عوض می‌کنن.' },
+  'home.feature.cta.prefix':    { fa: 'شروع کار با', en: 'Start with', ar: 'ابدأ مع', ku: 'دەستپێکردن بە', bal: 'شروع کار با' },
+
+  // Default feature content — ruler
+  'home.feat.ruler.tag': { fa: 'اندازه‌گیری',  en: 'Measurement',  ar: 'القياس',  ku: 'پێوانە',  bal: 'اندازه‌گیری' },
+  'home.feat.ruler.t':   { fa: 'دفتر اندازه‌های دیجیتال، با تاریخچه و عکس.', en: 'Digital measurement notebook, with history and photos.', ar: 'دفتر قياسات رقمي مع التاريخ والصور.', ku: 'دەفتەری پێوانەی دیجیتاڵ، بە مێژوو و وێنە.', bal: 'دفتر اندازه‌های دیجیتال با تاریخچه و عکس.' },
+  'home.feat.ruler.d':   { fa: 'به‌جای دفترهای کاغذی و گوشه‌ی میز، تمام اندازه‌ها در پروفایل هر مشتری ذخیره می‌شوند. می‌توانید تاریخچه‌ی تغییرات را ببینید، عکس بپیوندید و حتی اعضای خانواده را به یک پروفایل اضافه کنید.', en: "Instead of paper notebooks, all measurements are stored in each customer's profile. View change history, attach photos, and add family members.", ar: 'بدلاً من الدفاتر الورقية، تُحفظ جميع القياسات في ملف كل عميل. يمكنك رؤية تاريخ التغييرات وإرفاق الصور وإضافة أفراد العائلة.', ku: 'لەجیاتی دەفتەری کاغەزی، هەموو پێوانەکان لە پرۆفایلی هەر کڕیارێک پاشەکەوت دەکرێن.', bal: 'به‌جای دفتر کاغذی، همه اندازه‌ها در پروفایل مشتری ذخیره می‌شن.' },
+  'home.feat.ruler.b1':  { fa: 'ثبت نامحدود مشتری و اندازه',  en: 'Unlimited customer & measurement records', ar: 'تسجيل غير محدود للعملاء والقياسات', ku: 'تۆمارکردنی نامحدودی کڕیار و پێوانە', bal: 'ثبت نامحدود مشتری و اندازه' },
+  'home.feat.ruler.b2':  { fa: 'تاریخچه‌ی کامل تغییرات',       en: 'Complete change history',               ar: 'تاريخ كامل للتغييرات',              ku: 'مێژووی تەواوی گۆڕانکاریەکان',        bal: 'تاریخچه کامل تغییرات'              },
+  'home.feat.ruler.b3':  { fa: 'پروفایل اعضای خانواده',         en: 'Family member profiles',               ar: 'ملفات أفراد العائلة',               ku: 'پرۆفایلی ئەندامانی خێزان',           bal: 'پروفایل اعضای خانواده'             },
+
+  // Default feature content — shop
+  'home.feat.shop.tag':  { fa: 'فروشگاه پارچه', en: 'Fabric Store', ar: 'متجر الأقمشة', ku: 'فرۆشگاکانی قوماش', bal: 'فروشگاه پارچه' },
+  'home.feat.shop.t':    { fa: 'فروش پارچه با کسر خودکار از موجودی.', en: 'Fabric sales with automatic inventory deduction.', ar: 'بيع الأقمشة مع خصم تلقائي من المخزون.', ku: 'فرۆشتنی قوماش بە کەمکردنەوەی خۆکاری لە کۆگا.', bal: 'فروش پارچه با کسر خودکار از موجودی.' },
+  'home.feat.shop.d':    { fa: 'مدیریت کامل فروشگاه پارچه و اکسسوری: ثبت رنگ‌بندی، متراژ، قیمت‌های متفاوت برای مشتری و عمده. کسر خودکار از انبار، گزارش فروش روزانه و سود ناخالص هر کالا.', en: 'Complete fabric and accessories store management: record colors, yardage, and different prices for retail and wholesale. Auto deduction from inventory, daily sales reports, and gross profit per item.', ar: 'إدارة كاملة لمتجر الأقمشة والإكسسوارات: تسجيل الألوان والأمتار وأسعار التجزئة والجملة. خصم تلقائي من المخزون وتقرير المبيعات اليومية.', ku: 'بەڕێوەبردنی تەواوی فرۆشگای قوماش و ئەکسسواری.', bal: 'مدیریت کامل فروشگاه پارچه و اکسسوری.' },
+  'home.feat.shop.b1':   { fa: 'کسر خودکار از انبار',             en: 'Auto inventory deduction',          ar: 'خصم تلقائي من المخزون',             ku: 'کەمکردنەوەی خۆکاری لە کۆگا',         bal: 'کسر خودکار از انبار'               },
+  'home.feat.shop.b2':   { fa: 'قیمت‌گذاری مشتری و عمده',         en: 'Retail & wholesale pricing',        ar: 'تسعير التجزئة والجملة',             ku: 'نرخگذاری بۆ کڕیار و کۆ',             bal: 'قیمت‌گذاری مشتری و عمده'           },
+  'home.feat.shop.b3':   { fa: 'گزارش سود ناخالص هر کالا',        en: 'Gross profit report per item',      ar: 'تقرير الربح الإجمالي لكل بضاعة',   ku: 'ڕاپۆرتی قازانجی خاوی هەر کاڵایەک',  bal: 'گزارش سود ناخالص هر کالا'          },
+
+  // Default feature content — wallet
+  'home.feat.wallet.tag': { fa: 'حسابداری', en: 'Accounting', ar: 'المحاسبة', ku: 'ژمێریاری', bal: 'حسابداری' },
+  'home.feat.wallet.t':   { fa: 'گزارش مالی بدون نیاز به دانش حسابداری.', en: 'Financial reports without accounting knowledge.', ar: 'تقارير مالية دون معرفة محاسبية.', ku: 'ڕاپۆرتی دارایی بەبێ زانستی ژمێریاری.', bal: 'گزارش مالی بدون دانش حسابداری.' },
+  'home.feat.wallet.d':   { fa: 'گزارش کامل از درآمد، بدهی مشتریان، دستمزد کارکنان، فاکتورها و حساب کلی کارگاه. تنها چیزی که نیاز دارید، یک نگاه روزانه است.', en: 'Complete reports on income, customer debt, employee wages, invoices, and workshop account. All you need is a daily glance.', ar: 'تقارير كاملة عن الدخل وديون العملاء وأجور الموظفين والفواتير والحساب الإجمالي للورشة.', ku: 'ڕاپۆرتی تەواو لە دهات، قەرزی کڕیاران، مووچەی کارمەندان و فاکتورەکان.', bal: 'گزارش کامل درآمد، بدهی، دستمزد و فاکتور.' },
+  'home.feat.wallet.b1':  { fa: 'درآمد و بدهی مشتریان',           en: 'Income & customer debt',           ar: 'الدخل وديون العملاء',               ku: 'دهات و قەرزی کڕیاران',               bal: 'درآمد و بدهی مشتریان'              },
+  'home.feat.wallet.b2':  { fa: 'محاسبه‌ی دستمزد کارکنان',        en: 'Employee wage calculation',        ar: 'احتساب أجور الموظفين',              ku: 'ژماردنی مووچەی کارمەندان',           bal: 'محاسبه دستمزد کارکنان'             },
+  'home.feat.wallet.b3':  { fa: 'صدور فاکتور حرفه‌ای',             en: 'Professional invoice issuance',    ar: 'إصدار فواتير احترافية',             ku: 'دەرکردنی فاکتووری پیشەیی',           bal: 'صدور فاکتور حرفه‌ای'               },
+
+  // Default feature content — track
+  'home.feat.track.tag':  { fa: 'رهگیری',   en: 'Tracking',  ar: 'التتبع', ku: 'شوێن‌کردن', bal: 'رهگیری' },
+  'home.feat.track.t':    { fa: 'صفحه‌ی رهگیری اختصاصی هر کارگاه.', en: 'Dedicated tracking page for every workshop.', ar: 'صفحة تتبع خاصة لكل ورشة.', ku: 'لاپەڕەی شوێن‌کردنی تایبەت بۆ هەموو کارگە.', bal: 'صفحه رهگیری اختصاصی هر کارگاه.' },
+  'home.feat.track.d':    { fa: 'به هر کارگاه یک لندینگ پیج اختصاصی می‌دهیم. مشتری با یک لینک می‌تواند مراحل سفارشش را رهگیری کند — بدون نصب اپ. شما هم مشتری بیشتری جذب می‌کنید.', en: 'We give each workshop a dedicated landing page. Customers can track their order stages with one link — no app needed. You attract more customers.', ar: 'نمنح كل ورشة صفحة هبوط خاصة. يمكن للعميل تتبع مراحل طلبه برابط واحد — دون تثبيت تطبيق.', ku: 'بۆ هەموو کارگەیەک یەک لاپەڕەی تایبەت دەدەین. کڕیار بە یەک لینک دەتوانێت مراحلی فەرمانەکەی شوێن بکەوێت.', bal: 'به هر کارگاه یک صفحه اختصاصی می‌دهیم. مشتری بدون نصب اپ رهگیری می‌کنه.' },
+  'home.feat.track.b1':   { fa: 'دامنه‌ی اختصاصی برای هر کارگاه', en: 'Custom domain for each workshop', ar: 'نطاق خاص لكل ورشة', ku: 'دۆمەینی تایبەت بۆ هەموو کارگە', bal: 'دامنه اختصاصی برای هر کارگاه' },
+  'home.feat.track.b2':   { fa: 'بدون نیاز به نصب اپ',            en: 'No app installation needed',     ar: 'لا يلزم تثبيت تطبيق',              ku: 'پێویستی بە دامەزراندنی ئەپ نییە',   bal: 'بدون نصب اپ'                       },
+  'home.feat.track.b3':   { fa: 'پیامک خودکار با لینک رهگیری',    en: 'Auto SMS with tracking link',    ar: 'رسالة تلقائية مع رابط التتبع',      ku: 'پەیامی خۆکاری بە لینکی شوێن‌کردن',  bal: 'پیامک خودکار با لینک رهگیری'      },
+
+  // Default feature content — sms
+  'home.feat.sms.tag':    { fa: 'پیامک خودکار', en: 'Auto SMS', ar: 'رسائل تلقائية', ku: 'پەیامی خۆکاری', bal: 'پیامک خودکار' },
+  'home.feat.sms.t':      { fa: 'مشتری همیشه از وضعیت سفارش باخبر است.', en: 'Customers are always informed of order status.', ar: 'يبقى العميل دائماً على علم بحالة طلبه.', ku: 'کڕیار هەمیشە لە حاڵی فەرمانەکەیدایە.', bal: 'مشتری همیشه از وضعیت سفارش باخبره.' },
+  'home.feat.sms.d':      { fa: 'با هر تغییر وضعیت سفارش، پیامک حرفه‌ای به مشتری ارسال می‌شود. ثبت، کارگاه، آماده، تحویل — هرکدام پیامک قابل‌سفارشی‌سازی دارند.', en: 'A professional SMS is sent to customers with every order status change. Registration, workshop, ready, delivery — each has a customizable message.', ar: 'ترسل رسالة احترافية للعميل مع كل تغيير في حالة الطلب. التسجيل والورشة والجاهز والتسليم — كل منها برسالة قابلة للتخصيص.', ku: 'بە هەموو گۆڕانێکی حاڵی فەرمان، پەیامی پیشەیی بۆ کڕیار دەنێردرێت.', bal: 'با هر تغییر وضعیت، پیامک حرفه‌ای ارسال می‌شه.' },
+  'home.feat.sms.b1':     { fa: 'متن پیامک قابل سفارشی‌سازی',     en: 'Customizable SMS text',       ar: 'نص رسالة قابل للتخصيص',         ku: 'دەقی پەیامی گونجاوکراو',            bal: 'متن پیامک قابل سفارشی‌سازی'      },
+  'home.feat.sms.b2':     { fa: 'ارسال در هر مرحله‌ی سفارش',      en: 'Sent at every order stage',   ar: 'إرسال في كل مرحلة من مراحل الطلب', ku: 'نێردراو لە هەموو قۆناغی فەرماندا', bal: 'ارسال در هر مرحله سفارش'          },
+  'home.feat.sms.b3':     { fa: 'گزارش تحویل پیامک',              en: 'SMS delivery report',         ar: 'تقرير تسليم الرسالة',            ku: 'ڕاپۆرتی گەیاندنی پەیام',            bal: 'گزارش تحویل پیامک'               },
+
+  // Default feature content — cloud
+  'home.feat.cloud.tag':  { fa: 'ابری و چندزبانه', en: 'Cloud & Multilingual', ar: 'سحابي ومتعدد اللغات', ku: 'ئەبری و زمانی جۆراوجۆر', bal: 'ابری و چندزبانه' },
+  'home.feat.cloud.t':    { fa: 'همه‌جا، هر زبان، روی هر دستگاه.', en: 'Everywhere, every language, on any device.', ar: 'في كل مكان وبكل لغة وعلى أي جهاز.', ku: 'هەرلێرە، هەر زمانێک، لەسەر هەر ئامێرێک.', bal: 'همه‌جا، هر زبان، روی هر دستگاه.' },
+  'home.feat.cloud.d':    { fa: 'داده‌های شما در سرورهای ابری امن ذخیره می‌شوند. در فارسی، انگلیسی، عربی، کوردی و بلوچی قابل استفاده است — مناسب برای کارگاه‌های چندفرهنگه.', en: 'Your data is stored on secure cloud servers. Available in Persian, English, Arabic, Kurdish, and Balochi — ideal for multicultural workshops.', ar: 'يتم تخزين بياناتك على خوادم سحابية آمنة. متوفر بالفارسية والإنجليزية والعربية والكردية والبلوشية.', ku: 'داتاکەت لە سێرڤەری ئەبری ئەمنەوە پاشەکەوت دەکرێت. بە فارسی، ئینگلیزی، عەرەبی، کوردی و بەلووچی بەردەستە.', bal: 'داده‌های شما در سرورهای ابری ذخیره می‌شن.' },
+  'home.feat.cloud.b1':   { fa: '۵ زبان: فارسی، انگلیسی، عربی، کوردی، بلوچی', en: '5 languages: Persian, English, Arabic, Kurdish, Balochi', ar: '٥ لغات: فارسية وإنجليزية وعربية وكردية وبلوشية', ku: '٥ زمان: فارسی، ئینگلیزی، عەرەبی، کوردی، بەلووچی', bal: '۵ زبان پشتیبانی‌شده' },
+  'home.feat.cloud.b2':   { fa: 'بک‌آپ خودکار روزانه',             en: 'Automatic daily backup',      ar: 'نسخ احتياطي يومي تلقائي',      ku: 'بەکئەپی خۆکاری ڕۆژانە',            bal: 'بک‌آپ خودکار روزانه'              },
+  'home.feat.cloud.b3':   { fa: 'دسترسی از هر دستگاه',             en: 'Access from any device',      ar: 'الوصول من أي جهاز',             ku: 'دەستگەیشتن لە هەر ئامێرێک',        bal: 'دسترسی از هر دستگاه'             },
+
+  // Homepage — Tools section
+  'home.tools.heading':         { fa: '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.', en: '15+ Professional Tools in One Platform.', ar: '١٥+ أداة احترافية في منصة واحدة.', ku: '١٥+ ئامرازی پیشەیی لە یەک پلاتفۆرمدا.', bal: '۱۵+ ابزار حرفه‌ای، در یک پلتفرم.' },
+  'home.tools.subtitle':        { fa: 'تمام چیزی که یک کارگاه خیاطی برای رشد نیاز دارد.', en: 'Everything a tailor workshop needs to grow.', ar: 'كل ما تحتاجه ورشة الخياطة للنمو.', ku: 'هەموو شتێک کە کارگەی خیاتی پێویستی بۆ گەشەیە.', bal: 'همه چیزی که کارگاه خیاطی برای رشد نیاز داره.' },
+  'home.tools.subtitle.mobile': { fa: 'هرچه یک کارگاه خیاطی برای رشد نیاز دارد.', en: 'All a tailor workshop needs to grow.', ar: 'كل ما تحتاجه ورشة الخياطة للنمو.', ku: 'هەموو شتێک کە کارگەی خیاتی پێویستیی بۆ گەشەیە.', bal: 'هرچه کارگاه خیاطی برای رشد نیاز داره.' },
+
+  // Default tools
+  'home.tool.measures':         { fa: 'دفتر ثبت اندازه‌ها',       en: 'Measurement Record Book',      ar: 'دفتر تسجيل القياسات',          ku: 'دەفتەری تۆمارکردنی پێوانەکان',  bal: 'دفتر ثبت اندازه‌ها'     },
+  'home.tool.sales':            { fa: 'مدیریت فروش و موجودی',     en: 'Sales & Inventory Management', ar: 'إدارة المبيعات والمخزون',       ku: 'بەڕێوەبردنی فرۆشتن و کۆگا',    bal: 'مدیریت فروش و موجودی'   },
+  'home.tool.staff':            { fa: 'ردیابی کارکرد کارکنان',    en: 'Staff Performance Tracking',   ar: 'تتبع أداء الموظفين',            ku: 'شوێن‌کردنی کارکردی کارمەندان', bal: 'ردیابی کارکرد کارکنان'   },
+  'home.tool.archive':          { fa: 'بایگانی هوشمند سفارش',     en: 'Smart Order Archive',          ar: 'أرشفة ذكية للطلبات',            ku: 'ئەرشیڤی زیرەکانەی فەرمان',     bal: 'بایگانی هوشمند سفارش'   },
+  'home.tool.tag':              { fa: 'تگ‌گذاری حرفه‌ای سفارش',   en: 'Professional Order Tagging',   ar: 'وضع علامات احترافية',           ku: 'تاگکردنی پیشەیی فەرمان',        bal: 'تگ‌گذاری حرفه‌ای سفارش'  },
+  'home.tool.barcode':          { fa: 'پردازش گروهی با بارکد',    en: 'Batch Processing with Barcode', ar: 'المعالجة الجماعية بالباركود',   ku: 'پرۆسەکردنی گروپی بە بارکۆد',  bal: 'پردازش گروهی با بارکد'  },
+  'home.tool.history':          { fa: 'تاریخچه اندازه‌گیری',       en: 'Measurement History',          ar: 'تاريخ القياسات',                ku: 'مێژووی پێوانەکردن',             bal: 'تاریخچه اندازه‌گیری'     },
+  'home.tool.tracking':         { fa: 'رهگیری مراحل سفارش',       en: 'Order Stage Tracking',         ar: 'تتبع مراحل الطلب',              ku: 'شوێن‌کردنی قۆناغەکانی فەرمان', bal: 'رهگیری مراحل سفارش'     },
+  'home.tool.sms':              { fa: 'ارسال پیامک خودکار',        en: 'Auto SMS Sending',             ar: 'إرسال رسائل تلقائية',           ku: 'نێردنی پەیامی خۆکاری',          bal: 'ارسال پیامک خودکار'      },
+  'home.tool.reports':          { fa: 'گزارش حسابداری مالی',       en: 'Financial Accounting Reports', ar: 'تقارير المحاسبة المالية',       ku: 'ڕاپۆرتی ژمێریاری دارایی',      bal: 'گزارش حسابداری مالی'    },
+  'home.tool.calendar':         { fa: 'مدیریت تاریخ تحویل',        en: 'Delivery Date Management',     ar: 'إدارة تاريخ التسليم',           ku: 'بەڕێوەبردنی بەرواری گەیاندن',  bal: 'مدیریت تاریخ تحویل'     },
+  'home.tool.family':           { fa: 'پروفایل اعضای خانواده',     en: 'Family Member Profiles',       ar: 'ملفات أفراد العائلة',           ku: 'پرۆفایلی ئەندامانی خێزان',     bal: 'پروفایل اعضای خانواده'   },
+  'home.tool.photos':           { fa: 'ثبت عکس و یادداشت',         en: 'Photo & Note Recording',       ar: 'تسجيل الصور والملاحظات',        ku: 'تۆمارکردنی وێنە و تێبینی',      bal: 'ثبت عکس و یادداشت'       },
+  'home.tool.sales.report':     { fa: 'گزارش‌گیری فروش کامل',      en: 'Full Sales Reporting',         ar: 'تقارير مبيعات كاملة',           ku: 'ڕاپۆرتگرتنی فرۆشتنی تەواو',    bal: 'گزارش‌گیری فروش کامل'   },
+  'home.tool.settlement':       { fa: 'تسویه حساب و تحویل',        en: 'Settlement & Delivery',        ar: 'التسوية والتسليم',              ku: 'ڕووکردنەوەی حساب و گەیاندن',   bal: 'تسویه حساب و تحویل'     },
+  'home.tool.model':            { fa: 'تعریف مدل سفارش',           en: 'Order Model Definition',       ar: 'تعريف نموذج الطلب',             ku: 'پێناسەکردنی مۆدێلی فەرمان',    bal: 'تعریف مدل سفارش'        },
+
+  // Homepage — Customers section
+  'home.customers.eyebrow':     { fa: 'مشتریان ما', en: 'Our Customers', ar: 'عملاؤنا', ku: 'کڕیارەکانمان', bal: 'مشتریان ئمه' },
+  'home.customers.heading':     { fa: 'هر کارگاه، یک سایت اختصاصی.', en: 'Every Workshop, a Dedicated Site.', ar: 'كل ورشة موقع خاص.', ku: 'هەموو کارگە، مەلبەندێکی تایبەت.', bal: 'هر کارگاه، یک سایت اختصاصی.' },
+  'home.customers.desc':        { fa: 'به هر مجموعه‌ی خیاطی یک لندینگ پیج اختصاصی و صفحه‌ی رهگیری سفارش می‌دهیم. این یعنی برند شما، دامنه‌ی شما، و تجربه‌ی شما.', en: 'We give every tailor collection a dedicated landing page and order tracking page. That means your brand, your domain, your experience.', ar: 'نمنح كل مجموعة خياطة صفحة هبوط خاصة وصفحة تتبع. هذا يعني علامتك التجارية ونطاقك وتجربتك.', ku: 'بۆ هەموو کۆمەڵه‌ی خیاتی یەک لاپەڕەی تایبەت و شوێن‌کردن دەدەین. ئەمەش براندی تۆ، دۆمەینی تۆ، ئەزموونی تۆیە.', bal: 'به هر مجموعه خیاطی یک صفحه اختصاصی می‌دهیم — برند شما، دامنه شما.' },
+  'home.customers.desc.mobile': { fa: 'به هر مجموعه‌ی خیاطی یک لندینگ پیج و صفحه‌ی رهگیری اختصاصی می‌دهیم — برند شما، دامنه‌ی شما.', en: 'We give every tailor collection a dedicated landing page and tracking page — your brand, your domain.', ar: 'نمنح كل مجموعة خياطة صفحة هبوط وتتبع خاصة — علامتك التجارية ونطاقك.', ku: 'بۆ هەموو کۆمەڵه‌ی خیاتی یەک لاپەڕەی تایبەت و شوێن‌کردن دەدەین — براندی تۆ، دۆمەینی تۆ.', bal: 'به هر مجموعه یک صفحه اختصاصی می‌دهیم — برند شما.' },
+  'home.customers.cta':         { fa: 'درخواست وبسایت اختصاصی', en: 'Request a Custom Website', ar: 'طلب موقع خاص', ku: 'داوای مەلبەندی تایبەت بکە', bal: 'درخواست وبسایت اختصاصی' },
+
+  // Homepage — FAQ
+  'home.faq.heading':           { fa: 'سوالات متداول', en: 'Frequently Asked Questions', ar: 'الأسئلة الشائعة', ku: 'پرسیارە باوەکان', bal: 'سوالات متداول' },
+  'home.faq.subtitle':          { fa: 'پاسخ به پرتکرارترین سوال‌های شما.', en: 'Answers to your most common questions.', ar: 'إجابات على أكثر أسئلتك شيوعاً.', ku: 'وەڵامی زیاترین پرسیارەکانت.', bal: 'جواب به سوالات پرتکرار تو.' },
+  'home.faq.q1': { fa: 'آیا برای استفاده از مگراز نیاز به نصب نرم‌افزار خاصی هست؟', en: 'Do I need to install special software to use Megraz?', ar: 'هل أحتاج لتثبيت برنامج خاص لاستخدام مجراز؟', ku: 'ئایا پێویستیم بە دامەزراندنی نەرمەکاڵایەکی تایبەت هەیە؟', bal: 'آیا برای استفاده از مگراز نیاز به نصب نرم‌افزار هست؟' },
+  'home.faq.a1': { fa: 'خیر. مگراز روی اندروید، ویندوز و نسخه‌ی وب iOS اجرا می‌شود. اطلاعات شما در فضای ابری ذخیره می‌شود و از هر دستگاهی قابل دسترسی است.', en: 'No. Megraz runs on Android, Windows, and iOS web. Your data is stored in the cloud and accessible from any device.', ar: 'لا. يعمل مجراز على أندرويد وويندوز وويب iOS. يتم تخزين بياناتك في السحابة ويمكن الوصول إليها من أي جهاز.', ku: 'نەخیر. مەگراز لەسەر ئەندرۆید، ویندۆز و وێبی iOS کار دەکات. داتاکەت لە ئەبردا پاشەکەوت دەکرێت.', bal: 'نه. مگراز روی اندروید، ویندوز و وب iOS کار می‌کنه.' },
+  'home.faq.q2': { fa: 'آیا اطلاعات کارگاه من امن است؟', en: 'Is my workshop data secure?', ar: 'هل بيانات ورشتي آمنة؟', ku: 'ئایا داتای کارگەکەم ئەمنە؟', bal: 'آیا اطلاعات کارگاهم امن است؟' },
+  'home.faq.a2': { fa: 'بله. تمام داده‌ها روی سرورهای ابری امن با رمزنگاری انتها به انتها ذخیره می‌شوند. بک‌آپ خودکار روزانه گرفته می‌شود.', en: 'Yes. All data is stored on secure cloud servers with end-to-end encryption. Automatic daily backups are taken.', ar: 'نعم. يتم تخزين جميع البيانات على خوادم سحابية آمنة بتشفير كامل. يتم إجراء نسخ احتياطية يومية تلقائية.', ku: 'بەڵێ. هەموو داتاکان لە سێرڤەری ئەبری ئەمنەوە بە رمزکردنی سەرتاسەری پاشەکەوت دەکرێن.', bal: 'بله. همه داده‌ها با رمزنگاری ذخیره می‌شن.' },
+  'home.faq.q3': { fa: 'آیا می‌توانم از مگراز با چند کارمند به‌طور همزمان استفاده کنم؟', en: 'Can I use Megraz with multiple employees simultaneously?', ar: 'هل يمكنني استخدام مجراز مع عدة موظفين في آن واحد؟', ku: 'ئایا دەتوانم لەگەڵ چەند کارمەندێک لە یەک کاتدا مەگرازم بەکار بهێنم؟', bal: 'آیا می‌توانم با چند کارمند همزمان از مگراز استفاده کنم؟' },
+  'home.faq.a3': { fa: 'بله. می‌توانید برای هر کارمند یک حساب با سطح دسترسی مشخص ایجاد کنید. عملکرد هر نفر در گزارش‌ها قابل پیگیری است.', en: "Yes. You can create an account for each employee with specified access levels. Each person's performance is trackable in reports.", ar: 'نعم. يمكنك إنشاء حساب لكل موظف بمستوى وصول محدد. يمكن تتبع أداء كل شخص في التقارير.', ku: 'بەڵێ. دەتوانیت بۆ هەموو کارمەندێک حسابێک بکەیتەوە بە ئاستی دەستگەیشتنی دیاریکراو.', bal: 'بله. برای هر کارمند حساب جداگانه با سطح دسترسی می‌سازی.' },
+  'home.faq.q4': { fa: 'آیا پشتیبانی از لباس‌های محلی مانند بلوچی و کوردی وجود دارد؟', en: 'Is there support for local garments like Balochi and Kurdish?', ar: 'هل يوجد دعم للملابس المحلية كالبلوشية والكردية؟', ku: 'ئایا پاڵپشتی جلوبەرگی خۆجێیی مانەند بەلووچی و کوردی هەیە؟', bal: 'آیا از لباس‌های بلوچی و کوردی پشتیبانی می‌شه؟' },
+  'home.faq.a4': { fa: 'بله. مگراز برای فرهنگ‌های مختلف ایران طراحی شده و قالب‌های اندازه‌گیری ویژه‌ی لباس‌های بلوچی، کوردی، عربی، ترکمن و سفارشی دارد.', en: 'Yes. Megraz is designed for different Iranian cultures and has special measurement templates for Balochi, Kurdish, Arabic, Turkmen, and custom garments.', ar: 'نعم. مجراز مصمم للثقافات الإيرانية المختلفة ولديه قوالب قياس خاصة للملابس البلوشية والكردية والعربية والتركمانية والمخصصة.', ku: 'بەڵێ. مەگراز بۆ کولتوورە جیاوازەکانی ئێران دیزاین کراوە و شێوازی پێوانەی تایبەت هەیە.', bal: 'بله. مگراز برای فرهنگ‌های مختلف ایران طراحی شده.' },
+  'home.faq.q5': { fa: 'آیا می‌توانم پنل رهگیری مشتری اختصاصی داشته باشم؟', en: 'Can I have a dedicated customer tracking panel?', ar: 'هل يمكنني امتلاك لوحة تتبع عملاء خاصة؟', ku: 'ئایا دەتوانم پانێلی شوێن‌کردنی کڕیاری تایبەتم هەبێت؟', bal: 'آیا می‌توانم پنل رهگیری اختصاصی داشته باشم؟' },
+  'home.faq.a5': { fa: 'بله. به هر کارگاه یک زیردامنه و صفحه‌ی لندینگ اختصاصی می‌دهیم. مشتری شما با لینک پیامک‌شده می‌تواند مراحل سفارشش را پیگیری کند.', en: 'Yes. We give every workshop a subdomain and dedicated landing page. Your customer can track their order stages via a texted link.', ar: 'نعم. نمنح كل ورشة نطاقاً فرعياً وصفحة هبوط خاصة. يمكن لعميلك تتبع مراحل طلبه عبر رابط مرسل.', ku: 'بەڵێ. بۆ هەموو کارگەیەک یەک ژێردۆمەین و لاپەڕەی لاندینگی تایبەت دەدەین.', bal: 'بله. به هر کارگاه زیردامنه و صفحه اختصاصی می‌دهیم.' },
+  'home.faq.q6': { fa: 'روی آیفون چطور از مگراز استفاده کنم؟', en: 'How do I use Megraz on iPhone?', ar: 'كيف أستخدم مجراز على الآيفون؟', ku: 'چۆن لەسەر ئایفۆن مەگرازم بەکار بهێنم؟', bal: 'روی آیفون چطور مگراز استفاده کنم؟' },
+  'home.faq.a6': { fa: 'نسخه‌ی وب iOS هم‌اکنون فعال است. کافی است وب‌اپ مگراز را در مرورگر Safari باز کنید و آن را به صفحه‌ی اصلی اضافه کنید تا مثل یک اپ نصب‌شده کار کند.', en: 'The iOS web version is now active. Just open the Megraz web app in Safari and add it to your home screen to use it like an installed app.', ar: 'نسخة ويب iOS نشطة الآن. افتح تطبيق ويب مجراز في Safari وأضفه إلى الشاشة الرئيسية.', ku: 'وێبی iOS ئێستا چالاکە. وێب‌ئەپی مەگراز لە Safari بکەیتەوە و زیادش بکەی بۆ ئەکرانی سەرەکی.', bal: 'نسخه وب iOS فعاله. در Safari باز کن و به صفحه اصلی اضافه کن.' },
+
+  // Homepage — Download section
+  'home.download.eyebrow':      { fa: 'دانلود مگراز', en: 'Download Megraz', ar: 'تحميل مجراز', ku: 'داونلۆدی مەگراز', bal: 'دانلود مگراز' },
+  'home.download.heading':      { fa: 'روی هر دستگاهی، با یک کلیک.', en: 'On Any Device, With One Click.', ar: 'على أي جهاز بنقرة واحدة.', ku: 'لەسەر هەر ئامێرێک، بە یەک کلیک.', bal: 'روی هر دستگاهی، با یک کلیک.' },
+  'home.download.soon':         { fa: 'بزودی در دسترس', en: 'Coming Soon', ar: 'قريباً', ku: 'بە زووی', bal: 'بزودی'    },
+  'home.download.android.sub':  { fa: 'مستقیم یا کافه‌بازار', en: 'Direct or Café Bazaar', ar: 'مباشر أو كافيه بازار', ku: 'ڕاستەوخۆ یان کافه‌بازار', bal: 'مستقیم یا کافه‌بازار' },
+  'home.download.printer.sub':  { fa: 'راهنمای نصب', en: 'Installation Guide', ar: 'دليل التثبيت', ku: 'ڕێنمایی دامەزراندن', bal: 'راهنمای نصب' },
+  'home.download.for':          { fa: 'دانلود برای', en: 'Download for', ar: 'تحميل لـ', ku: 'داونلۆد بۆ', bal: 'دانلود برای' },
+  'home.download.android.pick': { fa: 'انتخاب منبع', en: 'Choose Source', ar: 'اختر المصدر', ku: 'سەرچاوە هەڵبژێرە', bal: 'منبع انتخاب بکن' },
+  'home.download.guide':        { fa: 'راهنما', en: 'Guide', ar: 'الدليل', ku: 'ڕێنماییەکە', bal: 'راهنما' },
+  'home.download.prereq':       { fa: 'پیش‌نیاز نصب دارد — مشاهده راهنما', en: 'Has installation prerequisites — View Guide', ar: 'يتطلب متطلبات مسبقة — عرض الدليل', ku: 'پێشمەرجی دامەزراندن هەیە — ڕێنماییەکە ببینە', bal: 'پیش‌نیاز نصب دارد — راهنما ببین' },
+
+  // Footer legal
+  'footer.terms':               { fa: 'قوانین استفاده', en: 'Terms of Use',     ar: 'شروط الاستخدام',           ku: 'ئایینە بەکارهێنان',     bal: 'قوانین استفاده' },
+  'footer.privacy':             { fa: 'حریم خصوصی',    en: 'Privacy Policy',   ar: 'سياسة الخصوصية',           ku: 'سیاسەتی نهێنیپارێزی',   bal: 'حریم خصوصی'    },
+  'footer.cookies':             { fa: 'کوکی‌ها',        en: 'Cookies',          ar: 'ملفات تعريف الارتباط',    ku: 'کووکیەکان',             bal: 'کوکی‌ها'         },
 };
 
 // Global translation cache and current language
